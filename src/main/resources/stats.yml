@@ -1,0 +1,11 @@
+# All values are custom MinecraftARK balance, not official ARK values.
+# value = base + per-point * points, capped at max. melee, speed and crafting are percentages.
+health: {base: 20, per-point: 1, max: 100}
+stamina: {base: 100, per-point: 10, max: 500}
+oxygen: {base: 100, per-point: 20, max: 500}
+food: {base: 100, per-point: 10, max: 300}
+water: {base: 100, per-point: 10, max: 300}
+weight: {base: 100, per-point: 10, max: 600}
+melee: {base: 100, per-point: 5, max: 250}
+speed: {base: 100, per-point: 1, max: 130}
+crafting: {base: 100, per-point: 10, max: 300}

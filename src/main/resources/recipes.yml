@@ -1,0 +1,21 @@
+# All values are custom MinecraftARK balance, not official ARK values.
+# station is a vanilla block that must be within 4 blocks. Hide has no gathering source yet.
+recipes:
+  cementing_paste:
+    engram: mortar_and_pestle
+    output: cementing_paste
+    ingredients: {stone: 8, flint: 2}
+    station: CAULDRON
+    seconds: 5
+  metal_ingot:
+    engram: forge
+    output: metal_ingot
+    ingredients: {metal: 2, wood: 1}
+    station: BLAST_FURNACE
+    seconds: 10
+  polymer:
+    engram: polymer
+    output: polymer
+    ingredients: {obsidian: 2, cementing_paste: 2}
+    station: BLAST_FURNACE
+    seconds: 20

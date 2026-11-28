@@ -1,0 +1,14 @@
+# All values are custom MinecraftARK balance, not official ARK values.
+items:
+  thatch: {name: "Thatch", material: WHEAT, weight: 0.1, stack-size: 99, rarity: common, category: resource, description: "Dry plant material"}
+  wood: {name: "ARK Wood", material: OAK_LOG, weight: 0.4, stack-size: 64, rarity: common, category: resource, description: "Sturdy timber"}
+  stone: {name: "ARK Stone", material: COBBLESTONE, weight: 0.5, stack-size: 64, rarity: common, category: resource, description: "Rough stone"}
+  flint: {name: "ARK Flint", material: FLINT, weight: 0.2, stack-size: 64, rarity: common, category: resource, description: "Sharp shard"}
+  fiber: {name: "Fiber", material: STRING, weight: 0.02, stack-size: 99, rarity: common, category: resource, description: "Plant fiber"}
+  hide: {name: "Hide", material: LEATHER, weight: 0.2, stack-size: 64, rarity: common, category: resource, description: "Animal hide"}
+  metal: {name: "Metal", material: RAW_IRON, weight: 1.0, stack-size: 64, rarity: uncommon, category: resource, description: "Unrefined metal"}
+  metal_ingot: {name: "Metal Ingot", material: IRON_INGOT, weight: 0.8, stack-size: 64, rarity: uncommon, category: resource, description: "Refined metal"}
+  crystal: {name: "Crystal", material: QUARTZ, weight: 0.5, stack-size: 64, rarity: uncommon, category: resource, description: "Clear crystal"}
+  obsidian: {name: "ARK Obsidian", material: OBSIDIAN, weight: 1.0, stack-size: 64, rarity: rare, category: resource, description: "Volcanic glass"}
+  cementing_paste: {name: "Cementing Paste", material: SLIME_BALL, weight: 0.1, stack-size: 99, rarity: uncommon, category: component, description: "Binding paste"}
+  polymer: {name: "Polymer", material: PAPER, weight: 0.1, stack-size: 99, rarity: rare, category: component, description: "Synthetic material"}

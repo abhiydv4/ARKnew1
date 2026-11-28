@@ -1,0 +1,2 @@
+# HUD refresh interval in ticks (5-200). Players toggle it with /mark hud.
+update-ticks: 20

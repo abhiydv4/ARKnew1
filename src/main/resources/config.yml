@@ -1,0 +1,5 @@
+# All values are custom MinecraftARK balance, not official ARK values.
+# XP awarded each time a natural resource block is gathered.
+gather-xp: 2
+# Weight of one ordinary (vanilla) item.
+vanilla-item-weight: 0.1
