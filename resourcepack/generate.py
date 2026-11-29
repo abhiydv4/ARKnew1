@@ -151,7 +151,8 @@ def draw_icon(item):
         d.text((cx-3, 25), item_id[0].upper(), fill=INK, stroke_width=0)
 
     # Small category pip and unique two-character item mark.
-    d.ellipse((45, 42, 52, 49), fill=(*TEK if "tek" in item_id else lighter, 255), outline=INK)
+    pip_color = TEK if "tek" in item_id else lighter
+    d.ellipse((45, 42, 52, 49), fill=(*pip_color, 255), outline=INK)
     return im
 
 
