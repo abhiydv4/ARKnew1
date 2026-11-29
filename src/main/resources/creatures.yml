@@ -27,6 +27,26 @@ creatures:
     base-health: 250
     max-level: 150
 
+  spino:
+    name: Spinosaurus
+    entity-type: RAVAGER
+    base-health: 650
+    max-level: 150
+  stegosaurus:
+    name: Stegosaurus
+    entity-type: TURTLE
+    base-health: 520
+    max-level: 150
+  ankylosaurus:
+    name: Ankylosaurus
+    entity-type: ARMADILLO
+    base-health: 480
+    max-level: 150
+  doedicurus:
+    name: Doedicurus
+    entity-type: RAVAGER
+    base-health: 430
+    max-level: 150
   rock_drake:
     name: Rock Drake
     entity-type: PHANTOM
