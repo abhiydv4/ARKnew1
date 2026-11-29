@@ -19,19 +19,23 @@ public final class WyvernNestManager implements Listener {
     private final MinecraftARK plugin;
     private final NamespacedKey nestKey;
     private final NamespacedKey readyAtKey;
+    private final NamespacedKey rockDrakeNestKey;
 
     public WyvernNestManager(MinecraftARK plugin) {
         this.plugin = plugin;
         nestKey = new NamespacedKey(plugin, "wyvern_nest");
         readyAtKey = new NamespacedKey(plugin, "wyvern_nest_ready_at");
+        rockDrakeNestKey = new NamespacedKey(plugin, "rock_drake_nest");
     }
 
     @EventHandler(ignoreCancelled = true)
     public void collectEgg(PlayerInteractEvent event) {
         if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getClickedBlock() == null) return;
         if (!(event.getClickedBlock().getState() instanceof Barrel barrel)) return;
-        Byte tagged = barrel.getPersistentDataContainer().get(nestKey, PersistentDataType.BYTE);
-        if (tagged == null || tagged != (byte) 1) return;
+        Byte wyvernTagged = barrel.getPersistentDataContainer().get(nestKey, PersistentDataType.BYTE);
+        Byte drakeTagged = barrel.getPersistentDataContainer().get(rockDrakeNestKey, PersistentDataType.BYTE);
+        boolean rockDrakeNest = drakeTagged != null && drakeTagged == (byte) 1;
+        if (!rockDrakeNest && (wyvernTagged == null || wyvernTagged != (byte) 1)) return;
 
         event.setCancelled(true);
         long now = System.currentTimeMillis();
@@ -42,12 +46,13 @@ public final class WyvernNestManager implements Listener {
             return;
         }
 
-        List<String> configured = plugin.getConfig().getStringList("wyvern-nest.egg-types");
+        String configPath = rockDrakeNest ? "rock-drake-nest" : "wyvern-nest";
+        List<String> configured = plugin.getConfig().getStringList(configPath + ".egg-types");
         List<String> available = configured.stream()
                 .filter(id -> id.endsWith("_egg") && plugin.settings().items().containsKey(id))
                 .toList();
         if (available.isEmpty()) {
-            event.getPlayer().sendMessage(Component.text("No valid Wyvern egg types are configured."));
+            event.getPlayer().sendMessage(Component.text("No valid egg types are configured for this nest."));
             return;
         }
 
@@ -59,7 +64,7 @@ public final class WyvernNestManager implements Listener {
         }
 
         long cooldownMillis = Math.max(60L,
-                plugin.getConfig().getLong("wyvern-nest.cooldown-seconds", 3600L)) * 1000L;
+                plugin.getConfig().getLong(configPath + ".cooldown-seconds", 3600L)) * 1000L;
         barrel.getPersistentDataContainer().set(readyAtKey, PersistentDataType.LONG, now + cooldownMillis);
         barrel.update(true, false);
         event.getPlayer().sendMessage(Component.text("You collected a " + eggId.replace('_', ' ') + ". Take it to an Egg Incubator."));
