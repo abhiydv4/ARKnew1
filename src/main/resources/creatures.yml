@@ -266,3 +266,198 @@ creatures:
     base-health: 1024
     max-level: 1
     tameable: false
+
+  # ARK creature roster expansion batch 1.
+  # These entries use temporary vanilla entity stand-ins and prototype health values.
+  # They are not custom models, official ARK stat values, or final movement/taming implementations.
+  allosaurus:
+    name: Allosaurus
+    entity-type: RAVAGER
+    base-health: 620
+    max-level: 150
+  carnotaurus:
+    name: Carnotaurus
+    entity-type: RAVAGER
+    base-health: 480
+    max-level: 150
+  baryonyx:
+    name: Baryonyx
+    entity-type: DROWNED
+    base-health: 420
+    max-level: 150
+  sarco:
+    name: Sarco
+    entity-type: DROWNED
+    base-health: 500
+    max-level: 150
+  kaprosuchus:
+    name: Kaprosuchus
+    entity-type: DROWNED
+    base-health: 360
+    max-level: 150
+  megalodon:
+    name: Megalodon
+    entity-type: GUARDIAN
+    base-health: 700
+    max-level: 150
+  mosasaurus:
+    name: Mosasaurus
+    entity-type: ELDER_GUARDIAN
+    base-health: 1600
+    max-level: 150
+  plesiosaur:
+    name: Plesiosaur
+    entity-type: DOLPHIN
+    base-health: 850
+    max-level: 150
+  ichthyosaurus:
+    name: Ichthyosaurus
+    entity-type: DOLPHIN
+    base-health: 180
+    max-level: 150
+  basilosaurus:
+    name: Basilosaurus
+    entity-type: DOLPHIN
+    base-health: 900
+    max-level: 150
+  dunkleosteus:
+    name: Dunkleosteus
+    entity-type: RAVAGER
+    base-health: 780
+    max-level: 150
+  anglerfish:
+    name: Anglerfish
+    entity-type: GUARDIAN
+    base-health: 360
+    max-level: 150
+  beelzebufo:
+    name: Beelzebufo
+    entity-type: FROG
+    base-health: 260
+    max-level: 150
+  direwolf:
+    name: Direwolf
+    entity-type: WOLF
+    base-health: 340
+    max-level: 150
+  sabertooth:
+    name: Sabertooth
+    entity-type: CAT
+    base-health: 300
+    max-level: 150
+  direbear:
+    name: Direbear
+    entity-type: POLAR_BEAR
+    base-health: 620
+    max-level: 150
+  mammoth:
+    name: Mammoth
+    entity-type: RAVAGER
+    base-health: 900
+    max-level: 150
+  equus:
+    name: Equus
+    entity-type: HORSE
+    base-health: 280
+    max-level: 150
+    tameable: false
+  gallimimus:
+    name: Gallimimus
+    entity-type: HORSE
+    base-health: 320
+    max-level: 150
+  iguanodon:
+    name: Iguanodon
+    entity-type: HOGLIN
+    base-health: 380
+    max-level: 150
+  pachy:
+    name: Pachycephalosaurus
+    entity-type: GOAT
+    base-health: 300
+    max-level: 150
+  pachyrhinosaurus:
+    name: Pachyrhinosaurus
+    entity-type: RAVAGER
+    base-health: 480
+    max-level: 150
+  kentrosaurus:
+    name: Kentrosaurus
+    entity-type: RAVAGER
+    base-health: 460
+    max-level: 150
+  paraceratherium:
+    name: Paraceratherium
+    entity-type: RAVAGER
+    base-health: 1000
+    max-level: 150
+  diplodocus:
+    name: Diplodocus
+    entity-type: IRON_GOLEM
+    base-health: 1100
+    max-level: 150
+  titanosaur:
+    name: Titanosaur
+    entity-type: IRON_GOLEM
+    base-health: 1024
+    max-level: 1
+    tameable: false
+  daeodon:
+    name: Daeodon
+    entity-type: PIG
+    base-health: 520
+    max-level: 150
+  ovis:
+    name: Ovis
+    entity-type: SHEEP
+    base-health: 180
+    max-level: 150
+  achatina:
+    name: Achatina
+    entity-type: SLIME
+    base-health: 220
+    max-level: 150
+  araneo:
+    name: Araneo
+    entity-type: SPIDER
+    base-health: 260
+    max-level: 150
+  pulmonoscorpius:
+    name: Pulmonoscorpius
+    entity-type: CAVE_SPIDER
+    base-health: 300
+    max-level: 150
+  mantis:
+    name: Mantis
+    entity-type: VEX
+    base-health: 340
+    max-level: 150
+    tameable: false
+  griffin:
+    name: Griffin
+    entity-type: PHANTOM
+    base-health: 620
+    max-level: 150
+  karkinos:
+    name: Karkinos
+    entity-type: RAVAGER
+    base-health: 900
+    max-level: 150
+    tameable: false
+  reaper_king:
+    name: Reaper King
+    entity-type: RAVAGER
+    base-health: 1200
+    max-level: 150
+    tameable: false
+  rock_elemental:
+    name: Rock Elemental
+    entity-type: IRON_GOLEM
+    base-health: 1100
+    max-level: 150
+    tameable: false
+  gasbags:
+    name: Gasbags
+    entity-type: GHAST
+    base-health: 680
+    max-level: 150
