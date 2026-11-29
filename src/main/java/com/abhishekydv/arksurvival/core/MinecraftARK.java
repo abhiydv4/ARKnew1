@@ -8,6 +8,7 @@ import com.abhishekydv.arksurvival.creatures.BreedingManager;
 import com.abhishekydv.arksurvival.creatures.WyvernNestManager;
 import com.abhishekydv.arksurvival.creatures.CreatureInventoryManager;
 import com.abhishekydv.arksurvival.tribes.TribeManager;
+import com.abhishekydv.arksurvival.world.SupplyDropManager;
 import com.abhishekydv.arksurvival.crafting.CraftingManager;
 import com.abhishekydv.arksurvival.database.ProfileStore;
 import com.abhishekydv.arksurvival.hud.HudTask;
@@ -53,8 +54,9 @@ public final class MinecraftARK extends JavaPlugin {
         WyvernNestManager wyvernNests = new WyvernNestManager(this);
         creatureInventories = new CreatureInventoryManager(this);
         tribes = new TribeManager(this);
+        SupplyDropManager supplyDrops = new SupplyDropManager(this);
         SurvivalTask survival = new SurvivalTask(this);
-        for (Listener l : List.of(items, players, crafting, survival, breeding, wyvernNests, taming, abilities, creatureInventories, new GatherListener(this)))
+        for (Listener l : List.of(items, players, crafting, survival, breeding, wyvernNests, taming, abilities, creatureInventories, supplyDrops, new GatherListener(this)))
             getServer().getPluginManager().registerEvents(l, this);
         ArkMenu menu = new ArkMenu(this);
         getServer().getPluginManager().registerEvents(menu, this);
@@ -69,6 +71,7 @@ public final class MinecraftARK extends JavaPlugin {
         getServer().getScheduler().runTaskTimer(this, taming::tickRiding, 1, 1);
         getServer().getScheduler().runTaskTimer(this, breeding::tickIncubation, 20, 20);
         getServer().getScheduler().runTaskTimer(this, breeding::tickGrowth, 20, 20);
+        getServer().getScheduler().runTaskTimer(this, supplyDrops::tick, 20, 20);
         getServer().getScheduler().runTaskTimer(this, players::saveAll, 6000, 6000);
         startHud();
     }
