@@ -5,30 +5,31 @@ import com.abhishekydv.arksurvival.leveling.LevelCurve;
 import com.abhishekydv.arksurvival.stats.Stat;
 import com.abhishekydv.arksurvival.stats.StatRule;
 import org.bukkit.Material;
+import org.bukkit.entity.EntityType;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 import java.io.File;
 import java.util.*;
 
-/** Immutable, validated snapshot of all configuration. A failed load changes nothing. */
 public record Settings(Map<Stat, StatRule> stats, LevelCurve curve, Survival survival,
                        Map<String, Item> items, Map<Material, List<Drop>> drops,
                        Map<String, Recipe> recipes, Map<String, Engram> engrams,
-                       YamlConfiguration messages, long gatherXp, double vanillaWeight, int hudTicks) {
-
+                       Map<String, Creature> creatures, YamlConfiguration messages,
+                       long gatherXp, double vanillaWeight, int hudTicks) {
     public record Item(String id, String name, String description, Material material,
                        double weight, int stackSize, String rarity, String category) {}
     public record Drop(String item, int amount, double chance) {}
     public record Recipe(String id, String engram, String output, int amount,
                          Map<String, Integer> ingredients, Material station, int seconds) {}
+    public record Creature(String id, String name, EntityType entityType, double baseHealth, int maxLevel) {}
     public record Survival(double waterDrain, double dehydrationDamage, double drinkAmount,
                            double sprintCost, double staminaRegen, double slowFrom,
                            boolean vanillaHunger) {}
 
     private static final List<String> FILES = List.of("config.yml", "messages.yml", "stats.yml",
             "leveling.yml", "survival.yml", "items.yml", "resources.yml", "recipes.yml",
-            "engrams.yml", "hud.yml");
+            "engrams.yml", "creatures.yml", "hud.yml");
 
     public static Settings load(JavaPlugin plugin) throws Exception {
         Map<String, YamlConfiguration> y = new HashMap<>();
@@ -36,7 +37,7 @@ public record Settings(Map<Stat, StatRule> stats, LevelCurve curve, Survival sur
             File file = new File(plugin.getDataFolder(), f);
             if (!file.exists()) plugin.saveResource(f, false);
             YamlConfiguration c = new YamlConfiguration();
-            c.load(file); // throws on bad YAML
+            c.load(file);
             y.put(f, c);
         }
 
@@ -124,17 +125,31 @@ public record Settings(Map<Stat, StatRule> stats, LevelCurve curve, Survival sur
                     station == null ? null : material(station), seconds));
         }
 
+        Map<String, Creature> creatures = new LinkedHashMap<>();
+        ConfigurationSection cs = section(y.get("creatures.yml"), "creatures");
+        for (String id : cs.getKeys(false)) {
+            ConfigurationSection c = section(cs, id);
+            EntityType type;
+            try { type = EntityType.valueOf(c.getString("entity-type", "").toUpperCase(Locale.ROOT)); }
+            catch (IllegalArgumentException ex) { throw bad("creature " + id + ": unknown entity-type"); }
+            require(type.isAlive() && type != EntityType.PLAYER, "creature " + id + ": entity-type must be a living non-player entity");
+            double health = positive(c, "base-health");
+            int maxLevel = c.getInt("max-level", 150);
+            require(health >= 1 && health <= 1024 && maxLevel >= 1 && maxLevel <= 150,
+                    "creature " + id + ": base-health 1-1024 and max-level 1-150 required");
+            creatures.put(id, new Creature(id, c.getString("name", id), type, health, maxLevel));
+        }
+
         long gatherXp = y.get("config.yml").getLong("gather-xp", 2);
         double vanillaWeight = positive(y.get("config.yml"), "vanilla-item-weight");
         int ticks = y.get("hud.yml").getInt("update-ticks", 20);
         require(gatherXp >= 0 && ticks >= 5 && ticks <= 200, "gather-xp >= 0 and hud update-ticks 5-200");
 
-        return new Settings(stats, curve, survival, items, drops, recipes, engrams,
+        return new Settings(stats, curve, survival, items, drops, recipes, engrams, creatures,
                 y.get("messages.yml"), gatherXp, vanillaWeight, ticks);
     }
 
     public String message(String key) { return messages.getString(key, "Missing message: " + key); }
-
     private static IllegalArgumentException bad(String m) { return new IllegalArgumentException(m); }
     private static void require(boolean ok, String m) { if (!ok) throw bad(m); }
     private static double num(ConfigurationSection c, String path) {
