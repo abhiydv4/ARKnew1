@@ -55,3 +55,9 @@
 
 ## Accuracy note
 All current balance values are MinecraftARK prototype values unless explicitly verified against ARK: Survival Evolved.
+
+## Rock Drake and Managarmr prototype
+- Added Rock Drake as a non-knockout-tameable egg-raised creature. A crafted, placeable Rock Drake Nest produces its custom egg on a persistent cooldown; the existing Egg Incubator workflow hatches it into an owned creature.
+- Added a Rock Drake saddle, Engram, and recipe. Its mounted ability launches the mount forward and applies a short invisibility/camouflage effect to the mount and rider. True wall/ceiling climbing and full momentum-based gliding remain future work.
+- Added Managarmr as a knockout-tameable creature with a raw-meat preference, saddle, Engram, and recipe. Its mounted ability applies a forward-cone frost attack with damage and strong Slowness, followed by a movement burst.
+- Current visuals are PHANTOM and POLAR_BEAR stand-ins. Custom ARK creature models, textures, sounds, and animations are reserved for the planned resource pack. All movement, damage, and cooldown values are MinecraftARK prototype balance.
