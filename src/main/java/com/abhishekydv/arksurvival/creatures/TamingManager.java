@@ -430,6 +430,11 @@ public final class TamingManager implements Listener {
         return get(entity, torporKey) >= knockoutTorpor();
     }
 
+    /** Assigns persistent tame ownership to a newly hatched creature. */
+    public void setOwner(Entity entity, UUID ownerId) {
+        entity.getPersistentDataContainer().set(ownerKey, PersistentDataType.STRING, ownerId.toString());
+    }
+
     public UUID owner(Entity entity) {
         String raw = entity.getPersistentDataContainer().get(ownerKey, PersistentDataType.STRING);
         if (raw == null) return null;
