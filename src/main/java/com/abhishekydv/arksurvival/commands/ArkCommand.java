@@ -10,7 +10,7 @@ import java.util.*;
 import java.util.stream.Stream;
 
 public final class ArkCommand implements TabExecutor {
-    private static final List<String> OPEN = List.of("help", "version", "stats", "upgrade", "engrams",
+    private static final List<String> OPEN = List.of("help", "version", "menu", "stats", "upgrade", "engrams",
             "learn", "recipes", "craft", "hud");
     private static final Map<String, String> ADMIN = Map.of("reload", "reload", "give", "give",
             "level", "level", "xp", "level", "setstat", "admin", "debug", "debug", "spawn", "spawn");
@@ -36,7 +36,7 @@ public final class ArkCommand implements TabExecutor {
             case "help" -> say(s, "/mark " + String.join(" | ", commands(s))
                     + "\nupgrade <stat>, learn <engram>, craft <recipe>, give <player> <item> [amount]"
                     + "\nlevel <player> <level>, xp <player> <amount>, setstat <player> <stat> <points>");
-            case "version" -> say(s, "MinecraftARK " + plugin.getPluginMeta().getVersion());
+            case "version" -> say(s, "MinecraftARK " + plugin.getPluginMeta().getVersion());\n            case "menu" -> { Player p = self(s); if (p != null) menu.openHome(p); }
             case "reload" -> plugin.tell(s, plugin.reload() ? "reloaded" : "reload-failed");
             case "debug" -> say(s, "online=" + plugin.getServer().getOnlinePlayers().size()
                     + " items=" + plugin.settings().items().size() + " recipes=" + plugin.settings().recipes().size());

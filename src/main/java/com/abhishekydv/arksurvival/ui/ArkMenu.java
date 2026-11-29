@@ -1,0 +1,153 @@
+package com.abhishekydv.arksurvival.ui;
+
+import com.abhishekydv.arksurvival.core.MinecraftARK;
+import com.abhishekydv.arksurvival.player.PlayerProfile;
+import com.abhishekydv.arksurvival.stats.Stat;
+import net.kyori.adventure.text.Component;
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+/** First playable ARK-style menu milestone using inventories supported by Java and Geyser clients. */
+public final class ArkMenu implements Listener {
+    private final MinecraftARK plugin;
+
+    private static final class MenuHolder implements InventoryHolder {
+        private final String page;
+        private Inventory inventory;
+        private MenuHolder(String page) { this.page = page; }
+        @Override public Inventory getInventory() { return inventory; }
+    }
+
+    public ArkMenu(MinecraftARK plugin) { this.plugin = plugin; }
+
+    public void openHome(Player player) {
+        MenuHolder holder = new MenuHolder("home");
+        Inventory inv = Bukkit.createInventory(holder, 27, Component.text("MinecraftARK"));
+        holder.inventory = inv;
+        inv.setItem(10, item(Material.PLAYER_HEAD, "Survivor Stats", List.of("View your level and attributes")));
+        inv.setItem(12, item(Material.BOOK, "Engrams", List.of("Unlock survival knowledge")));
+        inv.setItem(14, item(Material.CRAFTING_TABLE, "Crafting", List.of("Browse and start recipes")));
+        inv.setItem(16, item(Material.BONE, "Creatures", List.of("Creature system is in development")));
+        player.openInventory(inv);
+    }
+
+    private void openStats(Player p) {
+        PlayerProfile profile = plugin.players().get(p);
+        MenuHolder holder = new MenuHolder("stats");
+        Inventory inv = Bukkit.createInventory(holder, 36, Component.text("Survivor Attributes"));
+        holder.inventory = inv;
+        inv.setItem(4, item(Material.PLAYER_HEAD, "Level " + profile.level,
+                List.of("XP: " + profile.xp, "Stat points: " + profile.statPoints,
+                        "Engram points: " + profile.engramPoints)));
+        Map<Stat, Material> icons = Map.of(
+                Stat.HEALTH, Material.GOLDEN_APPLE, Stat.STAMINA, Material.SUGAR,
+                Stat.OXYGEN, Material.WATER_BUCKET, Stat.FOOD, Material.COOKED_BEEF,
+                Stat.WATER, Material.POTION, Stat.WEIGHT, Material.ANVIL,
+                Stat.MELEE, Material.IRON_SWORD, Stat.SPEED, Material.FEATHER,
+                Stat.CRAFTING, Material.CRAFTING_TABLE);
+        int slot = 10;
+        for (Stat stat : Stat.values()) {
+            inv.setItem(slot++, item(icons.getOrDefault(stat, Material.PAPER),
+                    stat.key() + ": " + plugin.players().value(p, stat),
+                    List.of("Allocated points: " + profile.points(stat))));
+        }
+        inv.setItem(31, item(Material.ARROW, "Back", List.of("Return to the main menu")));
+        p.openInventory(inv);
+    }
+
+    private void openEngrams(Player p) {
+        PlayerProfile profile = plugin.players().get(p);
+        MenuHolder holder = new MenuHolder("engrams");
+        Inventory inv = Bukkit.createInventory(holder, 54, Component.text("Engram Unlocks"));
+        holder.inventory = inv;
+        int slot = 0;
+        for (var engram : plugin.settings().engrams().values()) {
+            boolean learned = profile.engrams.contains(engram.id());
+            inv.setItem(slot++, item(learned ? Material.ENCHANTED_BOOK : Material.BOOK,
+                    engram.id(), List.of("Required level: " + engram.level(),
+                            "Point cost: " + engram.cost(),
+                            learned ? "UNLOCKED" : "Click to unlock")));
+            if (slot >= 45) break;
+        }
+        inv.setItem(49, item(Material.ARROW, "Back", List.of("Return to the main menu")));
+        p.openInventory(inv);
+    }
+
+    private void openRecipes(Player p) {
+        MenuHolder holder = new MenuHolder("recipes");
+        Inventory inv = Bukkit.createInventory(holder, 54, Component.text("ARK Crafting"));
+        holder.inventory = inv;
+        int slot = 0;
+        for (var recipe : plugin.settings().recipes().values()) {
+            var output = plugin.settings().items().get(recipe.output());
+            List<String> lore = new ArrayList<>();
+            lore.add("Output: " + recipe.amount() + " x " + output.name());
+            lore.add("Ingredients: " + recipe.ingredients());
+            lore.add("Craft time: " + recipe.seconds() + " seconds");
+            lore.add("Click to craft");
+            inv.setItem(slot++, item(output.material(), recipe.id(), lore));
+            if (slot >= 45) break;
+        }
+        inv.setItem(49, item(Material.ARROW, "Back", List.of("Return to the main menu")));
+        p.openInventory(inv);
+    }
+
+    @EventHandler
+    public void click(InventoryClickEvent event) {
+        if (!(event.getWhoClicked() instanceof Player p)
+                || !(event.getView().getTopInventory().getHolder() instanceof MenuHolder holder)) return;
+        event.setCancelled(true);
+        if (event.getClickedInventory() != event.getView().getTopInventory()) return;
+        ItemStack clicked = event.getCurrentItem();
+        if (clicked == null || !clicked.hasItemMeta()) return;
+        String name = clicked.getItemMeta().getDisplayName();
+        switch (holder.page) {
+            case "home" -> {
+                switch (event.getSlot()) {
+                    case 10 -> openStats(p);
+                    case 12 -> openEngrams(p);
+                    case 14 -> openRecipes(p);
+                    default -> { }
+                }
+            }
+            case "stats" -> { if (event.getSlot() == 31) openHome(p); }
+            case "engrams" -> {
+                if (event.getSlot() == 49) { openHome(p); return; }
+                String id = name;
+                var engram = plugin.settings().engrams().get(id);
+                if (engram != null) {
+                    var result = plugin.players().get(p).unlock(engram);
+                    plugin.tell(p, "unlock-" + result.name().toLowerCase(java.util.Locale.ROOT), id);
+                    openEngrams(p);
+                }
+            }
+            case "recipes" -> {
+                if (event.getSlot() == 49) { openHome(p); return; }
+                String id = name;
+                if (plugin.settings().recipes().containsKey(id)) plugin.crafting().start(p, id);
+            }
+            default -> { }
+        }
+    }
+
+    private static ItemStack item(Material material, String name, List<String> lore) {
+        ItemStack stack = new ItemStack(material);
+        ItemMeta meta = stack.getItemMeta();
+        meta.displayName(Component.text(name));
+        meta.lore(lore.stream().map(Component::text).toList());
+        stack.setItemMeta(meta);
+        return stack;
+    }
+}
