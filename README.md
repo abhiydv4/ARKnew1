@@ -35,6 +35,16 @@ The menu uses standard Paper inventory UI. It is an ARK-inspired navigation inte
 - World-save and restart persistence still require live Paper verification.
 - These are not custom dinosaur models or full ARK creature AI.
 
+### Experimental taming prototype (feature branch)
+The `feature/ark-taming-foundation` branch adds an initial knockout/taming slice for configured creature stand-ins:
+- Damage adds prototype torpor; torpor drains over time.
+- At the prototype knockout threshold, the creature is immobilized.
+- Feed a knocked-out creature sweet berries to increase taming progress.
+- At 100%, the tamer UUID is stored on the creature.
+- If torpor drains below the threshold before taming completes, the creature wakes up.
+
+These are temporary MinecraftARK prototype rules, not official ARK balance. Sweet berries are a temporary food stand-in. Narcotics, species-specific food preferences, taming effectiveness, a taming UI, and follow/command behavior are not included yet. This feature branch must pass CI and live Paper testing before merge or server use.
+
 ## Commands
 
 | Command | Access |
