@@ -19,7 +19,8 @@ This table tracks implemented work, current development tasks, and remaining mil
 | Creature persistence | Implemented, needs live test | Persistent metadata is stored; chunk-unload and restart behavior still need verification. |
 | Knockout and torpor prototype | Implemented on feature branch | Torpor gain, drain, and knockout threshold are configurable. |
 | Narcotics and species food preferences | Implemented on feature branch | Custom Narcotic and Raw Meat items; per-species food IDs are configurable. |
-| Taming progress and ownership marker | Prototype | Taming progress is recorded and the tamer UUID is stored at completion; full ownership rules are not complete. |
+| Taming progress and ownership marker | Prototype | Taming progress is recorded and the tamer UUID is stored at completion. |
+| Tamed creature player protection | Implemented on feature branch | Other players cannot directly damage or interact with another player's tamed creature; owner-only follow/stay controls are still pending. |
 | Nearby Taming inventory page | Implemented on feature branch | `/mark menu` now shows nearby creature level, state, torpor, taming progress, and health. Read-only status view for now. |
 | Taming effectiveness and dedicated taming UI | Not started | Planned next improvements. |
 | Creature Follow / Stay behavior | Not started | Planned after taming ownership and interaction rules. |
