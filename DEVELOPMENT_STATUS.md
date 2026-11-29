@@ -61,3 +61,7 @@ All current balance values are MinecraftARK prototype values unless explicitly v
 - Added a Rock Drake saddle, Engram, and recipe. Its mounted ability launches the mount forward and applies a short invisibility/camouflage effect to the mount and rider. True wall/ceiling climbing and full momentum-based gliding remain future work.
 - Added Managarmr as a knockout-tameable creature with a raw-meat preference, saddle, Engram, and recipe. Its mounted ability applies a forward-cone frost attack with damage and strong Slowness, followed by a movement burst.
 - Current visuals are PHANTOM and POLAR_BEAR stand-ins. Custom ARK creature models, textures, sounds, and animations are reserved for the planned resource pack. All movement, damage, and cooldown values are MinecraftARK prototype balance.
+
+## Expanded dinosaur roster
+- Added Spinosaurus, Stegosaurus, Ankylosaurus, and Doedicurus creature definitions, food preferences, species saddles, Engrams, and recipes.
+- Added mounted special attack prototypes: Spinosaurus forward surge, Stegosaurus tail sweep, Ankylosaurus ground slam, and Doedicurus rolling bash. These use vanilla entity stand-ins and custom MinecraftARK balance; live gameplay testing is still required.
