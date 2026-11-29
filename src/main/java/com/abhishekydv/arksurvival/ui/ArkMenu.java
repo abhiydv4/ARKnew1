@@ -110,7 +110,10 @@ public final class ArkMenu implements Listener {
                     "Class: " + creature.entityType(),
                     "Base health: " + creature.baseHealth(),
                     "Maximum level: " + creature.maxLevel(),
-                    "Taming: coming in a later milestone")));
+                    "Taming: knockout and food prototype",
+                    "Saddle: required for riding",
+                    "Attack: normal swing while mounted",
+                    "Ability: sneak + swing while mounted")));
             if (slot >= 45) break;
         }
         inv.setItem(49, item(Material.ARROW, "Back", List.of("Return to the main menu")));
