@@ -67,6 +67,12 @@ recipes:
     ingredients: {fiber: 220, hide: 150, metal_ingot: 30, crystal: 15}
     station: CRAFTING_TABLE
     seconds: 30
+  rock_drake_nest:
+    engram: rock_drake_nest
+    output: rock_drake_nest
+    ingredients: {wood: 120, fiber: 100, hide: 90, crystal: 30}
+    station: CRAFTING_TABLE
+    seconds: 50
   wyvern_nest:
     engram: wyvern_nest
     output: wyvern_nest
