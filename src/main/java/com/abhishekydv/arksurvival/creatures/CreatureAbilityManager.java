@@ -40,7 +40,7 @@ public final class CreatureAbilityManager implements Listener {
         Player player = event.getPlayer();
         Entity mount = player.getVehicle();
         if (mount == null || !plugin.creatures().isArkCreature(mount)
-                || !player.getUniqueId().equals(plugin.taming().owner(mount))
+                || !plugin.taming().canControl(player, mount)
                 || (!plugin.taming().isSaddled(mount) && !isBarebackCreature(plugin.creatures().creatureId(mount)))) return;
 
         String creatureId = plugin.creatures().creatureId(mount);
