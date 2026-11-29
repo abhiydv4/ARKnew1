@@ -91,10 +91,12 @@ public final class TamingManager implements Listener {
             return;
         }
 
-        String requiredSaddle = saddleFor(plugin.creatures().creatureId(entity));
-        if (requiredSaddle == null) return;
+        String creatureId = plugin.creatures().creatureId(entity);
+        String requiredSaddle = saddleFor(creatureId);
+        boolean bareback = isBarebackMount(creatureId);
+        if (requiredSaddle == null && !bareback) return;
         String heldItem = plugin.items().id(player.getInventory().getItemInMainHand());
-        if (requiredSaddle.equals(heldItem)) {
+        if (requiredSaddle != null && requiredSaddle.equals(heldItem)) {
             event.setCancelled(true);
             if (isSaddled(entity)) {
                 player.sendMessage(net.kyori.adventure.text.Component.text("This creature already has its saddle equipped."));
@@ -108,7 +110,7 @@ public final class TamingManager implements Listener {
 
         if (!player.getInventory().getItemInMainHand().getType().isAir()) return;
         event.setCancelled(true);
-        if (!isSaddled(entity)) {
+        if (!bareback && !isSaddled(entity)) {
             player.sendMessage(net.kyori.adventure.text.Component.text("This creature needs its " + requiredSaddle.replace('_', ' ') + "."));
             return;
         }
@@ -131,6 +133,12 @@ public final class TamingManager implements Listener {
         if (!plugin.creatures().isArkCreature(mount) || !(event.getDismounted() instanceof Player rider)) return;
         if (!rider.getUniqueId().equals(owner(mount))) return;
         if (mount instanceof Mob mob) mob.setAI(isFollowing(mount));
+    }
+
+    private boolean isBarebackMount(String creatureId) {
+        if (creatureId == null) return false;
+        String id = creatureId.toLowerCase(java.util.Locale.ROOT);
+        return id.contains("wyvern") || id.equals("voidwyrm");
     }
 
     private boolean isTameable(Entity entity) {
