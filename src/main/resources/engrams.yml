@@ -9,4 +9,6 @@ engrams:
   trike_saddle: {level: 16, cost: 12, requires: [parasaur_saddle]}
   rex_saddle: {level: 74, cost: 40, requires: [trike_saddle, raptor_saddle]}
   egg_incubator: {level: 20, cost: 12, requires: [forge]}
+  rock_drake_saddle: {level: 75, cost: 40, requires: [rex_saddle, egg_incubator]}
+  managarmr_saddle: {level: 66, cost: 35, requires: [rex_saddle]}
   wyvern_nest: {level: 30, cost: 20, requires: [egg_incubator]}
