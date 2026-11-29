@@ -199,3 +199,35 @@ supply-drops:
   radius-max: 96
   lifetime-seconds: 1800
   loot: [metal, metal_ingot, crystal, obsidian, polymer, narcotic]
+
+
+# Placeable cave artifact caches. These do not generate caves or spawn naturally.
+cave-artifacts:
+  enabled: true
+  cache-cooldown-seconds: 1800
+  cache-loot: [artifact_hunter, artifact_pack, artifact_clever, artifact_devious, artifact_massive, artifact_brute, artifact_devourer, artifact_cunning, artifact_immuner, artifact_skylord]
+
+# Boss encounter prototype. Gamma needs 3 artifacts, Beta 6, Alpha all 10.
+bosses:
+  enabled: true
+  altar-cooldown-seconds: 1800
+  active-timeout-seconds: 3600
+  tiers:
+    gamma:
+      creature: dragon_boss_gamma
+      required: [artifact_hunter, artifact_pack, artifact_clever]
+      reward-rolls: 4
+      xp-reward: 1000
+      rewards: [metal_ingot, crystal, polymer, dragon_trophy]
+    beta:
+      creature: dragon_boss_beta
+      required: [artifact_hunter, artifact_pack, artifact_clever, artifact_devious, artifact_massive, artifact_brute]
+      reward-rolls: 6
+      xp-reward: 2500
+      rewards: [metal_ingot, crystal, polymer, dragon_trophy]
+    alpha:
+      creature: dragon_boss_alpha
+      required: [artifact_hunter, artifact_pack, artifact_clever, artifact_devious, artifact_massive, artifact_brute, artifact_devourer, artifact_cunning, artifact_immuner, artifact_skylord]
+      reward-rolls: 8
+      xp-reward: 5000
+      rewards: [metal_ingot, crystal, polymer, dragon_trophy]

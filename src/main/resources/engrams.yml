@@ -22,3 +22,6 @@ engrams:
   managarmr_saddle: {level: 66, cost: 35, requires: [rex_saddle]}
   rock_drake_nest: {level: 72, cost: 38, requires: [rock_drake_saddle]}
   wyvern_nest: {level: 30, cost: 20, requires: [egg_incubator]}
+
+  artifact_cache: {level: 25, cost: 18, requires: [mortar_and_pestle]}
+  boss_altar: {level: 70, cost: 45, requires: [polymer, rex_saddle]}

@@ -1,7 +1,0 @@
-# All values are custom MinecraftARK balance, not official ARK values.
-level-cap: 105
-xp-base: 50
-# Each level needs this many times the XP of the previous one.
-xp-growth: 1.06
-stat-points-per-level: 1
-engram-points-per-level: 8

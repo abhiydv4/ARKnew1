@@ -24,6 +24,8 @@ public final class ItemService implements Listener {
     private final NamespacedKey incubatorKey;
     private final NamespacedKey wyvernNestKey;
     private final NamespacedKey rockDrakeNestKey;
+    private final NamespacedKey artifactCacheKey;
+    private final NamespacedKey bossAltarKey;
 
     public ItemService(MinecraftARK plugin) {
         this.plugin = plugin;
@@ -31,6 +33,8 @@ public final class ItemService implements Listener {
         this.incubatorKey = new NamespacedKey(plugin, "egg_incubator");
         this.wyvernNestKey = new NamespacedKey(plugin, "wyvern_nest");
         this.rockDrakeNestKey = new NamespacedKey(plugin, "rock_drake_nest");
+        this.artifactCacheKey = new NamespacedKey(plugin, "artifact_cache");
+        this.bossAltarKey = new NamespacedKey(plugin, "boss_altar");
     }
 
     public String id(ItemStack s) {
@@ -101,7 +105,7 @@ public final class ItemService implements Listener {
     public void place(BlockPlaceEvent e) {
         String itemId = id(e.getItemInHand());
         if (itemId == null) return;
-        if (!itemId.equals("egg_incubator") && !itemId.equals("wyvern_nest") && !itemId.equals("rock_drake_nest")) {
+        if (!itemId.equals("egg_incubator") && !itemId.equals("wyvern_nest") && !itemId.equals("rock_drake_nest") && !itemId.equals("artifact_cache") && !itemId.equals("boss_altar")) {
             e.setCancelled(true);
             return;
         }
@@ -110,8 +114,13 @@ public final class ItemService implements Listener {
             e.setCancelled(true);
             return;
         }
-        NamespacedKey structureKey = itemId.equals("egg_incubator") ? incubatorKey
-                : itemId.equals("rock_drake_nest") ? rockDrakeNestKey : wyvernNestKey;
+        NamespacedKey structureKey = switch (itemId) {
+            case "egg_incubator" -> incubatorKey;
+            case "rock_drake_nest" -> rockDrakeNestKey;
+            case "artifact_cache" -> artifactCacheKey;
+            case "boss_altar" -> bossAltarKey;
+            default -> wyvernNestKey;
+        };
         barrel.getPersistentDataContainer().set(structureKey, PersistentDataType.BYTE, (byte) 1);
         barrel.update(true, false);
     }

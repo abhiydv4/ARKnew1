@@ -247,3 +247,11 @@ The plugin uses server-side Paper mechanics and does not require a client-side J
 - Active crate locations and expiry timestamps are saved in `supply-drops.yml`. Spawn interval, search radius, lifetime, enable switch, and loot IDs are configurable under `supply-drops` in `config.yml`. This is a first-pass chest-based prototype, not the official ARK beacon/loot-tier system.
 
 - Server operators can use `/mark drop` to trigger an immediate test supply crate (requires the existing admin/debug permission).
+
+
+## Cave artifacts and boss encounters
+- Added ten unique artifact items, placeable Cave Artifact Cache barrels, and a craftable Boss Summoning Altar.
+- A cache yields one random configured artifact and persists its cooldown in the barrel's block data. Caches are player-placed prototypes; caves, cache placement, cave creatures, and natural artifact spawning are not generated automatically.
+- The altar selects the highest tier for which the player carries the required artifact set: Gamma (3), Beta (6), or Alpha (10). It consumes the set only after the configured boss creature successfully spawns, persists an altar cooldown, and prevents a second active MinecraftARK boss in the same world.
+- Boss encounters have a configurable timeout and reward rolls/XP. Current boss entities are the configured vanilla Ender Dragon stand-ins, not custom ARK boss models or scripted multi-phase boss AI.
+- Configure `cave-artifacts` and `bosses.tiers` in `config.yml`. Values are MinecraftARK prototype balance, not official ARK requirements or rewards.

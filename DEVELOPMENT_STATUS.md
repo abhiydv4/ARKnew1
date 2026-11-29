@@ -113,3 +113,11 @@ All current balance values are MinecraftARK prototype values unless explicitly v
 - Active drop coordinates and expiry times persist in `supply-drops.yml`; expired tagged chests are removed. Default interval is 15 minutes, radius 48-96 blocks, lifetime 30 minutes, and 4-7 loot rolls. Live Paper testing is still required. This does not yet reproduce ARK's beacon colors, beams, drop tiers, or supply-crate structures.
 
 - Added admin/debug `/mark drop` command to spawn a test crate immediately for validation.
+
+
+## Cave artifacts and boss encounter milestone
+- Added ten PDC-identified artifact items, a craftable/placeable Cave Artifact Cache, and a craftable/placeable Boss Summoning Altar.
+- Caches award one random configured artifact and store their cooldown on the barrel tile state, so the cooldown survives restarts.
+- Gamma/Beta/Alpha altar tiers require 3/6/10 configured artifacts respectively. The highest eligible tier is selected automatically; artifacts are consumed only after successful spawn.
+- Boss encounters are marked in entity PDC, limited to one active encounter per world, expire after a configurable timeout, and award configurable loot rolls plus survivor XP to the killer.
+- This milestone does not generate cave terrain, natural cave loot locations, cave creatures, boss arenas, or custom boss AI/models. All current bosses are vanilla Ender Dragon stand-ins. CI validates compilation/package only; live Paper/Geyser gameplay remains untested.
