@@ -73,6 +73,7 @@ public final class CreatureAbilityManager implements Listener {
             case "rex" -> rexRoar(player, mount, path);
             case "rock_drake" -> rockDrakeMobility(player, mount, path);
             case "managarmr" -> managarmrFreeze(player, mount, path);
+            case "pteranodon", "argentavis" -> flyerAbility(player, mount, path, creatureId);
             case "spino", "stegosaurus", "ankylosaurus", "doedicurus", "brontosaurus", "giganotosaurus", "therizinosaurus" -> dinosaurAbility(player, mount, path, creatureId);
             case "fire_wyvern", "brute_fire_wyvern", "alpha_fire_wyvern", "lightning_fire_wyvern",
                     "corrupted_wyvern", "forest_wyvern", "bone_fire_wyvern", "zombie_fire_wyvern" ->
@@ -141,6 +142,30 @@ public final class CreatureAbilityManager implements Listener {
         if (creatureId == null) return false;
         String id = creatureId.toLowerCase(java.util.Locale.ROOT);
         return id.contains("wyvern") || id.equals("voidwyrm");
+    }
+
+    /** Pteranodon barrel-roll and Argentavis dive-attack prototype. */
+    private boolean flyerAbility(Player player, Entity mount, String path, String creatureId) {
+        Vector direction = player.getLocation().getDirection().normalize();
+        double power = Math.max(0.1, plugin.getConfig().getDouble(path + "dash-power", 1.4));
+        mount.setVelocity(direction.multiply(power));
+        double radius = Math.max(1.5, plugin.getConfig().getDouble(path + "radius", 4.0));
+        double damage = Math.max(0.0, plugin.getConfig().getDouble(path + "dive-damage", 12.0));
+        int hits = 0;
+        for (Entity nearby : mount.getNearbyEntities(radius, radius, radius)) {
+            if (!(nearby instanceof LivingEntity target) || target.isDead()
+                    || target.equals(mount) || target instanceof Player) continue;
+            boolean wildArkCreature = plugin.creatures().isArkCreature(target)
+                    && plugin.taming().owner(target) == null;
+            if (plugin.creatures().isArkCreature(target) && !wildArkCreature) continue;
+            if (!(target instanceof Monster) && !(target instanceof Animals) && !wildArkCreature) continue;
+            target.damage(damage, player);
+            target.setVelocity(direction.clone().multiply(0.7).setY(0.25));
+            hits++;
+        }
+        String name = creatureId.equalsIgnoreCase("pteranodon") ? "Pteranodon Barrel Roll" : "Argentavis Dive Attack";
+        player.sendMessage(Component.text(name + " hit " + hits + " target(s)."));
+        return true;
     }
 
     /** Distinct mounted area attacks for the first expanded dinosaur roster. */
