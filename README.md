@@ -190,3 +190,8 @@ The plugin uses server-side Paper mechanics and does not require a client-side J
 
 - Added Spinosaurus, Stegosaurus, Ankylosaurus, and Doedicurus with configurable creature definitions, knockout taming food preferences, species saddles, Engrams, and crafting recipes.
 - Mounted special attacks: Spinosaurus forward surge, Stegosaurus tail sweep, Ankylosaurus ground slam, and Doedicurus rolling bash. These are MinecraftARK approximations using vanilla entity stand-ins, not exact ARK animations or balance.
+
+### Large and utility dinosaur additions
+
+- Added Brontosaurus, Giganotosaurus, and Therizinosaurus with configurable taming preferences, saddles, Engrams, and recipes.
+- Mounted special attacks use prototype approximations: Brontosaurus tail stomp, Giganotosaurus rage bite, and Therizinosaurus claw swipe. Creature models and animations remain part of the planned resource pack.
