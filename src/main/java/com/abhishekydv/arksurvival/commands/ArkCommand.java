@@ -11,7 +11,7 @@ import java.util.stream.Stream;
 
 public final class ArkCommand implements TabExecutor {
     private static final List<String> OPEN = List.of("help", "version", "menu", "stats", "upgrade", "engrams",
-            "learn", "recipes", "craft", "hud");
+            "learn", "recipes", "craft", "hud", "follow", "stay");
     private static final Map<String, String> ADMIN = Map.of("reload", "reload", "give", "give",
             "level", "level", "xp", "level", "setstat", "admin", "debug", "debug", "spawn", "spawn");
 
@@ -36,7 +36,8 @@ public final class ArkCommand implements TabExecutor {
         switch (sub) {
             case "help" -> say(s, "/mark " + String.join(" | ", commands(s))
                     + "\\nupgrade <stat>, learn <engram>, craft <recipe>, give <player> <item> [amount]"
-                    + "\\nlevel <player> <level>, xp <player> <amount>, setstat <player> <stat> <points>");
+                    + "\\nlevel <player> <level>, xp <player> <amount>, setstat <player> <stat> <points>"
+                    + "\\nfollow / stay - control your nearest tamed creature");
             case "version" -> say(s, "MinecraftARK " + plugin.getPluginMeta().getVersion());
             case "menu" -> { Player p = self(s); if (p != null) menu.openHome(p); }
             case "reload" -> plugin.tell(s, plugin.reload() ? "reloaded" : "reload-failed");
@@ -83,6 +84,13 @@ public final class ArkCommand implements TabExecutor {
         PlayerProfile d = plugin.players().get(p);
         switch (sub) {
             case "hud" -> { d.hud = !d.hud; plugin.tell(p, d.hud ? "hud-on" : "hud-off"); }
+            case "follow", "stay" -> {
+                boolean follow = sub.equals("follow");
+                if (plugin.taming().setFollowMode(p, follow))
+                    say(p, follow ? "Your nearest tamed creature is now following you."
+                            : "Your nearest tamed creature will stay here.");
+                else say(p, "No owned ARK creature found within 16 blocks.");
+            }
             case "engrams" -> plugin.settings().engrams().values().forEach(e -> say(p,
                     e.id() + " - level " + e.level() + ", cost " + e.cost()
                             + (d.engrams.contains(e.id()) ? " [learned]" : "")));
