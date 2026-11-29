@@ -123,7 +123,8 @@ public final class ArkMenu implements Listener {
         holder.inventory = inv;
         int slot = 0;
         for (var entity : p.getNearbyEntities(16, 16, 16)) {
-            if (!plugin.creatures().isArkCreature(entity) || !(entity instanceof org.bukkit.entity.LivingEntity living)) continue;
+            if (!plugin.creatures().isArkCreature(entity) || !(entity instanceof org.bukkit.entity.LivingEntity living)
+                    || entity.getLocation().distanceSquared(p.getLocation()) > 16.0 * 16.0) continue;
             double torpor = plugin.taming().torpor(entity);
             double progress = plugin.taming().progress(entity);
             boolean knockedOut = plugin.taming().isKnockedOut(entity);
