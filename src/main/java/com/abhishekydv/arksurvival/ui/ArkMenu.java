@@ -110,8 +110,12 @@ public final class ArkMenu implements Listener {
                     "Class: " + creature.entityType(),
                     "Base health: " + creature.baseHealth(),
                     "Maximum level: " + creature.maxLevel(),
-                    "Taming: knockout and food prototype",
-                    "Saddle: required for riding",
+                    "Taming: " + (creature.tameable() ? "knockout and food prototype"
+                            : creature.id().equals("dragon_boss") ? "boss encounter; not tameable"
+                            : "species egg incubation; not knockout tameable"),
+                    "Visual: vanilla Minecraft entity stand-in",
+                    "Saddle: " + (creature.id().contains("wyvern") || creature.id().equals("voidwyrm")
+                            ? "bareback mount after raising" : "species saddle where configured"),
                     "Attack: normal swing while mounted",
                     "Ability: sneak + swing while mounted")));
             if (slot >= 45) break;
