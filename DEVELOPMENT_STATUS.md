@@ -21,7 +21,7 @@
 - Inventory actions identify the target by entity UUID and re-check entity validity, world, distance, and ownership before acting. The Nearby Taming list, detail page, and action methods now consistently enforce a 16-block radius; action methods also reject dead or offline players.
 - Taming-effectiveness prototype starts at 100% and decreases by the configured amount after each accepted feed. This is not the official ARK formula and does not calculate bonus levels.
 - Tamed-creature protection against direct damage and interaction by non-owners.
-- Owner-controlled `/mark follow` and `/mark stay` commands.\n- Mounted creature combat prototype: a normal swing attacks hostile mobs and animals in front of the mount; sneak + swing activates the species ability. Parasaur scans for nearby hostile mobs; Raptor pounces forward; Trike charges and damages hostile mobs in front; Rex roars and applies Slowness and Weakness. Basic attacks and special abilities consume survivor Stamina and use per-species configurable values and cooldowns.
+- Owner-controlled `/mark follow` and `/mark stay` commands.\n- Mounted creature combat prototype: a normal swing attacks hostile mobs, animals, and wild MinecraftARK creatures in front of the mount (but not tamed ARK creatures); sneak + swing activates the species ability. Parasaur scans for nearby hostile mobs; Raptor pounces forward; Trike charges and damages hostile mobs in front; Rex roars and applies Slowness and Weakness. Basic attacks and special abilities consume survivor Stamina and use per-species configurable values and cooldowns.
 
 ## Known limitations and testing still required
 - Creatures are vanilla entity stand-ins, not custom dinosaur models or full ARK creature AI.
