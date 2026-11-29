@@ -4,6 +4,7 @@ import com.abhishekydv.arksurvival.core.MinecraftARK;
 import com.abhishekydv.arksurvival.player.PlayerProfile;
 import com.abhishekydv.arksurvival.stats.Stat;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -49,7 +50,7 @@ public final class ArkMenu implements Listener {
 
     public void openHome(Player player) {
         MenuHolder holder = new MenuHolder("home");
-        Inventory inv = Bukkit.createInventory(holder, 36, Component.text("ARK | Survivor Menu"));
+        Inventory inv = Bukkit.createInventory(holder, 36, Component.text("ARK  |  SURVIVOR MENU", NamedTextColor.DARK_AQUA));
         holder.inventory = inv;
         inv.setItem(10, item(Material.PLAYER_HEAD, "Survivor Stats", List.of("View your level and attributes")));
         inv.setItem(12, item(Material.BOOK, "Engrams", List.of("Unlock survival knowledge")));
@@ -63,7 +64,7 @@ public final class ArkMenu implements Listener {
     private void openStats(Player p) {
         PlayerProfile profile = plugin.players().get(p);
         MenuHolder holder = new MenuHolder("stats");
-        Inventory inv = Bukkit.createInventory(holder, 36, Component.text("Survivor Attributes"));
+        Inventory inv = Bukkit.createInventory(holder, 36, Component.text("SURVIVOR  |  ATTRIBUTES", NamedTextColor.DARK_AQUA));
         holder.inventory = inv;
         inv.setItem(4, item(Material.PLAYER_HEAD, "Level " + profile.level,
                 List.of("XP: " + profile.xp, "Stat points: " + profile.statPoints,
@@ -90,7 +91,7 @@ public final class ArkMenu implements Listener {
      */
     private void openPlayerInventory(Player p) {
         MenuHolder holder = new MenuHolder("player-inventory");
-        Inventory inv = Bukkit.createInventory(holder, 54, Component.text("SURVIVOR  |  INVENTORY"));
+        Inventory inv = Bukkit.createInventory(holder, 54, Component.text("SURVIVOR  |  INVENTORY", NamedTextColor.DARK_AQUA));
         holder.inventory = inv;
         ItemStack panel = item(Material.BLACK_STAINED_GLASS_PANE, " ", List.of());
         ItemStack accent = item(Material.CYAN_STAINED_GLASS_PANE, " ", List.of());
@@ -199,7 +200,7 @@ public final class ArkMenu implements Listener {
     private void openEngrams(Player p) {
         PlayerProfile profile = plugin.players().get(p);
         MenuHolder holder = new MenuHolder("engrams");
-        Inventory inv = Bukkit.createInventory(holder, 54, Component.text("Engram Unlocks"));
+        Inventory inv = Bukkit.createInventory(holder, 54, Component.text("ARK  |  ENGRAMS", NamedTextColor.DARK_AQUA));
         holder.inventory = inv;
         int slot = 0;
         for (var engram : plugin.settings().engrams().values()) {
@@ -216,7 +217,7 @@ public final class ArkMenu implements Listener {
 
     private void openCreatures(Player p) {
         MenuHolder holder = new MenuHolder("creatures");
-        Inventory inv = Bukkit.createInventory(holder, 54, Component.text("ARK Creatures"));
+        Inventory inv = Bukkit.createInventory(holder, 54, Component.text("ARK  |  CREATURES", NamedTextColor.DARK_AQUA));
         holder.inventory = inv;
         int slot = 0;
         for (var creature : plugin.settings().creatures().values()) {
@@ -245,7 +246,7 @@ public final class ArkMenu implements Listener {
 
     private void openTaming(Player p) {
         MenuHolder holder = new MenuHolder("taming");
-        Inventory inv = Bukkit.createInventory(holder, 54, Component.text("Nearby Taming"));
+        Inventory inv = Bukkit.createInventory(holder, 54, Component.text("ARK  |  NEARBY TAMING", NamedTextColor.DARK_AQUA));
         holder.inventory = inv;
         int slot = 0;
         for (var entity : p.getNearbyEntities(16, 16, 16)) {
@@ -350,7 +351,7 @@ public final class ArkMenu implements Listener {
 
     private void openRecipes(Player p) {
         MenuHolder holder = new MenuHolder("recipes");
-        Inventory inv = Bukkit.createInventory(holder, 54, Component.text("ARK Crafting"));
+        Inventory inv = Bukkit.createInventory(holder, 54, Component.text("ARK  |  CRAFTING", NamedTextColor.DARK_AQUA));
         holder.inventory = inv;
         int slot = 0;
         for (var recipe : plugin.settings().recipes().values()) {
@@ -571,8 +572,8 @@ public final class ArkMenu implements Listener {
     private static ItemStack item(Material material, String name, List<String> lore) {
         ItemStack stack = new ItemStack(material);
         ItemMeta meta = stack.getItemMeta();
-        meta.displayName(Component.text(name));
-        meta.lore(lore.stream().map(Component::text).toList());
+        meta.displayName(Component.text(name, NamedTextColor.AQUA));
+        meta.lore(lore.stream().map(line -> Component.text(line, NamedTextColor.GRAY)).toList());
         stack.setItemMeta(meta);
         return stack;
     }
