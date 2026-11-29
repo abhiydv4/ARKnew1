@@ -149,6 +149,28 @@ public final class BreedingManager implements Listener {
                 var data = meta.getPersistentDataContainer();
                 String species = data.get(eggSpeciesKey, PersistentDataType.STRING);
                 String ownerText = data.get(eggOwnerKey, PersistentDataType.STRING);
+                // Species-specific wild Wyvern eggs are claimed by the first player who incubates them.
+                if (species == null) {
+                    String customItemId = plugin.items().id(stack);
+                    if (customItemId != null && customItemId.endsWith("_egg")) {
+                        String candidateSpecies = customItemId.substring(0, customItemId.length() - 4);
+                        if (plugin.settings().creatures().containsKey(candidateSpecies)) {
+                            species = candidateSpecies;
+                            ownerText = player.getUniqueId().toString();
+                            data.set(eggSpeciesKey, PersistentDataType.STRING, species);
+                            data.set(eggOwnerKey, PersistentDataType.STRING, ownerText);
+                            data.set(eggProgressKey, PersistentDataType.DOUBLE, 0.0);
+                            data.set(eggLevelAKey, PersistentDataType.INTEGER, 1);
+                            data.set(eggLevelBKey, PersistentDataType.INTEGER, 1);
+                            data.set(eggMutationCountKey, PersistentDataType.INTEGER, 0);
+                            data.set(eggMutationTraitKey, PersistentDataType.STRING, "NONE");
+                            meta.lore(List.of(Component.text("Species: " + species.replace('_', ' ')),
+                                    Component.text("Wild egg claimed by " + player.getName()),
+                                    Component.text("Incubation requires a nearby Egg Incubator and suitable light/weather conditions.")));
+                            stack.setItemMeta(meta);
+                        }
+                    }
+                }
                 if (species == null || ownerText == null) continue;
 
                 UUID eggOwner;
@@ -173,8 +195,8 @@ public final class BreedingManager implements Listener {
                 boolean nearIncubator = hasNearbyIncubator(player);
                 double progress = data.getOrDefault(eggProgressKey, PersistentDataType.DOUBLE, 0.0);
                 double required = incubationSeconds();
-                if (!temperatureSuitable) {
-                    meta.lore(eggThermalLore(meta, environmentTemperature, lightLevel, false));
+                if (!temperatureSuitable || !nearIncubator) {
+                    meta.lore(eggThermalLore(meta, environmentTemperature, lightLevel, temperatureSuitable && nearIncubator));
                     stack.setItemMeta(meta);
                     player.getInventory().setItem(slot, stack);
                     continue;
