@@ -93,3 +93,10 @@ All current balance values are MinecraftARK prototype values unless explicitly v
 
 ## Creature storage safety update
 - Creature storage now prevents simultaneous access sessions for the same creature. The inventory is rechecked at close so over-capacity changes cannot be saved by closing the menu before the next-tick validation. Live Paper testing remains required.
+
+
+## Tribe system foundation
+- Implemented persistent tribe storage in `tribes.yml` with tribe names, leader UUIDs, member UUIDs, and pending invitations.
+- Added `/mark tribe create <name>`, `invite <player>`, `accept`, `leave`, `info`, and `kick <player>` commands.
+- Tribe names must be 3-16 characters (letters, numbers, underscores). Invitations persist across restarts and expire after 24 hours. Invite targets and kick targets must be online.
+- Leader-only invitation/removal permissions are enforced. A leader may disband an empty tribe by leaving. Leadership transfer, ranks, alliances, shared creature ownership, and shared storage are not implemented yet. CI and live server validation are pending.
