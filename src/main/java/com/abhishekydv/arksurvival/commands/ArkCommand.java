@@ -231,6 +231,8 @@ public final class ArkCommand implements TabExecutor {
             };
             else if (a.length == 3 && sub.equals("give")) options = plugin.settings().items().keySet();
             else if (a.length == 3 && sub.equals("setstat")) options = Arrays.stream(Stat.values()).map(Stat::key).toList();
+            else if (a.length == 3 && sub.equals("tribe") && List.of("invite", "kick", "transfer").contains(a[1].toLowerCase(Locale.ROOT)))
+                options = plugin.getServer().getOnlinePlayers().stream().map(Player::getName).toList();
         }
         String typed = a[a.length - 1].toLowerCase(Locale.ROOT);
         return options.stream().filter(o -> o.toLowerCase(Locale.ROOT).startsWith(typed)).toList();
