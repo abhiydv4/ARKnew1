@@ -44,7 +44,7 @@
 5. Live-test mounted steering, stamina drain, exhaustion, and post-dismount regeneration on Paper 26.2 / Java 25.
 6. Live-test mounted basic attacks, animal Hide/Raw Meat drops, and the Parasaur, Raptor, Trike, and Rex abilities; then expand resource harvesting and attack mechanics.
 7. Live-test breeding eligibility, cooldown persistence, and fertilized egg metadata. Live-test inventory incubation, hatching, ownership, and juvenile growth. Then implement full ARK-style thermal simulation, natural nest ecology, baby care, and deeper multi-stat genetic inheritance.
-8. Verify ARK-specific recipes, engram costs, progression, and creature data against reliable references before calling them ARK-accurate.
+8. Live-test creature storage persistence, carry limits, item movement, and entity unload/restart behavior.\n9. Verify ARK-specific recipes, engram costs, progression, and creature data against reliable references before calling them ARK-accurate.
 
 ## Saddle and riding prototype
 - Custom saddles exist for Parasaur, Raptor, Trike, and Rex; Dodo is intentionally not saddled in this milestone.
@@ -70,7 +70,7 @@ All current balance values are MinecraftARK prototype values unless explicitly v
 - Added Brontosaurus, Giganotosaurus, and Therizinosaurus definitions, taming food preferences, saddles, Engrams, and crafting recipes.
 - Added mounted attack prototypes for Brontosaurus, Giganotosaurus, and Therizinosaurus. These use vanilla stand-ins and MinecraftARK balance values; live server testing remains required.
 
-## Mounted resource harvesting
+## Creature storage and carry weight\n- Added `/mark inventory` to open the nearest owned creature's 27-slot storage within 16 blocks.\n- Inventory contents are serialized into the creature's persistent entity data when the menu closes, so they are intended to survive chunk unloads and restarts; this still requires live testing.\n- Species-specific carry capacities are configurable. Custom MinecraftARK item weights and the configured vanilla-item weight are used to enforce the limit; rejected over-capacity clicks/drags restore the last accepted inventory state.\n\n## Mounted resource harvesting
 - Added owner-only, saddle-mounted harvesting bonuses for natural blocks: Ankylosaurus yields extra metal/flint/crystal from suitable ore/stone blocks; Doedicurus yields stone; Stegosaurus yields fiber from plants; Therizinosaurus yields wood/fiber; Brontosaurus yields thatch.
 - Player-placed gatherable blocks are excluded. This is an initial prototype and needs live Paper gameplay testing.
 
