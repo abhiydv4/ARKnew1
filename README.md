@@ -177,3 +177,11 @@ The plugin uses server-side Paper mechanics and does not require a client-side J
 - Right-click a wild configured creature with Narcotic to add torpor; the prototype currently adds 20 torpor per item.
 - Creatures accept the custom food item IDs configured for their species in `config.yml`; each accepted item adds the configured taming progress. Sweet Berries are only the fallback when a creature has no food preference configured.
 - These values and recipes are temporary MinecraftARK balance, not official ARK values. The effectiveness indicator is a configurable prototype, not an official ARK calculation. Interactive taming controls and owner-only movement controls are now implemented as a feature-branch prototype. Full live-server validation remains outstanding.
+
+
+### Rock Drake and Managarmr prototype
+
+- Rock Drake is registered as a non-knockout-tameable creature and is raised from a custom Rock Drake Egg. A player-crafted Rock Drake Nest produces the egg on a configurable cooldown; the egg uses the existing Egg Incubator workflow and hatches into an owned Rock Drake.
+- Rock Drake has a species saddle, a forward glide/dash-style launch, and a short camouflage effect. Wall and ceiling climbing are not implemented yet.
+- Managarmr is registered as a knockout-tameable creature with a configured raw-meat food preference. It has a species saddle, a forward ice attack that damages and heavily slows wild targets, and a movement burst.
+- These are gameplay prototypes using a PHANTOM stand-in for Rock Drake and a POLAR_BEAR stand-in for Managarmr. They do not yet have ARK models, textures, sounds, or animations. All balance values are MinecraftARK defaults, not official ARK values.
