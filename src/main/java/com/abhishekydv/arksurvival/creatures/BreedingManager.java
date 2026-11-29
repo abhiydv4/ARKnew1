@@ -36,6 +36,9 @@ public final class BreedingManager implements Listener {
     private final NamespacedKey eggOwnerKey;
     private final NamespacedKey eggProgressKey;
     private final NamespacedKey offspringBornAtKey;
+    private final NamespacedKey imprintProgressKey;
+    private final NamespacedKey imprintCooldownKey;
+    private final NamespacedKey imprintBonusKey;
 
     public BreedingManager(MinecraftARK plugin) {
         this.plugin = plugin;
@@ -48,6 +51,9 @@ public final class BreedingManager implements Listener {
         eggOwnerKey = new NamespacedKey(plugin, "egg_owner");
         eggProgressKey = new NamespacedKey(plugin, "egg_incubation_seconds");
         offspringBornAtKey = new NamespacedKey(plugin, "offspring_born_at");
+        imprintProgressKey = new NamespacedKey(plugin, "imprint_progress");
+        imprintCooldownKey = new NamespacedKey(plugin, "imprint_cooldown_until");
+        imprintBonusKey = new NamespacedKey(plugin, "imprint_bonus_applied");
     }
 
     /** Sneak + right-click one owned creature to pair it with a nearby compatible creature. */
@@ -175,6 +181,50 @@ public final class BreedingManager implements Listener {
                 player.sendMessage(Component.text("Your " + species + " egg hatched! A level " + inheritedLevel
                         + " offspring has joined your tamed creatures."));
             }
+        }
+    }
+
+    /** Owner right-clicks a juvenile with an empty hand to complete one imprint interaction. */
+    @EventHandler(ignoreCancelled = true)
+    public void tryImprint(PlayerInteractEntityEvent event) {
+        if (event.getHand() != EquipmentSlot.HAND || event.getPlayer().isSneaking()) return;
+        Player player = event.getPlayer();
+        if (!player.getInventory().getItemInMainHand().getType().isAir()) return;
+        Entity entity = event.getRightClicked();
+        if (!plugin.creatures().isArkCreature(entity) || !player.getUniqueId().equals(plugin.taming().owner(entity))) return;
+        if (!entity.getPersistentDataContainer().has(offspringBornAtKey, PersistentDataType.LONG)) return;
+
+        event.setCancelled(true);
+        long now = System.currentTimeMillis();
+        Long readyAt = entity.getPersistentDataContainer().get(imprintCooldownKey, PersistentDataType.LONG);
+        if (readyAt != null && readyAt > now) {
+            player.sendMessage(Component.text("Next imprint interaction in " + formatRemaining(readyAt - now) + "."));
+            return;
+        }
+
+        double increase = Math.max(1.0, Math.min(100.0,
+                plugin.getConfig().getDouble("breeding.imprint-increase", 20.0)));
+        double progress = Math.min(100.0, entity.getPersistentDataContainer()
+                .getOrDefault(imprintProgressKey, PersistentDataType.DOUBLE, 0.0) + increase);
+        entity.getPersistentDataContainer().set(imprintProgressKey, PersistentDataType.DOUBLE, progress);
+        long cooldown = (long) (Math.max(1.0,
+                plugin.getConfig().getDouble("breeding.imprint-cooldown-seconds", 300.0)) * 1000L);
+        entity.getPersistentDataContainer().set(imprintCooldownKey, PersistentDataType.LONG, now + cooldown);
+        player.sendMessage(Component.text("Imprinting: " + (int) progress + "%"));
+
+        Byte applied = entity.getPersistentDataContainer().get(imprintBonusKey, PersistentDataType.BYTE);
+        if (progress >= 100.0 && (applied == null || applied != (byte) 1)) {
+            if (entity instanceof LivingEntity living) {
+                var health = living.getAttribute(Attribute.MAX_HEALTH);
+                if (health != null) {
+                    health.setBaseValue(Math.min(1024.0, health.getBaseValue() * 1.10));
+                    living.setHealth(health.getBaseValue());
+                }
+                var damage = living.getAttribute(Attribute.ATTACK_DAMAGE);
+                if (damage != null) damage.setBaseValue(damage.getBaseValue() * 1.10);
+            }
+            entity.getPersistentDataContainer().set(imprintBonusKey, PersistentDataType.BYTE, (byte) 1);
+            player.sendMessage(Component.text("Full imprint achieved! This creature received a 10% health and attack bonus where supported."));
         }
     }
 
