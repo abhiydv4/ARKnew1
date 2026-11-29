@@ -318,7 +318,13 @@ public final class BreedingManager implements Listener {
         int mutationsA = a.getPersistentDataContainer().getOrDefault(mutationCountKey, PersistentDataType.INTEGER, 0);
         int mutationsB = b.getPersistentDataContainer().getOrDefault(mutationCountKey, PersistentDataType.INTEGER, 0);
         int inheritedMutations = mutationsA + mutationsB;
-        String mutationTrait = "NONE";
+        String traitA = a.getPersistentDataContainer().getOrDefault(mutationTraitKey, PersistentDataType.STRING, "NONE");
+        String traitB = b.getPersistentDataContainer().getOrDefault(mutationTraitKey, PersistentDataType.STRING, "NONE");
+        List<String> inheritedTraits = new ArrayList<>();
+        if (!traitA.equals("NONE")) inheritedTraits.add(traitA);
+        if (!traitB.equals("NONE")) inheritedTraits.add(traitB);
+        String mutationTrait = inheritedTraits.isEmpty() ? "NONE"
+                : inheritedTraits.get(java.util.concurrent.ThreadLocalRandom.current().nextInt(inheritedTraits.size()));
         double mutationChance = Math.max(0.0, Math.min(100.0,
                 plugin.getConfig().getDouble("breeding.mutation-chance-percent", 2.5)));
         if (inheritedMutations < Math.max(0, plugin.getConfig().getInt("breeding.max-lineage-mutations", 20))
