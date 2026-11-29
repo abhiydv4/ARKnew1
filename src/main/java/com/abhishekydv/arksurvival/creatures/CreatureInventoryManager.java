@@ -61,7 +61,7 @@ public final class CreatureInventoryManager implements Listener {
         return true;
     }
 
-    private void open(Player player, Entity creature) {
+    public void open(Player player, Entity creature) {
         CreatureHolder holder = new CreatureHolder(creature.getUniqueId());
         String creatureName = plugin.creatures().creatureId(creature);
         Inventory inventory = Bukkit.createInventory(holder, SIZE,
