@@ -6,6 +6,8 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
+import org.bukkit.block.Barrel;
+import org.bukkit.block.BlockState;
 import org.bukkit.event.*;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.inventory.*;
@@ -19,10 +21,12 @@ import java.util.*;
 public final class ItemService implements Listener {
     private final MinecraftARK plugin;
     private final NamespacedKey key;
+    private final NamespacedKey incubatorKey;
 
     public ItemService(MinecraftARK plugin) {
         this.plugin = plugin;
         this.key = new NamespacedKey(plugin, "item_id");
+        this.incubatorKey = new NamespacedKey(plugin, "egg_incubator");
     }
 
     public String id(ItemStack s) {
@@ -90,7 +94,21 @@ public final class ItemService implements Listener {
 
     // Custom items must not be usable as their underlying vanilla material.
     @EventHandler(ignoreCancelled = true)
-    public void place(BlockPlaceEvent e) { if (id(e.getItemInHand()) != null) e.setCancelled(true); }
+    public void place(BlockPlaceEvent e) {
+        String itemId = id(e.getItemInHand());
+        if (itemId == null) return;
+        if (!itemId.equals("egg_incubator")) {
+            e.setCancelled(true);
+            return;
+        }
+        BlockState state = e.getBlockPlaced().getState();
+        if (!(state instanceof Barrel barrel)) {
+            e.setCancelled(true);
+            return;
+        }
+        barrel.getPersistentDataContainer().set(incubatorKey, PersistentDataType.BYTE, (byte) 1);
+        barrel.update(true, false);
+    }
 
     @EventHandler(ignoreCancelled = true)
     public void eat(PlayerItemConsumeEvent e) { if (id(e.getItem()) != null) e.setCancelled(true); }
