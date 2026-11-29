@@ -64,3 +64,10 @@ combat:
   raptor: {damage: 6.0, reach: 3.6, stamina-cost: 4.0, cooldown-ms: 800}
   trike: {damage: 7.0, reach: 3.8, stamina-cost: 5.0, cooldown-ms: 1100}
   rex: {damage: 12.0, reach: 4.2, stamina-cost: 7.0, cooldown-ms: 1400}
+
+
+# Initial breeding prototype. Cooldowns persist on parent creatures.
+breeding:
+  enabled: true
+  search-radius: 6.0
+  cooldown-hours: 24.0
