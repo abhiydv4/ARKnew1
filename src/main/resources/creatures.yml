@@ -50,12 +50,12 @@ creatures:
   brontosaurus:
     name: Brontosaurus
     entity-type: IRON_GOLEM
-    base-health: 1200
+    base-health: 1024
     max-level: 150
   giganotosaurus:
     name: Giganotosaurus
     entity-type: RAVAGER
-    base-health: 1400
+    base-health: 1024
     max-level: 150
   therizinosaurus:
     name: Therizinosaurus
@@ -129,7 +129,7 @@ creatures:
   voidwyrm:
     name: Voidwyrm
     entity-type: PHANTOM
-    base-health: 1100
+    base-health: 1024
     max-level: 150
     taming-method: EGG_RAISE
   water_wyvern:
@@ -165,7 +165,7 @@ creatures:
   brute_fire_wyvern:
     name: Brute Fire Wyvern
     entity-type: PHANTOM
-    base-health: 1100
+    base-health: 1024
     max-level: 150
     taming-method: EGG_RAISE
   alpha_fire_wyvern:
@@ -300,7 +300,7 @@ creatures:
   mosasaurus:
     name: Mosasaurus
     entity-type: ELDER_GUARDIAN
-    base-health: 1600
+    base-health: 1024
     max-level: 150
   plesiosaur:
     name: Plesiosaur
@@ -391,7 +391,7 @@ creatures:
   diplodocus:
     name: Diplodocus
     entity-type: IRON_GOLEM
-    base-health: 1100
+    base-health: 1024
     max-level: 150
   titanosaur:
     name: Titanosaur
@@ -444,13 +444,13 @@ creatures:
   reaper_king:
     name: Reaper King
     entity-type: RAVAGER
-    base-health: 1200
+    base-health: 1024
     max-level: 150
     taming-method: SPECIAL
   rock_elemental:
     name: Rock Elemental
     entity-type: IRON_GOLEM
-    base-health: 1100
+    base-health: 1024
     max-level: 150
     taming-method: SPECIAL
   gasbags:
@@ -594,7 +594,7 @@ creatures:
   tusoteuthis:
     name: Tusoteuthis
     entity-type: SQUID
-    base-health: 1200
+    base-health: 1024
     max-level: 150
   liopleurodon:
     name: Liopleurodon
