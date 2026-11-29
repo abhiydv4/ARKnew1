@@ -184,3 +184,8 @@ creature-inventory:
     argentavis: 420.0
     rock_drake: 420.0
     managarmr: 380.0
+
+
+# Tribe system prototype limits.
+tribes:
+  max-members: 8
