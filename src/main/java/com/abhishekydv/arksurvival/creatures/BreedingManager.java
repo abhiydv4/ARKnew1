@@ -162,7 +162,7 @@ public final class BreedingManager implements Listener {
                 plugin.taming().setOwner(baby, player.getUniqueId());
                 player.getInventory().setItem(slot, null);
                 player.sendMessage(Component.text("Your " + species + " egg hatched! A level " + inheritedLevel
-                        + " baby has been added to your tamed creatures."));
+                        + " offspring has joined your tamed creatures."));
             }
         }
     }
