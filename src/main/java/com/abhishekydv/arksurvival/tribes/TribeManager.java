@@ -17,7 +17,7 @@ public final class TribeManager {
     private static final class Tribe {
         final String id;
         final String name;
-        final UUID leader;
+        UUID leader;
         final Set<UUID> members = new LinkedHashSet<>();
         Tribe(String id, String name, UUID leader) { this.id=id; this.name=name; this.leader=leader; members.add(leader); }
     }
@@ -96,6 +96,7 @@ public final class TribeManager {
         if(!t.leader.equals(leader.getUniqueId())) return "Only the tribe leader can invite members.";
         if(leader.equals(target)) return "You cannot invite yourself.";
         if(membership.containsKey(target.getUniqueId())) return target.getName()+" is already in a tribe.";
+        if(t.members.size() >= Math.max(2,plugin.getConfig().getInt("tribes.max-members",8))) return "Your tribe has reached its member limit.";
         invitations.put(target.getUniqueId(),new Invitation(t.id,System.currentTimeMillis())); save();
         target.sendMessage(Component.text("You are invited to tribe "+t.name+". Use /mark tribe accept."));
         return "Invitation sent to "+target.getName()+".";
@@ -108,6 +109,7 @@ public final class TribeManager {
         if(System.currentTimeMillis()-invite.createdAt()>INVITE_LIFETIME_MILLIS) { save(); return "That invitation has expired."; }
         Tribe t=tribes.get(invite.tribeId());
         if(t==null) { save(); return "That tribe no longer exists."; }
+        if(t.members.size() >= Math.max(2,plugin.getConfig().getInt("tribes.max-members",8))) { save(); return "That tribe is full."; }
         t.members.add(id); membership.put(id,t.id); save(); announce(t,p.getName()+" joined the tribe.");
         return "You joined tribe "+t.name+".";
     }
@@ -129,6 +131,27 @@ public final class TribeManager {
         membership.remove(id); save(); target.sendMessage(Component.text("You were removed from tribe "+t.name+"."));
         announce(t,target.getName()+" was removed from the tribe."); return "Removed "+target.getName()+".";
     }
+    public String transferLeadership(Player leader, String targetName) {
+        Tribe t=tribe(leader.getUniqueId());
+        if(t==null) return "You are not in a tribe.";
+        if(!t.leader.equals(leader.getUniqueId())) return "Only the current leader can transfer leadership.";
+        Player target=Bukkit.getPlayerExact(targetName);
+        if(target==null) return "The new leader must be online.";
+        if(!t.members.contains(target.getUniqueId())) return "That player must already be in your tribe.";
+        t.leader=target.getUniqueId(); save();
+        announce(t,target.getName()+" is now the tribe leader.");
+        return "Leadership transferred to "+target.getName()+".";
+    }
+    public String disband(Player leader) {
+        Tribe t=tribe(leader.getUniqueId());
+        if(t==null) return "You are not in a tribe.";
+        if(!t.leader.equals(leader.getUniqueId())) return "Only the tribe leader can disband it.";
+        for(UUID id:t.members) membership.remove(id);
+        tribes.remove(t.id);
+        invitations.entrySet().removeIf(e->e.getValue().tribeId().equals(t.id));
+        save(); return "Tribe "+t.name+" has been disbanded.";
+    }
+
     public String info(Player p) {
         Tribe t=tribe(p.getUniqueId()); if(t==null) return "You are not in a tribe.";
         List<String> names=t.members.stream().map(Bukkit::getOfflinePlayer).map(OfflinePlayer::getName)
