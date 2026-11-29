@@ -10,6 +10,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDismountEvent;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.projectiles.ProjectileSource;
@@ -33,6 +34,7 @@ public final class TamingManager implements Listener {
     private final NamespacedKey tameEffectivenessKey;
     private final NamespacedKey ownerKey;
     private final NamespacedKey followKey;
+    private final NamespacedKey saddleKey;
 
     public TamingManager(MinecraftARK plugin) {
         this.plugin = plugin;
@@ -41,6 +43,7 @@ public final class TamingManager implements Listener {
         this.tameEffectivenessKey = new NamespacedKey(plugin, "tame_effectiveness");
         this.ownerKey = new NamespacedKey(plugin, "tamed_by");
         this.followKey = new NamespacedKey(plugin, "follow_owner");
+        this.saddleKey = new NamespacedKey(plugin, "saddle_equipped");
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -70,6 +73,78 @@ public final class TamingManager implements Listener {
             living.customName(net.kyori.adventure.text.Component.text("Unconscious " + plugin.creatures().creatureId(entity)));
             living.setCustomNameVisible(true);
         }
+    }
+
+    /** Equips the matching species saddle or mounts an owned saddled creature. */
+    @EventHandler(ignoreCancelled = true)
+    public void handleSaddleAndMount(PlayerInteractEntityEvent event) {
+        if (event.getHand() != EquipmentSlot.HAND) return;
+        Entity entity = event.getRightClicked();
+        if (!plugin.creatures().isArkCreature(entity)) return;
+        UUID ownerId = owner(entity);
+        if (ownerId == null) return;
+        Player player = event.getPlayer();
+        if (!ownerId.equals(player.getUniqueId())) {
+            event.setCancelled(true);
+            return;
+        }
+
+        String requiredSaddle = saddleFor(plugin.creatures().creatureId(entity));
+        if (requiredSaddle == null) return;
+        String heldItem = plugin.items().id(player.getInventory().getItemInMainHand());
+        if (requiredSaddle.equals(heldItem)) {
+            event.setCancelled(true);
+            if (isSaddled(entity)) {
+                player.sendMessage(net.kyori.adventure.text.Component.text("This creature already has its saddle equipped."));
+                return;
+            }
+            plugin.items().take(player, requiredSaddle, 1);
+            entity.getPersistentDataContainer().set(saddleKey, PersistentDataType.BYTE, (byte) 1);
+            player.sendMessage(net.kyori.adventure.text.Component.text("Equipped " + requiredSaddle.replace('_', ' ') + ". Empty-hand right-click to ride."));
+            return;
+        }
+
+        if (!player.getInventory().getItemInMainHand().getType().isAir()) return;
+        event.setCancelled(true);
+        if (!isSaddled(entity)) {
+            player.sendMessage(net.kyori.adventure.text.Component.text("This creature needs its " + requiredSaddle.replace('_', ' ') + "."));
+            return;
+        }
+        if (player.isInsideVehicle() || !entity.getPassengers().isEmpty()) {
+            player.sendMessage(net.kyori.adventure.text.Component.text("The player or creature is already riding."));
+            return;
+        }
+        if (entity instanceof Mob mob) mob.setAI(false);
+        if (!entity.addPassenger(player)) {
+            if (entity instanceof Mob mob) mob.setAI(isFollowing(entity));
+            player.sendMessage(net.kyori.adventure.text.Component.text("This creature cannot be mounted right now."));
+            return;
+        }
+        player.sendMessage(net.kyori.adventure.text.Component.text("Mounted " + plugin.creatures().creatureId(entity) + ". Sneak to dismount."));
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void restoreCreatureAfterDismount(EntityDismountEvent event) {
+        Entity mount = event.getEntity();
+        if (!plugin.creatures().isArkCreature(mount) || !(event.getDismounted() instanceof Player rider)) return;
+        if (!rider.getUniqueId().equals(owner(mount))) return;
+        if (mount instanceof Mob mob) mob.setAI(isFollowing(mount));
+    }
+
+    private String saddleFor(String creatureId) {
+        if (creatureId == null) return null;
+        return switch (creatureId.toLowerCase(java.util.Locale.ROOT)) {
+            case "parasaur" -> "parasaur_saddle";
+            case "raptor" -> "raptor_saddle";
+            case "trike" -> "trike_saddle";
+            case "rex" -> "rex_saddle";
+            default -> null;
+        };
+    }
+
+    public boolean isSaddled(Entity entity) {
+        Byte value = entity.getPersistentDataContainer().get(saddleKey, PersistentDataType.BYTE);
+        return value != null && value == (byte) 1;
     }
 
     @EventHandler(ignoreCancelled = true)
