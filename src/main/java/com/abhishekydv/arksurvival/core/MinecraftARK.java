@@ -60,6 +60,7 @@ public final class MinecraftARK extends JavaPlugin {
         getServer().getScheduler().runTaskTimer(this, taming::tickFollow, 5, 5);
         getServer().getScheduler().runTaskTimer(this, taming::tickRiding, 1, 1);
         getServer().getScheduler().runTaskTimer(this, breeding::tickIncubation, 20, 20);
+        getServer().getScheduler().runTaskTimer(this, breeding::tickGrowth, 20, 20);
         getServer().getScheduler().runTaskTimer(this, players::saveAll, 6000, 6000);
         startHud();
     }
