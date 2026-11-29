@@ -73,3 +73,5 @@ breeding:
   cooldown-hours: 24.0
   # Time spent in the owner's inventory while online; no temperature simulation yet.
   incubation-seconds: 300.0
+  # Time for a hatched creature to grow from juvenile scale to adult scale.
+  growth-seconds: 1800.0
