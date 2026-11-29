@@ -3,3 +3,4 @@ engrams:
   mortar_and_pestle: {level: 3, cost: 6}
   forge: {level: 5, cost: 8}
   polymer: {level: 20, cost: 15, requires: [forge, mortar_and_pestle]}
+  narcotics: {level: 6, cost: 6, requires: [mortar_and_pestle]}
