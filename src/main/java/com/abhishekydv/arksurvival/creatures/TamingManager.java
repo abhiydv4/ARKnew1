@@ -133,6 +133,91 @@ public final class TamingManager implements Listener {
         }
     }
 
+    /** Applies one configured Narcotic from the player's inventory to a nearby wild creature. */
+    public String applyNarcotic(Player player, Entity entity) {
+        if (!plugin.creatures().isArkCreature(entity) || !(entity instanceof LivingEntity living)) return "That is not a MinecraftARK creature.";
+        if (owner(entity) != null) return "Tamed creatures cannot receive taming Narcotics.";
+        if (isKnockedOut(entity)) return "This creature is already unconscious.";
+        if (plugin.items().count(player, "narcotic") < 1) return "You need one Narcotic in your inventory.";
+        plugin.items().take(player, "narcotic", 1);
+        set(entity, torporKey, Math.min(knockoutTorpor(),
+                get(entity, torporKey) + plugin.getConfig().getDouble("taming.narcotic-torpor", 20.0)));
+        if (isKnockedOut(entity)) knockOut(entity, living);
+        return "Narcotic applied. Torpor: " + String.format(java.util.Locale.ROOT, "%.1f", torpor(entity));
+    }
+
+    /** Feeds one preferred food item from inventory to an unconscious wild creature. */
+    public String feedPreferred(Player player, Entity entity) {
+        if (!plugin.creatures().isArkCreature(entity) || !(entity instanceof LivingEntity living)) return "That is not a MinecraftARK creature.";
+        if (owner(entity) != null) return "This creature is already tamed.";
+        if (!isKnockedOut(entity)) return "The creature must be unconscious before feeding.";
+        java.util.List<String> preferred = plugin.getConfig().getStringList(
+                "taming.food-preferences." + plugin.creatures().creatureId(entity));
+        String selected = null;
+        for (String id : preferred) {
+            if (plugin.items().count(player, id) > 0) { selected = id; break; }
+        }
+        boolean sweetBerry = false;
+        if (selected == null && preferred.isEmpty()
+                && player.getInventory().contains(Material.SWEET_BERRIES)) sweetBerry = true;
+        if (selected == null && !sweetBerry) return preferred.isEmpty()
+                ? "You need Sweet Berries." : "You do not have this creature's preferred food.";
+        if (sweetBerry) consumeMaterial(player, Material.SWEET_BERRIES, 1);
+        else plugin.items().take(player, selected, 1);
+
+        double progress = Math.min(100.0, get(entity, tameProgressKey)
+                + plugin.getConfig().getDouble("taming.food-progress", 10.0));
+        set(entity, tameProgressKey, progress);
+        double effectiveness = effectiveness(entity);
+        effectiveness = Math.max(0.0, effectiveness
+                - plugin.getConfig().getDouble("taming.effectiveness-loss-per-feed", 0.5));
+        set(entity, tameEffectivenessKey, effectiveness);
+        if (progress >= 100.0) {
+            entity.getPersistentDataContainer().set(ownerKey, PersistentDataType.STRING, player.getUniqueId().toString());
+            living.removePotionEffect(PotionEffectType.SLOWNESS);
+            if (living instanceof Mob mob) mob.setAI(true);
+            living.customName(net.kyori.adventure.text.Component.text(
+                    plugin.creatures().creatureId(entity) + " - " + player.getName()));
+            return "Creature tamed! Owner: " + player.getName();
+        }
+        return "Fed " + plugin.creatures().creatureId(entity) + ". Taming: "
+                + String.format(java.util.Locale.ROOT, "%.1f", progress) + "%";
+    }
+
+    private void consumeMaterial(Player player, Material material, int amount) {
+        for (int i = 0; i < player.getInventory().getStorageContents().length && amount > 0; i++) {
+            var stack = player.getInventory().getItem(i);
+            if (stack == null || stack.getType() != material) continue;
+            int take = Math.min(amount, stack.getAmount());
+            stack.setAmount(stack.getAmount() - take);
+            amount -= take;
+        }
+    }
+
+    private void knockOut(Entity entity, LivingEntity living) {
+        living.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, Integer.MAX_VALUE, 10, false, true, true));
+        if (living instanceof Mob mob) mob.setAI(false);
+        living.setVelocity(new org.bukkit.util.Vector(0, 0, 0));
+        living.customName(net.kyori.adventure.text.Component.text("Unconscious " + plugin.creatures().creatureId(entity)));
+        living.setCustomNameVisible(true);
+    }
+
+    public boolean isFollowing(Entity entity) {
+        Byte mode = entity.getPersistentDataContainer().get(followKey, PersistentDataType.BYTE);
+        return mode != null && mode == (byte) 1;
+    }
+
+    public boolean setFollowMode(Player player, Entity entity, boolean follow) {
+        if (!plugin.creatures().isArkCreature(entity)
+                || !player.getUniqueId().equals(owner(entity))) return false;
+        entity.getPersistentDataContainer().set(followKey, PersistentDataType.BYTE, (byte) (follow ? 1 : 0));
+        if (entity instanceof Mob mob) mob.setAI(follow);
+        entity.customName(net.kyori.adventure.text.Component.text(
+                plugin.creatures().creatureId(entity) + (follow ? " - Following" : " - Staying")));
+        entity.setCustomNameVisible(true);
+        return true;
+    }
+
     /** Called once per second by the plugin scheduler. */
     public void tick() {
         for (var world : plugin.getServer().getWorlds()) {
@@ -168,13 +253,7 @@ public final class TamingManager implements Listener {
                 nearestDistance = distance;
             }
         }
-        if (nearest == null) return false;
-        nearest.getPersistentDataContainer().set(followKey, PersistentDataType.BYTE, (byte) (follow ? 1 : 0));
-        if (nearest instanceof Mob mob) mob.setAI(follow);
-        nearest.customName(net.kyori.adventure.text.Component.text(
-                plugin.creatures().creatureId(nearest) + (follow ? " - Following" : " - Staying")));
-        nearest.setCustomNameVisible(true);
-        return true;
+        return nearest != null && setFollowMode(player, nearest, follow);
     }
 
     /** Called every five ticks to keep owned followers near their online owner. */
