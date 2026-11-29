@@ -109,7 +109,9 @@ public record Settings(Map<Stat, StatRule> stats, LevelCurve curve, Survival sur
         for (String id : rs.getKeys(false)) {
             ConfigurationSection c = section(rs, id);
             String engram = c.getString("engram"), output = c.getString("output");
-            require(engrams.containsKey(engram), "recipe " + id + ": unknown engram");
+            require(engram == null || engram.isBlank() || engram.equalsIgnoreCase("none") || engrams.containsKey(engram),
+                    "recipe " + id + ": unknown engram");
+            if (engram != null && engram.equalsIgnoreCase("none")) engram = null;
             require(items.containsKey(output), "recipe " + id + ": unknown output");
             Map<String, Integer> in = new LinkedHashMap<>();
             ConfigurationSection ing = section(c, "ingredients");
