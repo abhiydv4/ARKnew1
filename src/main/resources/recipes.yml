@@ -23,7 +23,7 @@ recipes:
     engram: polymer
     output: polymer
     ingredients: {obsidian: 2, cementing_paste: 2}
-    station: BLAST_FURNACE
+    station: SMITHING_TABLE
     seconds: 20
   narcotic:
     engram: narcotics
@@ -167,6 +167,6 @@ recipes:
   tranq_arrow: {engram: tranq_arrow, output: tranq_arrow, amount: 5, ingredients: {stone_arrow: 5, narcotic: 2, fiber: 2}, station: CRAFTING_TABLE, seconds: 8}
   stone_arrow: {engram: stone_arrow, output: stone_arrow, amount: 5, ingredients: {flint: 2, fiber: 2, thatch: 1}, station: CRAFTING_TABLE, seconds: 4}
   bola: {engram: bola, output: bola, ingredients: {fiber: 15, stone: 3, hide: 3}, station: CRAFTING_TABLE, seconds: 8}
-  sparkpowder: {engram: sparkpowder, output: sparkpowder, amount: 2, ingredients: {flint: 1, stone: 1}, station: CAULDRON, seconds: 5}
+  sparkpowder: {engram: sparkpowder, output: sparkpowder, amount: 2, ingredients: {flint: 1, stone: 1}, station: STONECUTTER, seconds: 5}
   gasoline: {engram: gasoline, output: gasoline, amount: 5, ingredients: {oil: 6, hide: 5}, station: BLAST_FURNACE, seconds: 20}
   electronics: {engram: electronics, output: electronics, ingredients: {metal_ingot: 2, crystal: 2, polymer: 1}, station: SMITHING_TABLE, seconds: 12}
