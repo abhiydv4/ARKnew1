@@ -73,6 +73,12 @@ breeding:
   cooldown-hours: 24.0
   # Time spent in the owner's inventory while online; no temperature simulation yet.
   incubation-seconds: 300.0
+  # First-pass thermal gate: biome temperature and combined block light at the owner's position.
+  # Eggs pause when either value falls outside these ranges.
+  temperature-min: 0.25
+  temperature-max: 1.25
+  light-min: 8
+  light-max: 15
   # Time for a hatched creature to grow from juvenile scale to adult scale.
   growth-seconds: 1800.0
   # Owner interaction increases imprint by this amount, subject to a per-creature cooldown.
