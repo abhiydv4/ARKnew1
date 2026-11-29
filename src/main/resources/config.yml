@@ -12,6 +12,7 @@ taming:
   narcotic-torpor: 20.0
   food-progress: 10.0
   effectiveness-loss-per-feed: 0.5
+  passive-feed-cooldown-seconds: 10.0
   # Empty/missing list falls back to vanilla sweet berries.
   # Values are custom item IDs from items.yml.
   food-preferences:
@@ -30,6 +31,8 @@ taming:
     therizinosaurus: [raw_meat]
     pteranodon: [raw_meat]
     argentavis: [raw_meat]
+    equus: [rockarrot]
+    mantis: [deathworm_horn]
 
 # Prototype rider stamina balance. Values are MinecraftARK defaults, not official ARK values.
 riding:
