@@ -371,7 +371,10 @@ public final class TamingManager implements Listener {
             }
 
             double length = Math.sqrt(x * x + z * z);
-            double speed = input.isSprint() ? 0.42 : 0.30;
+            String creatureId = plugin.creatures().creatureId(mount);
+            String speedPath = "riding.creature-speeds." + creatureId + ".";
+            double speed = plugin.getConfig().getDouble(speedPath + (input.isSprint() ? "sprint" : "walk"),
+                    input.isSprint() ? 0.42 : 0.30);
             if (length > 1.0) {
                 x /= length;
                 z /= length;
