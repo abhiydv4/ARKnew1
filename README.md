@@ -221,3 +221,8 @@ The plugin uses server-side Paper mechanics and does not require a client-side J
 ## Mounted encumbrance
 - Mounted movement now checks the creature's stored cargo weight. By default, speed begins decreasing above 50% capacity and reaches a maximum 40% reduction at full capacity.
 - Configure `riding.encumbrance.start-ratio` and `riding.encumbrance.maximum-speed-penalty` in `config.yml`. These are MinecraftARK prototype values, not official ARK balance.
+
+
+## Creature storage safety
+- Only one player can open a given creature's storage at a time, preventing concurrent sessions from overwriting one another.
+- Storage is checked again when the menu closes; over-capacity changes are discarded before saving. This still needs live Paper testing.
