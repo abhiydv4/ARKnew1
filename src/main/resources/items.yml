@@ -12,3 +12,5 @@ items:
   obsidian: {name: "ARK Obsidian", material: OBSIDIAN, weight: 1.0, stack-size: 64, rarity: rare, category: resource, description: "Volcanic glass"}
   cementing_paste: {name: "Cementing Paste", material: SLIME_BALL, weight: 0.1, stack-size: 99, rarity: uncommon, category: component, description: "Binding paste"}
   polymer: {name: "Polymer", material: PAPER, weight: 0.1, stack-size: 99, rarity: rare, category: component, description: "Synthetic material"}
+
+  narcotic: {name: "Narcotic", material: GUNPOWDER, weight: 0.1, stack-size: 99, rarity: uncommon, category: taming, description: "Prototype torpor-raising taming aid"}
