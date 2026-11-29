@@ -11,7 +11,7 @@
 ## Implemented in source
 - YAML-backed player profiles, XP and leveling, nine survivor stats, survival values, weight effects, and action-bar HUD.
 - Custom items, resource gathering, configurable recipes, and engram unlock rules.
-- Inventory menu with Survivor Stats, Engrams, Crafting, Creature Catalogue, Nearby Taming, and a creature detail page.
+- Inventory menu with Survivor Stats, Engrams, Crafting, Creature Catalogue, Nearby Taming, and a creature detail page. The Creature Catalogue now documents saddle, basic attack, and special ability controls.
 - Configured creature stand-ins for Dodo, Parasaur, Raptor, Trike, and Rex, using vanilla Minecraft entity types.
 - Creature ID, level, and spawn attribution stored in entity persistent data. Chunk unload and restart behavior still needs live testing.
 - Experimental taming foundation: torpor, knockout, torpor drain, configured food progress, and owner UUID at completion.
