@@ -13,4 +13,6 @@ items:
   cementing_paste: {name: "Cementing Paste", material: SLIME_BALL, weight: 0.1, stack-size: 99, rarity: uncommon, category: component, description: "Binding paste"}
   polymer: {name: "Polymer", material: PAPER, weight: 0.1, stack-size: 99, rarity: rare, category: component, description: "Synthetic material"}
 
+  narcoberry: {name: "Narcoberry", material: SWEET_BERRIES, weight: 0.05, stack-size: 99, rarity: common, category: taming, description: "A bitter berry used in taming supplies"}
+  spoiled_meat: {name: "Spoiled Meat", material: ROTTEN_FLESH, weight: 0.1, stack-size: 99, rarity: common, category: taming, description: "Spoiled organic material"}
   narcotic: {name: "Narcotic", material: GUNPOWDER, weight: 0.1, stack-size: 99, rarity: uncommon, category: taming, description: "Prototype torpor-raising taming aid"}
