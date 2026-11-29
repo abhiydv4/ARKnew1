@@ -3,6 +3,8 @@ package com.abhishekydv.arksurvival.creatures;
 import com.abhishekydv.arksurvival.core.MinecraftARK;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
+import org.bukkit.block.Barrel;
+import org.bukkit.block.Block;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -39,6 +41,11 @@ public final class BreedingManager implements Listener {
     private final NamespacedKey imprintProgressKey;
     private final NamespacedKey imprintCooldownKey;
     private final NamespacedKey imprintBonusKey;
+    private final NamespacedKey mutationCountKey;
+    private final NamespacedKey mutationTraitKey;
+    private final NamespacedKey eggMutationTraitKey;
+    private final NamespacedKey eggMutationCountKey;
+    private final NamespacedKey incubatorKey;
 
     public BreedingManager(MinecraftARK plugin) {
         this.plugin = plugin;
@@ -54,6 +61,11 @@ public final class BreedingManager implements Listener {
         imprintProgressKey = new NamespacedKey(plugin, "imprint_progress");
         imprintCooldownKey = new NamespacedKey(plugin, "imprint_cooldown_until");
         imprintBonusKey = new NamespacedKey(plugin, "imprint_bonus_applied");
+        mutationCountKey = new NamespacedKey(plugin, "creature_mutation_count");
+        mutationTraitKey = new NamespacedKey(plugin, "creature_mutation_trait");
+        eggMutationTraitKey = new NamespacedKey(plugin, "egg_mutation_trait");
+        eggMutationCountKey = new NamespacedKey(plugin, "egg_mutation_count");
+        incubatorKey = new NamespacedKey(plugin, "egg_incubator");
     }
 
     /** Sneak + right-click one owned creature to pair it with a nearby compatible creature. */
@@ -121,8 +133,8 @@ public final class BreedingManager implements Listener {
         first.getPersistentDataContainer().set(cooldownKey, PersistentDataType.LONG, readyAt);
         partner.getPersistentDataContainer().set(cooldownKey, PersistentDataType.LONG, readyAt);
         player.sendMessage(Component.text("Breeding successful! A fertilized " + species + " egg was added to your inventory."));
-        player.sendMessage(Component.text("Keep the egg in your inventory to incubate it. Incubation takes "
-                + formatRemaining((long) (incubationSeconds() * 1000L)) + " of online time."));
+        player.sendMessage(Component.text("Keep the egg in your inventory near a placed Egg Incubator and suitable light/weather conditions. Incubation requires "
+                + formatRemaining((long) (incubationSeconds(species) * 1000L)) + " of suitable online time."));
     }
 
     /** Advances carried eggs once per second. Progress is saved in item metadata and pauses offline. */
@@ -137,6 +149,31 @@ public final class BreedingManager implements Listener {
                 var data = meta.getPersistentDataContainer();
                 String species = data.get(eggSpeciesKey, PersistentDataType.STRING);
                 String ownerText = data.get(eggOwnerKey, PersistentDataType.STRING);
+                // Species-specific wild Wyvern eggs are claimed by the first player who incubates them.
+                if (species == null) {
+                    String customItemId = plugin.items().id(stack);
+                    if (customItemId != null && customItemId.endsWith("_egg")) {
+                        String candidateSpecies = customItemId.substring(0, customItemId.length() - 4);
+                        if (plugin.settings().creatures().containsKey(candidateSpecies)) {
+                            species = candidateSpecies;
+                            ownerText = player.getUniqueId().toString();
+                            data.set(eggSpeciesKey, PersistentDataType.STRING, species);
+                            data.set(eggOwnerKey, PersistentDataType.STRING, ownerText);
+                            data.set(eggProgressKey, PersistentDataType.DOUBLE, 0.0);
+                            var eggDefinition = plugin.settings().creatures().get(candidateSpecies);
+                            int wildEggLevel = java.util.concurrent.ThreadLocalRandom.current()
+                                    .nextInt(1, eggDefinition.maxLevel() + 1);
+                            data.set(eggLevelAKey, PersistentDataType.INTEGER, wildEggLevel);
+                            data.set(eggLevelBKey, PersistentDataType.INTEGER, wildEggLevel);
+                            data.set(eggMutationCountKey, PersistentDataType.INTEGER, 0);
+                            data.set(eggMutationTraitKey, PersistentDataType.STRING, "NONE");
+                            meta.lore(List.of(Component.text("Species: " + species.replace('_', ' ')),
+                                    Component.text("Wild egg claimed by " + player.getName()),
+                                    Component.text("Incubation requires a nearby Egg Incubator and suitable light/weather conditions.")));
+                            stack.setItemMeta(meta);
+                        }
+                    }
+                }
                 if (species == null || ownerText == null) continue;
 
                 UUID eggOwner;
@@ -144,8 +181,35 @@ public final class BreedingManager implements Listener {
                 catch (IllegalArgumentException ignored) { continue; }
                 if (!eggOwner.equals(player.getUniqueId())) continue;
 
-                double progress = data.getOrDefault(eggProgressKey, PersistentDataType.DOUBLE, 0.0) + 1.0;
-                double required = incubationSeconds();
+                // Biome temperature and local light are a first-pass thermal model.
+                // Eggs pause outside the configured environment instead of progressing everywhere.
+                int lightLevel = player.getLocation().getBlock().getLightLevel();
+                double environmentTemperature = lightLevel / 15.0;
+                if (player.getWorld().hasStorm()) environmentTemperature -= 0.15;
+                long worldTime = player.getWorld().getTime();
+                if (worldTime >= 12500L && worldTime <= 23500L) environmentTemperature -= 0.10;
+                environmentTemperature = Math.max(0.0, Math.min(1.0, environmentTemperature));
+                String conditionPath = "breeding.species-conditions." + species.toLowerCase(java.util.Locale.ROOT) + ".";
+                double minTemperature = plugin.getConfig().getDouble(conditionPath + "temperature-min",
+                        plugin.getConfig().getDouble("breeding.temperature-min", 0.25));
+                double maxTemperature = plugin.getConfig().getDouble(conditionPath + "temperature-max",
+                        plugin.getConfig().getDouble("breeding.temperature-max", 1.0));
+                int minLight = plugin.getConfig().getInt(conditionPath + "light-min",
+                        plugin.getConfig().getInt("breeding.light-min", 8));
+                int maxLight = plugin.getConfig().getInt(conditionPath + "light-max",
+                        plugin.getConfig().getInt("breeding.light-max", 15));
+                boolean temperatureSuitable = environmentTemperature >= minTemperature && environmentTemperature <= maxTemperature
+                        && lightLevel >= minLight && lightLevel <= maxLight;
+                boolean nearIncubator = hasNearbyIncubator(player);
+                double progress = data.getOrDefault(eggProgressKey, PersistentDataType.DOUBLE, 0.0);
+                double required = incubationSeconds(species);
+                if (!temperatureSuitable || !nearIncubator) {
+                    meta.lore(eggThermalLore(meta, environmentTemperature, lightLevel, temperatureSuitable, nearIncubator));
+                    stack.setItemMeta(meta);
+                    player.getInventory().setItem(slot, stack);
+                    continue;
+                }
+                progress += 1.0;
                 if (progress < required) {
                     data.set(eggProgressKey, PersistentDataType.DOUBLE, progress);
                     meta.lore(eggLore(meta, species, progress, required));
@@ -170,7 +234,27 @@ public final class BreedingManager implements Listener {
                     continue;
                 }
                 plugin.taming().setOwner(baby, player.getUniqueId());
-                baby.getPersistentDataContainer().set(offspringBornAtKey, PersistentDataType.LONG, System.currentTimeMillis());
+                var babyData = baby.getPersistentDataContainer();
+                babyData.set(offspringBornAtKey, PersistentDataType.LONG, System.currentTimeMillis());
+                Integer inheritedMutations = data.get(eggMutationCountKey, PersistentDataType.INTEGER);
+                String mutationTrait = data.get(eggMutationTraitKey, PersistentDataType.STRING);
+                babyData.set(mutationCountKey, PersistentDataType.INTEGER, inheritedMutations == null ? 0 : inheritedMutations);
+                if (mutationTrait != null && !mutationTrait.equals("NONE")) {
+                    babyData.set(mutationTraitKey, PersistentDataType.STRING, mutationTrait);
+                    if (baby instanceof LivingEntity mutated) {
+                        if (mutationTrait.equals("HEALTH")) {
+                            var attribute = mutated.getAttribute(Attribute.MAX_HEALTH);
+                            if (attribute != null) {
+                                attribute.setBaseValue(Math.min(1024.0, attribute.getBaseValue() * 1.10));
+                                mutated.setHealth(attribute.getBaseValue());
+                            }
+                        } else if (mutationTrait.equals("DAMAGE")) {
+                            var attribute = mutated.getAttribute(Attribute.ATTACK_DAMAGE);
+                            if (attribute != null) attribute.setBaseValue(attribute.getBaseValue() * 1.10);
+                        }
+                    }
+                    player.sendMessage(Component.text("A genetic mutation was inherited: " + mutationTrait.toLowerCase(java.util.Locale.ROOT) + "."));
+                }
                 if (baby instanceof LivingEntity living) {
                     var scale = living.getAttribute(Attribute.SCALE);
                     if (scale != null) scale.setBaseValue(0.60);
@@ -257,6 +341,38 @@ public final class BreedingManager implements Listener {
         }
     }
 
+    /** Finds a plugin-tagged barrel incubator near the owner; ordinary barrels do not qualify. */
+    private boolean hasNearbyIncubator(Player player) {
+        int radius = Math.max(1, plugin.getConfig().getInt("breeding.incubator-radius", 8));
+        Block center = player.getLocation().getBlock();
+        for (int x = -radius; x <= radius; x++) {
+            for (int y = -4; y <= 4; y++) {
+                for (int z = -radius; z <= radius; z++) {
+                    if (x * x + z * z > radius * radius) continue;
+                    Block block = center.getRelative(x, y, z);
+                    if (block.getType() != Material.BARREL) continue;
+                    if (!(block.getState() instanceof Barrel barrel)) continue;
+                    Byte tagged = barrel.getPersistentDataContainer().get(incubatorKey, PersistentDataType.BYTE);
+                    if (tagged != null && tagged == (byte) 1) return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private List<Component> eggThermalLore(ItemMeta meta, double temperature, int light, boolean suitable, boolean nearIncubator) {
+        List<Component> lore = meta.lore() == null ? new ArrayList<>() : new ArrayList<>(meta.lore());
+        lore.removeIf(line -> {
+            String plain = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(line);
+            return plain.startsWith("Environment:");
+        });
+        lore.add(Component.text("Environment: " + (suitable ? "Suitable" : "Unsuitable")
+                + " | thermal index " + String.format(java.util.Locale.ROOT, "%.2f", temperature)
+                + " | light " + light));
+        lore.add(Component.text("Incubator: " + (nearIncubator ? "Nearby" : "Not nearby")));
+        return lore;
+    }
+
     private List<Component> eggLore(ItemMeta meta, String species, double progress, double required) {
         List<Component> lore = meta.lore() == null ? new ArrayList<>() : new ArrayList<>(meta.lore());
         lore.removeIf(line -> {
@@ -278,6 +394,7 @@ public final class BreedingManager implements Listener {
         lore.add(Component.text("Owner: " + player.getName()));
         lore.add(Component.text("Incubation: 0%"));
         lore.add(Component.text("Keep in your inventory while online."));
+        lore.add(Component.text("Incubation requires a nearby Egg Incubator and suitable light/weather conditions."));
         meta.lore(lore);
         var data = meta.getPersistentDataContainer();
         data.set(eggSpeciesKey, PersistentDataType.STRING, species);
@@ -287,12 +404,35 @@ public final class BreedingManager implements Listener {
         data.set(eggLevelBKey, PersistentDataType.INTEGER, plugin.creatures().level(b));
         data.set(eggOwnerKey, PersistentDataType.STRING, player.getUniqueId().toString());
         data.set(eggProgressKey, PersistentDataType.DOUBLE, 0.0);
+        int mutationsA = a.getPersistentDataContainer().getOrDefault(mutationCountKey, PersistentDataType.INTEGER, 0);
+        int mutationsB = b.getPersistentDataContainer().getOrDefault(mutationCountKey, PersistentDataType.INTEGER, 0);
+        int inheritedMutations = mutationsA + mutationsB;
+        String traitA = a.getPersistentDataContainer().getOrDefault(mutationTraitKey, PersistentDataType.STRING, "NONE");
+        String traitB = b.getPersistentDataContainer().getOrDefault(mutationTraitKey, PersistentDataType.STRING, "NONE");
+        List<String> inheritedTraits = new ArrayList<>();
+        if (!traitA.equals("NONE")) inheritedTraits.add(traitA);
+        if (!traitB.equals("NONE")) inheritedTraits.add(traitB);
+        String mutationTrait = inheritedTraits.isEmpty() ? "NONE"
+                : inheritedTraits.get(java.util.concurrent.ThreadLocalRandom.current().nextInt(inheritedTraits.size()));
+        double mutationChance = Math.max(0.0, Math.min(100.0,
+                plugin.getConfig().getDouble("breeding.mutation-chance-percent", 2.5)));
+        if (inheritedMutations < Math.max(0, plugin.getConfig().getInt("breeding.max-lineage-mutations", 20))
+                && java.util.concurrent.ThreadLocalRandom.current().nextDouble(100.0) < mutationChance) {
+            inheritedMutations++;
+            mutationTrait = java.util.concurrent.ThreadLocalRandom.current().nextBoolean() ? "HEALTH" : "DAMAGE";
+        }
+        data.set(eggMutationCountKey, PersistentDataType.INTEGER, inheritedMutations);
+        data.set(eggMutationTraitKey, PersistentDataType.STRING, mutationTrait);
+        lore.add(Component.text("Mutation count: " + inheritedMutations + (mutationTrait.equals("NONE") ? "" : " (new " + mutationTrait.toLowerCase(java.util.Locale.ROOT) + " mutation)")));
+        meta.lore(lore);
         egg.setItemMeta(meta);
         return egg;
     }
 
-    private double incubationSeconds() {
-        return Math.max(1.0, plugin.getConfig().getDouble("breeding.incubation-seconds", 300.0));
+    private double incubationSeconds(String species) {
+        double fallback = plugin.getConfig().getDouble("breeding.incubation-seconds", 300.0);
+        return Math.max(1.0, plugin.getConfig().getDouble(
+                "breeding.species-incubation-seconds." + species.toLowerCase(java.util.Locale.ROOT), fallback));
     }
 
     private long cooldownUntil(Entity entity) {

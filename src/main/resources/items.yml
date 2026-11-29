@@ -22,3 +22,37 @@ items:
   raptor_saddle: {name: "Raptor Saddle", material: SADDLE, weight: 8.0, stack-size: 1, rarity: uncommon, category: saddle, description: "A saddle for a tamed Raptor"}
   trike_saddle: {name: "Trike Saddle", material: SADDLE, weight: 10.0, stack-size: 1, rarity: rare, category: saddle, description: "A saddle for a tamed Trike"}
   rex_saddle: {name: "Rex Saddle", material: SADDLE, weight: 12.0, stack-size: 1, rarity: rare, category: saddle, description: "A saddle for a tamed Rex"}
+  spino_saddle: {name: "Spino Saddle", material: SADDLE, weight: 12.0, stack-size: 1, rarity: rare, category: saddle, description: "A saddle for a tamed Spinosaurus"}
+  stego_saddle: {name: "Stego Saddle", material: SADDLE, weight: 10.0, stack-size: 1, rarity: rare, category: saddle, description: "A saddle for a tamed Stegosaurus"}
+  ankylosaurus_saddle: {name: "Ankylosaurus Saddle", material: SADDLE, weight: 10.0, stack-size: 1, rarity: rare, category: saddle, description: "A saddle for a tamed Ankylosaurus"}
+  doedicurus_saddle: {name: "Doedicurus Saddle", material: SADDLE, weight: 10.0, stack-size: 1, rarity: rare, category: saddle, description: "A saddle for a tamed Doedicurus"}
+  bronto_saddle: {name: "Bronto Saddle", material: SADDLE, weight: 18.0, stack-size: 1, rarity: epic, category: saddle, description: "A saddle for a Brontosaurus"}
+  giga_saddle: {name: "Giga Saddle", material: SADDLE, weight: 16.0, stack-size: 1, rarity: epic, category: saddle, description: "A saddle for a Giganotosaurus"}
+  therizino_saddle: {name: "Therizino Saddle", material: SADDLE, weight: 14.0, stack-size: 1, rarity: rare, category: saddle, description: "A saddle for a Therizinosaurus"}
+  pteranodon_saddle: {name: "Pteranodon Saddle", material: SADDLE, weight: 8.0, stack-size: 1, rarity: uncommon, category: saddle, description: "A saddle for a tamed Pteranodon"}
+  argentavis_saddle: {name: "Argentavis Saddle", material: SADDLE, weight: 12.0, stack-size: 1, rarity: rare, category: saddle, description: "A saddle for a tamed Argentavis"}
+  rock_drake_saddle: {name: "Rock Drake Saddle", material: SADDLE, weight: 12.0, stack-size: 1, rarity: epic, category: saddle, description: "A saddle for a tamed Rock Drake"}
+  managarmr_saddle: {name: "Managarmr Saddle", material: SADDLE, weight: 12.0, stack-size: 1, rarity: epic, category: saddle, description: "A saddle for a tamed Managarmr"}
+  rock_drake_nest: {name: "Rock Drake Nest", material: BARREL, weight: 16.0, stack-size: 1, rarity: epic, category: structure, description: "A nest structure that produces a Rock Drake egg over time"}
+  rock_drake_egg: {name: "Rock Drake Egg", material: TURTLE_EGG, weight: 10.0, stack-size: 1, rarity: epic, category: creature-egg, description: "A stolen Rock Drake egg. Incubate near an Egg Incubator."}
+  egg_incubator: {name: "Egg Incubator", material: BARREL, weight: 12.0, stack-size: 1, rarity: uncommon, category: structure, description: "A thermal station required for fertilized egg incubation"}
+
+  fire_wyvern_egg: {name: "Fire Wyvern Egg", material: TURTLE_EGG, weight: 8.0, stack-size: 1, rarity: epic, category: creature-egg, description: "A wild Fire Wyvern egg. Incubate near an Egg Incubator."}
+  lightning_wyvern_egg: {name: "Lightning Wyvern Egg", material: TURTLE_EGG, weight: 8.0, stack-size: 1, rarity: epic, category: creature-egg, description: "A wild Lightning Wyvern egg. Incubate near an Egg Incubator."}
+  poison_wyvern_egg: {name: "Poison Wyvern Egg", material: TURTLE_EGG, weight: 8.0, stack-size: 1, rarity: epic, category: creature-egg, description: "A wild Poison Wyvern egg. Incubate near an Egg Incubator."}
+  ice_wyvern_egg: {name: "Ice Wyvern Egg", material: TURTLE_EGG, weight: 8.0, stack-size: 1, rarity: epic, category: creature-egg, description: "A wild Ice Wyvern egg. Incubate near an Egg Incubator."}
+  wyvern_nest: {name: "Wyvern Nest", material: BARREL, weight: 16.0, stack-size: 1, rarity: rare, category: structure, description: "A nest structure that produces a random Wyvern egg over time"}
+
+  artifact_hunter: {name: "Artifact of the Hunter", material: AMETHYST_SHARD, weight: 2.0, stack-size: 1, rarity: rare, category: artifact, description: "A relic recovered from a dangerous cave"}
+  artifact_pack: {name: "Artifact of the Pack", material: AMETHYST_SHARD, weight: 2.0, stack-size: 1, rarity: rare, category: artifact, description: "A relic recovered from a dangerous cave"}
+  artifact_clever: {name: "Artifact of the Clever", material: AMETHYST_SHARD, weight: 2.0, stack-size: 1, rarity: rare, category: artifact, description: "A relic recovered from a dangerous cave"}
+  artifact_devious: {name: "Artifact of the Devious", material: AMETHYST_SHARD, weight: 2.0, stack-size: 1, rarity: rare, category: artifact, description: "A relic recovered from a dangerous cave"}
+  artifact_massive: {name: "Artifact of the Massive", material: AMETHYST_SHARD, weight: 2.0, stack-size: 1, rarity: epic, category: artifact, description: "A relic recovered from a dangerous cave"}
+  artifact_brute: {name: "Artifact of the Brute", material: AMETHYST_SHARD, weight: 2.0, stack-size: 1, rarity: epic, category: artifact, description: "A relic recovered from a dangerous cave"}
+  artifact_devourer: {name: "Artifact of the Devourer", material: AMETHYST_SHARD, weight: 2.0, stack-size: 1, rarity: epic, category: artifact, description: "A relic recovered from a dangerous cave"}
+  artifact_cunning: {name: "Artifact of the Cunning", material: AMETHYST_SHARD, weight: 2.0, stack-size: 1, rarity: epic, category: artifact, description: "A relic recovered from a dangerous cave"}
+  artifact_immuner: {name: "Artifact of the Immune", material: AMETHYST_SHARD, weight: 2.0, stack-size: 1, rarity: epic, category: artifact, description: "A relic recovered from a dangerous cave"}
+  artifact_skylord: {name: "Artifact of the Skylord", material: AMETHYST_SHARD, weight: 2.0, stack-size: 1, rarity: epic, category: artifact, description: "A relic recovered from a dangerous cave"}
+  artifact_cache: {name: "Cave Artifact Cache", material: BARREL, weight: 20.0, stack-size: 1, rarity: rare, category: structure, description: "A placeable cache that periodically yields a random cave artifact"}
+  boss_altar: {name: "Boss Summoning Altar", material: BARREL, weight: 30.0, stack-size: 1, rarity: epic, category: structure, description: "A placeable altar that consumes artifact sets to summon a boss"}
+  dragon_trophy: {name: "Dragon Trophy", material: NETHER_STAR, weight: 5.0, stack-size: 1, rarity: legendary, category: trophy, description: "Proof that a powerful boss was defeated"}

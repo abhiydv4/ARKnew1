@@ -110,8 +110,17 @@ public final class ArkMenu implements Listener {
                     "Class: " + creature.entityType(),
                     "Base health: " + creature.baseHealth(),
                     "Maximum level: " + creature.maxLevel(),
-                    "Taming: knockout and food prototype",
-                    "Saddle: required for riding",
+                    "Taming: " + switch (creature.tamingMethod()) {
+                        case "KNOCKOUT" -> "knockout + food (prototype implemented)";
+                        case "PASSIVE" -> "passive feeding (planned, not implemented)";
+                        case "EGG_RAISE" -> "egg theft + raising (planned, not implemented)";
+                        case "SPECIAL" -> "special mechanic (planned, not implemented)";
+                        case "BOSS" -> "boss encounter (not tameable)";
+                        default -> "unknown";
+                    },
+                    "Visual: vanilla Minecraft entity stand-in",
+                    "Saddle: " + (creature.id().contains("wyvern") || creature.id().equals("voidwyrm")
+                            ? "bareback mount after raising" : "species saddle where configured"),
                     "Attack: normal swing while mounted",
                     "Ability: sneak + swing while mounted")));
             if (slot >= 45) break;
@@ -175,8 +184,10 @@ public final class ArkMenu implements Listener {
         holder.inventory = inv;
         boolean knockedOut = plugin.taming().isKnockedOut(entity);
         UUID owner = plugin.taming().owner(entity);
-        boolean ownedByPlayer = owner != null && owner.equals(p.getUniqueId());
+        boolean ownedByPlayer = plugin.taming().canControl(p, entity);
         boolean wild = owner == null;
+        var definition = plugin.settings().creatures().get(plugin.creatures().creatureId(entity));
+        boolean knockoutTameable = definition != null && "KNOCKOUT".equals(definition.tamingMethod());
         List<String> info = new ArrayList<>();
         info.add("Level: " + plugin.creatures().level(entity));
         info.add("Sex: " + plugin.creatures().sex(entity));
@@ -184,15 +195,30 @@ public final class ArkMenu implements Listener {
         info.add("Torpor: " + String.format(java.util.Locale.ROOT, "%.1f", plugin.taming().torpor(entity)));
         info.add("Taming: " + String.format(java.util.Locale.ROOT, "%.1f", plugin.taming().progress(entity)) + "%");
         info.add("Effectiveness: " + String.format(java.util.Locale.ROOT, "%.1f", plugin.taming().effectiveness(entity)) + "%");
-        if (owner != null) info.add("Owner: " + owner);
+        if (owner != null) {
+            info.add("Owner: " + owner);
+            double carried = plugin.creatureInventories().storedWeight(entity);
+            double capacity = plugin.creatureInventories().capacity(entity);
+            info.add("Carry weight: " + String.format(java.util.Locale.ROOT, "%.1f / %.1f", carried, capacity));
+        }
         inv.setItem(4, item(Material.BOOK, "Creature Status", info));
-        inv.setItem(20, item(knockedOut && wild ? Material.GOLDEN_CARROT : Material.BARRIER,
-                "Feed Preferred Food", List.of(knockedOut && wild ? "Click to feed one item from your inventory" : "Requires an unconscious wild creature")));
-        inv.setItem(22, item(!knockedOut && wild ? Material.POTION : Material.BARRIER,
-                "Apply Narcotic", List.of(!knockedOut && wild ? "Uses one Narcotic from your inventory" : "Requires a conscious wild creature")));
+        inv.setItem(20, item(knockedOut && wild && knockoutTameable ? Material.GOLDEN_CARROT : Material.BARRIER,
+                "Feed Preferred Food", List.of(!knockoutTameable ? "This species does not use knockout taming"
+                        : knockedOut && wild ? "Click to feed one item from your inventory" : "Requires an unconscious wild creature")));
+        inv.setItem(22, item(!knockedOut && wild && knockoutTameable ? Material.POTION : Material.BARRIER,
+                "Apply Narcotic", List.of(!knockoutTameable ? "This species does not use knockout taming"
+                        : !knockedOut && wild ? "Uses one Narcotic from your inventory" : "Requires a conscious wild creature")));
         inv.setItem(24, item(ownedByPlayer ? (plugin.taming().isFollowing(entity) ? Material.LEAD : Material.NAME_TAG) : Material.BARRIER,
                 "Toggle Follow / Stay", List.of(ownedByPlayer ? "Click to switch this creature's movement mode" : "Only the creature's owner can use this control")));
         inv.setItem(31, item(Material.CLOCK, "Refresh", List.of("Refresh creature status")));
+        if (ownedByPlayer) {
+            double carried = plugin.creatureInventories().storedWeight(entity);
+            double capacity = plugin.creatureInventories().capacity(entity);
+            inv.setItem(26, item(Material.CHEST, "Creature Inventory", List.of(
+                    "Open this creature's persistent storage",
+                    "Current weight: " + String.format(java.util.Locale.ROOT, "%.1f / %.1f", carried, capacity),
+                    "Movement slows as the creature approaches its limit")));
+        }
         inv.setItem(49, item(Material.ARROW, "Back", List.of("Return to Nearby Taming")));
         p.openInventory(inv);
     }
@@ -305,6 +331,12 @@ public final class ArkMenu implements Listener {
                         if (plugin.taming().setFollowMode(p, target, follow))
                             result = follow ? "This creature is now following you." : "This creature will stay here.";
                     } else result = "Only the owner can change this creature's movement mode.";
+                } else if (event.getSlot() == 26) {
+                    if (plugin.taming().canControl(p, target)) {
+                        plugin.creatureInventories().open(p, target);
+                        return;
+                    }
+                    result = "Only the creature owner can open its storage.";
                 } else if (event.getSlot() == 31) {
                     openTamingDetail(p, target);
                     return;

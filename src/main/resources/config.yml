@@ -20,17 +20,47 @@ taming:
     raptor: [raw_meat]
     trike: [narcoberry]
     rex: [raw_meat]
+    managarmr: [raw_meat]
+    spino: [raw_meat]
+    stegosaurus: [narcoberry]
+    ankylosaurus: [narcoberry]
+    doedicurus: [narcoberry]
+    brontosaurus: [narcoberry]
+    giganotosaurus: [raw_meat]
+    therizinosaurus: [raw_meat]
+    pteranodon: [raw_meat]
+    argentavis: [raw_meat]
 
 # Prototype rider stamina balance. Values are MinecraftARK defaults, not official ARK values.
 riding:
   stamina-per-second: 2.0
   sprint-stamina-multiplier: 1.5
+  # Creature cargo begins slowing movement above 50% of its species carry capacity.
+  # At 100% capacity, movement speed is reduced by up to 40%.
+  encumbrance:
+    start-ratio: 0.50
+    maximum-speed-penalty: 0.40
   # Per-species movement speeds for the vanilla entity mount prototype.
   creature-speeds:
     parasaur: {walk: 0.30, sprint: 0.42}
     raptor: {walk: 0.36, sprint: 0.50}
     trike: {walk: 0.24, sprint: 0.34}
     rex: {walk: 0.28, sprint: 0.38}
+    rock_drake: {walk: 0.38, sprint: 0.62}
+    managarmr: {walk: 0.40, sprint: 0.68}
+    spino: {walk: 0.30, sprint: 0.46}
+    stegosaurus: {walk: 0.22, sprint: 0.30}
+    ankylosaurus: {walk: 0.24, sprint: 0.32}
+    doedicurus: {walk: 0.26, sprint: 0.34}
+    brontosaurus: {walk: 0.18, sprint: 0.24}
+    giganotosaurus: {walk: 0.30, sprint: 0.42}
+    therizinosaurus: {walk: 0.32, sprint: 0.44}
+    pteranodon: {walk: 0.36, sprint: 0.62}
+    argentavis: {walk: 0.32, sprint: 0.55}
+    fire_wyvern: {walk: 0.42, sprint: 0.62}
+    lightning_wyvern: {walk: 0.44, sprint: 0.66}
+    poison_wyvern: {walk: 0.40, sprint: 0.60}
+    ice_wyvern: {walk: 0.38, sprint: 0.56}
 
 
 # Mounted creature abilities. Trigger by swinging the main hand while riding
@@ -55,6 +85,15 @@ abilities:
     cooldown-seconds: 20
     radius: 8.0
     duration-ticks: 60
+  spino: {stamina-cost: 22.0, cooldown-seconds: 12, radius: 5.0, damage: 12.0}
+  stegosaurus: {stamina-cost: 18.0, cooldown-seconds: 10, radius: 4.5, damage: 9.0}
+  ankylosaurus: {stamina-cost: 20.0, cooldown-seconds: 12, radius: 4.0, damage: 10.0}
+  doedicurus: {stamina-cost: 16.0, cooldown-seconds: 10, radius: 4.0, damage: 8.0}
+  pteranodon: {stamina-cost: 18.0, cooldown-seconds: 8, dash-power: 1.55, dive-damage: 12.0, radius: 4.0}
+  argentavis: {stamina-cost: 22.0, cooldown-seconds: 12, dash-power: 1.25, dive-damage: 16.0, radius: 4.5}
+  brontosaurus: {stamina-cost: 28.0, cooldown-seconds: 16, radius: 7.0, damage: 14.0}
+  giganotosaurus: {stamina-cost: 30.0, cooldown-seconds: 18, radius: 5.0, damage: 18.0}
+  therizinosaurus: {stamina-cost: 20.0, cooldown-seconds: 9, radius: 4.5, damage: 12.0}
 
 
 # Basic mounted attack balance. Sneak + swing activates the special ability above.
@@ -64,6 +103,15 @@ combat:
   raptor: {damage: 6.0, reach: 3.6, stamina-cost: 4.0, cooldown-ms: 800}
   trike: {damage: 7.0, reach: 3.8, stamina-cost: 5.0, cooldown-ms: 1100}
   rex: {damage: 12.0, reach: 4.2, stamina-cost: 7.0, cooldown-ms: 1400}
+  spino: {damage: 10.0, reach: 4.0, stamina-cost: 6.0, cooldown-ms: 1100}
+  stegosaurus: {damage: 7.0, reach: 3.8, stamina-cost: 5.0, cooldown-ms: 1300}
+  ankylosaurus: {damage: 8.0, reach: 3.6, stamina-cost: 5.0, cooldown-ms: 1200}
+  doedicurus: {damage: 7.0, reach: 3.5, stamina-cost: 4.0, cooldown-ms: 1200}
+  brontosaurus: {damage: 14.0, reach: 5.0, stamina-cost: 8.0, cooldown-ms: 1600}
+  giganotosaurus: {damage: 16.0, reach: 4.5, stamina-cost: 9.0, cooldown-ms: 1500}
+  therizinosaurus: {damage: 11.0, reach: 4.0, stamina-cost: 6.0, cooldown-ms: 1000}
+  pteranodon: {damage: 7.0, reach: 3.8, stamina-cost: 4.0, cooldown-ms: 900}
+  argentavis: {damage: 9.0, reach: 4.0, stamina-cost: 5.0, cooldown-ms: 1100}
 
 
 # Initial breeding prototype. Cooldowns persist on parent creatures.
@@ -71,10 +119,121 @@ breeding:
   enabled: true
   search-radius: 6.0
   cooldown-hours: 24.0
-  # Time spent in the owner's inventory while online; no temperature simulation yet.
+  # Time spent in the owner's inventory while online, near an incubator and in suitable conditions.
   incubation-seconds: 300.0
+  # Longer incubation times for special dragon eggs (seconds).
+  species-incubation-seconds:
+    fire_wyvern: 1800.0
+    lightning_wyvern: 1800.0
+    poison_wyvern: 1800.0
+    ice_wyvern: 1800.0
+    rock_drake: 2400.0
+  # First-pass thermal gate: a configurable ambient thermal index derived from combined light, weather, and time at the owner's position.
+  # Eggs pause when either value falls outside these ranges.
+  temperature-min: 0.25
+  temperature-max: 1.0
+  light-min: 8
+  light-max: 15
+  # Species-specific incubation ranges override the global light/thermal gate.
+  # The thermal index is a Minecraft environment proxy, not real ARK temperature.
+  species-conditions:
+    fire_wyvern: {temperature-min: 0.70, temperature-max: 1.0, light-min: 11, light-max: 15}
+    lightning_wyvern: {temperature-min: 0.70, temperature-max: 1.0, light-min: 11, light-max: 15}
+    poison_wyvern: {temperature-min: 0.70, temperature-max: 1.0, light-min: 11, light-max: 15}
+    ice_wyvern: {temperature-min: 0.60, temperature-max: 1.0, light-min: 9, light-max: 15}
+    rock_drake: {temperature-min: 0.0, temperature-max: 0.25, light-min: 0, light-max: 5}
+  # Player must stay within this radius of a placed, tagged Egg Incubator barrel.
+  incubator-radius: 8
   # Time for a hatched creature to grow from juvenile scale to adult scale.
   growth-seconds: 1800.0
   # Owner interaction increases imprint by this amount, subject to a per-creature cooldown.
   imprint-increase: 20.0
   imprint-cooldown-seconds: 300.0
+  # Chance for a new health or damage mutation on each breeding attempt.
+  mutation-chance-percent: 2.5
+  # Maximum combined mutation count inherited from both parent lines.
+  max-lineage-mutations: 20
+ 
+# Player-placed Rock Drake Nests produce a Rock Drake egg after a cooldown.
+rock-drake-nest:
+  cooldown-seconds: 5400
+  egg-types: [rock_drake_egg]
+
+# Player-placed Wyvern Nests produce one random egg after a cooldown.
+wyvern-nest:
+  cooldown-seconds: 3600
+  egg-types: [fire_wyvern_egg, lightning_wyvern_egg, poison_wyvern_egg, ice_wyvern_egg]
+
+# Creature storage weight values are MinecraftARK prototype values.
+creature-inventory:
+  default-capacity: 100.0
+  species-capacity:
+    dodo: 30.0
+    parasaur: 180.0
+    raptor: 120.0
+    trike: 260.0
+    rex: 500.0
+    spino: 460.0
+    stegosaurus: 360.0
+    ankylosaurus: 300.0
+    doedicurus: 280.0
+    brontosaurus: 900.0
+    giganotosaurus: 650.0
+    therizinosaurus: 380.0
+    pteranodon: 160.0
+    argentavis: 420.0
+    rock_drake: 420.0
+    managarmr: 380.0
+
+
+# Tribe system prototype limits.
+tribes:
+  max-members: 8
+
+
+# Timed world supply crates. Loot uses custom item IDs from items.yml.
+supply-drops:
+  enabled: true
+  interval-seconds: 900
+  radius-min: 48
+  radius-max: 96
+  lifetime-seconds: 1800
+  loot: [metal, metal_ingot, crystal, obsidian, polymer, narcotic]
+
+
+# Placeable cave artifact caches. These do not generate caves or spawn naturally.
+cave-artifacts:
+  enabled: true
+  cache-cooldown-seconds: 1800
+  natural-spawn-enabled: true
+  natural-spawn-interval-seconds: 1800
+  natural-spawn-max-player-y: 48
+  natural-spawn-radius-min: 8
+  natural-spawn-radius-max: 24
+  natural-spawn-vertical-range: 10
+  cache-loot: [artifact_hunter, artifact_pack, artifact_clever, artifact_devious, artifact_massive, artifact_brute, artifact_devourer, artifact_cunning, artifact_immuner, artifact_skylord]
+
+# Boss encounter prototype. Gamma needs 3 artifacts, Beta 6, Alpha all 10.
+bosses:
+  enabled: true
+  altar-cooldown-seconds: 1800
+  active-timeout-seconds: 3600
+  tiers:
+    gamma:
+      creature: dragon_boss_gamma
+      required: [artifact_hunter, artifact_pack, artifact_clever]
+      reward-rolls: 4
+      xp-reward: 1000
+      rewards: [metal_ingot, crystal, polymer, dragon_trophy]
+    beta:
+      creature: dragon_boss_beta
+      required: [artifact_hunter, artifact_pack, artifact_clever, artifact_devious, artifact_massive, artifact_brute]
+      reward-rolls: 6
+      xp-reward: 2500
+      rewards: [metal_ingot, crystal, polymer, dragon_trophy]
+    alpha:
+      creature: dragon_boss_alpha
+      required: [artifact_hunter, artifact_pack, artifact_clever, artifact_devious, artifact_massive, artifact_brute, artifact_devourer, artifact_cunning, artifact_immuner, artifact_skylord]
+      reward-rolls: 8
+      xp-reward: 5000
+      rewards: [metal_ingot, crystal, polymer, dragon_trophy]

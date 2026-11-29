@@ -34,6 +34,7 @@ public final class TamingManager implements Listener {
     private final NamespacedKey tameEffectivenessKey;
     private final NamespacedKey ownerKey;
     private final NamespacedKey followKey;
+    private final NamespacedKey followTargetKey;
     private final NamespacedKey saddleKey;
 
     public TamingManager(MinecraftARK plugin) {
@@ -43,6 +44,7 @@ public final class TamingManager implements Listener {
         this.tameEffectivenessKey = new NamespacedKey(plugin, "tame_effectiveness");
         this.ownerKey = new NamespacedKey(plugin, "tamed_by");
         this.followKey = new NamespacedKey(plugin, "follow_owner");
+        this.followTargetKey = new NamespacedKey(plugin, "follow_target");
         this.saddleKey = new NamespacedKey(plugin, "saddle_equipped");
     }
 
@@ -55,14 +57,14 @@ public final class TamingManager implements Listener {
             ProjectileSource shooter = projectile.getShooter();
             if (shooter instanceof Player p) attacker = p;
         }
-        if (attacker != null && !ownerId.equals(attacker.getUniqueId())) event.setCancelled(true);
+        if (attacker != null && !canControl(attacker, event.getEntity())) event.setCancelled(true);
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onCreatureDamaged(EntityDamageEvent event) {
         Entity entity = event.getEntity();
         if (!plugin.creatures().isArkCreature(entity) || !(entity instanceof LivingEntity living)) return;
-        if (isKnockedOut(entity) || owner(entity) != null) return;
+        if (!isTameable(entity) || isKnockedOut(entity) || owner(entity) != null) return;
 
         double torpor = Math.max(0, get(entity, torporKey) + event.getFinalDamage() * plugin.getConfig().getDouble("taming.torpor-per-damage", 1.5));
         set(entity, torporKey, torpor);
@@ -86,15 +88,17 @@ public final class TamingManager implements Listener {
         Player player = event.getPlayer();
         // Sneak + right-click is reserved for the breeding interaction.
         if (player.isSneaking()) return;
-        if (!ownerId.equals(player.getUniqueId())) {
+        if (!canControl(player, entity)) {
             event.setCancelled(true);
             return;
         }
 
-        String requiredSaddle = saddleFor(plugin.creatures().creatureId(entity));
-        if (requiredSaddle == null) return;
+        String creatureId = plugin.creatures().creatureId(entity);
+        String requiredSaddle = saddleFor(creatureId);
+        boolean bareback = isBarebackMount(creatureId);
+        if (requiredSaddle == null && !bareback) return;
         String heldItem = plugin.items().id(player.getInventory().getItemInMainHand());
-        if (requiredSaddle.equals(heldItem)) {
+        if (requiredSaddle != null && requiredSaddle.equals(heldItem)) {
             event.setCancelled(true);
             if (isSaddled(entity)) {
                 player.sendMessage(net.kyori.adventure.text.Component.text("This creature already has its saddle equipped."));
@@ -108,7 +112,7 @@ public final class TamingManager implements Listener {
 
         if (!player.getInventory().getItemInMainHand().getType().isAir()) return;
         event.setCancelled(true);
-        if (!isSaddled(entity)) {
+        if (!bareback && !isSaddled(entity)) {
             player.sendMessage(net.kyori.adventure.text.Component.text("This creature needs its " + requiredSaddle.replace('_', ' ') + "."));
             return;
         }
@@ -122,15 +126,27 @@ public final class TamingManager implements Listener {
             player.sendMessage(net.kyori.adventure.text.Component.text("This creature cannot be mounted right now."));
             return;
         }
-        player.sendMessage(net.kyori.adventure.text.Component.text("Mounted " + plugin.creatures().creatureId(entity) + ". Sneak to dismount."));
+        player.sendMessage(net.kyori.adventure.text.Component.text("Mounted " + plugin.creatures().creatureId(entity) + (bareback ? " without a saddle. Sneak to dismount." : ". Sneak to dismount.")));
     }
 
     @EventHandler(ignoreCancelled = true)
     public void restoreCreatureAfterDismount(EntityDismountEvent event) {
         Entity mount = event.getEntity();
         if (!plugin.creatures().isArkCreature(mount) || !(event.getDismounted() instanceof Player rider)) return;
-        if (!rider.getUniqueId().equals(owner(mount))) return;
+        if (!canControl(rider, mount)) return;
         if (mount instanceof Mob mob) mob.setAI(isFollowing(mount));
+    }
+
+    private boolean isBarebackMount(String creatureId) {
+        if (creatureId == null) return false;
+        String id = creatureId.toLowerCase(java.util.Locale.ROOT);
+        return id.contains("wyvern") || id.equals("voidwyrm");
+    }
+
+    private boolean isTameable(Entity entity) {
+        String id = plugin.creatures().creatureId(entity);
+        var definition = id == null ? null : plugin.settings().creatures().get(id);
+        return definition != null && "KNOCKOUT".equals(definition.tamingMethod());
     }
 
     private String saddleFor(String creatureId) {
@@ -140,6 +156,17 @@ public final class TamingManager implements Listener {
             case "raptor" -> "raptor_saddle";
             case "trike" -> "trike_saddle";
             case "rex" -> "rex_saddle";
+            case "rock_drake" -> "rock_drake_saddle";
+            case "managarmr" -> "managarmr_saddle";
+            case "spino" -> "spino_saddle";
+            case "stegosaurus" -> "stego_saddle";
+            case "ankylosaurus" -> "ankylosaurus_saddle";
+            case "doedicurus" -> "doedicurus_saddle";
+            case "brontosaurus" -> "bronto_saddle";
+            case "giganotosaurus" -> "giga_saddle";
+            case "therizinosaurus" -> "therizino_saddle";
+            case "pteranodon" -> "pteranodon_saddle";
+            case "argentavis" -> "argentavis_saddle";
             default -> null;
         };
     }
@@ -154,9 +181,10 @@ public final class TamingManager implements Listener {
         if (event.getHand() != EquipmentSlot.HAND) return;
         Entity entity = event.getRightClicked();
         if (!plugin.creatures().isArkCreature(entity)) return;
+        if (!isTameable(entity)) return;
         UUID ownerId = owner(entity);
         if (ownerId != null) {
-            if (!ownerId.equals(event.getPlayer().getUniqueId())) event.setCancelled(true);
+            if (!canControl(event.getPlayer(), entity)) event.setCancelled(true);
             return;
         }
         if (!(entity instanceof LivingEntity living)) return;
@@ -214,6 +242,7 @@ public final class TamingManager implements Listener {
     public String applyNarcotic(Player player, Entity entity) {
         if (!canUseTamingAction(player, entity)) return "You must be alive and within 16 blocks of the creature.";
         if (!plugin.creatures().isArkCreature(entity) || !(entity instanceof LivingEntity living)) return "That is not a MinecraftARK creature.";
+        if (!isTameable(entity)) return "This species cannot be tamed with the current knockout method.";
         if (owner(entity) != null) return "Tamed creatures cannot receive taming Narcotics.";
         if (isKnockedOut(entity)) return "This creature is already unconscious.";
         if (plugin.items().count(player, "narcotic") < 1) return "You need one Narcotic in your inventory.";
@@ -228,6 +257,7 @@ public final class TamingManager implements Listener {
     public String feedPreferred(Player player, Entity entity) {
         if (!canUseTamingAction(player, entity)) return "You must be alive and within 16 blocks of the creature.";
         if (!plugin.creatures().isArkCreature(entity) || !(entity instanceof LivingEntity living)) return "That is not a MinecraftARK creature.";
+        if (!isTameable(entity)) return "This species does not use knockout taming.";
         if (owner(entity) != null) return "This creature is already tamed.";
         if (!isKnockedOut(entity)) return "The creature must be unconscious before feeding.";
         java.util.List<String> preferred = plugin.getConfig().getStringList(
@@ -295,9 +325,10 @@ public final class TamingManager implements Listener {
     }
 
     public boolean setFollowMode(Player player, Entity entity, boolean follow) {
-        if (!plugin.creatures().isArkCreature(entity)
-                || !player.getUniqueId().equals(owner(entity))) return false;
+        if (!plugin.creatures().isArkCreature(entity) || !canControl(player, entity)) return false;
         entity.getPersistentDataContainer().set(followKey, PersistentDataType.BYTE, (byte) (follow ? 1 : 0));
+        if (follow) entity.getPersistentDataContainer().set(followTargetKey, PersistentDataType.STRING, player.getUniqueId().toString());
+        else entity.getPersistentDataContainer().remove(followTargetKey);
         if (entity instanceof Mob mob) mob.setAI(follow);
         entity.customName(net.kyori.adventure.text.Component.text(
                 plugin.creatures().creatureId(entity) + (follow ? " - Following" : " - Staying")));
@@ -332,8 +363,7 @@ public final class TamingManager implements Listener {
         Entity nearest = null;
         double nearestDistance = 16.0 * 16.0;
         for (Entity entity : player.getNearbyEntities(16, 16, 16)) {
-            if (!plugin.creatures().isArkCreature(entity)
-                    || !player.getUniqueId().equals(owner(entity))) continue;
+            if (!plugin.creatures().isArkCreature(entity) || !canControl(player, entity)) continue;
             double distance = entity.getLocation().distanceSquared(player.getLocation());
             if (distance < nearestDistance) {
                 nearest = entity;
@@ -351,7 +381,8 @@ public final class TamingManager implements Listener {
         for (Player player : plugin.getServer().getOnlinePlayers()) {
             Entity mount = player.getVehicle();
             if (mount == null || !plugin.creatures().isArkCreature(mount)
-                    || !player.getUniqueId().equals(owner(mount)) || !isSaddled(mount)) continue;
+                    || !canControl(player, mount)
+                    || (!isSaddled(mount) && !isBarebackMount(plugin.creatures().creatureId(mount)))) continue;
             if (!(mount instanceof Mob mob)) continue;
 
             mob.setAI(false);
@@ -377,6 +408,39 @@ public final class TamingManager implements Listener {
             String speedPath = "riding.creature-speeds." + creatureId + ".";
             double speed = plugin.getConfig().getDouble(speedPath + (input.isSprint() ? "sprint" : "walk"),
                     input.isSprint() ? 0.42 : 0.30);
+
+            // Stored cargo slows a mount as it approaches its species carry limit.
+            // This is a configurable MinecraftARK prototype mechanic, not official ARK balance.
+            double carriedWeight = plugin.creatureInventories().storedWeight(mount);
+            double carryCapacity = Math.max(1.0, plugin.creatureInventories().capacity(mount));
+            double encumbranceStart = Math.max(0.0, Math.min(0.99,
+                    plugin.getConfig().getDouble("riding.encumbrance.start-ratio", 0.50)));
+            double maximumPenalty = Math.max(0.0, Math.min(0.90,
+                    plugin.getConfig().getDouble("riding.encumbrance.maximum-speed-penalty", 0.40)));
+            double loadRatio = Math.max(0.0, carriedWeight / carryCapacity);
+            if (loadRatio > encumbranceStart) {
+                double encumbrance = Math.min(1.0,
+                        (loadRatio - encumbranceStart) / (1.0 - encumbranceStart));
+                speed *= 1.0 - maximumPenalty * encumbrance;
+            }
+
+            // Flyer controls: look up/down while moving to climb or dive; jump adds lift.
+            if ("pteranodon".equals(creatureId) || "argentavis".equals(creatureId)) {
+                org.bukkit.util.Vector look = player.getLocation().getDirection();
+                double flyForward = (input.isForward() ? 1.0 : 0.0) - (input.isBackward() ? 1.0 : 0.0);
+                double flyX = look.getX() * flyForward + (Math.cos(yaw) * sideways);
+                double flyZ = look.getZ() * flyForward + (Math.sin(yaw) * sideways);
+                double flyY = look.getY() * flyForward;
+                if (input.isJump() && profile.stamina > 0.0) flyY = Math.max(flyY, 0.65);
+                if (profile.stamina <= 0.0) {
+                    flyX = 0.0;
+                    flyY = 0.0;
+                    flyZ = 0.0;
+                    speed = 0.0;
+                }
+                mount.setVelocity(new org.bukkit.util.Vector(flyX * speed, flyY * speed, flyZ * speed));
+                continue;
+            }
             if (length > 1.0) {
                 x /= length;
                 z /= length;
@@ -400,7 +464,13 @@ public final class TamingManager implements Listener {
                 if (!plugin.creatures().isArkCreature(entity) || owner(entity) == null) continue;
                 Byte mode = entity.getPersistentDataContainer().get(followKey, PersistentDataType.BYTE);
                 if (mode == null || mode != (byte) 1) continue;
-                Player ownerPlayer = plugin.getServer().getPlayer(owner(entity));
+                String targetRaw = entity.getPersistentDataContainer().get(followTargetKey, PersistentDataType.STRING);
+                UUID targetId = owner(entity);
+                if (targetRaw != null) {
+                    try { targetId = UUID.fromString(targetRaw); }
+                    catch (IllegalArgumentException ignored) { }
+                }
+                Player ownerPlayer = targetId == null ? null : plugin.getServer().getPlayer(targetId);
                 if (ownerPlayer == null || !ownerPlayer.getWorld().equals(world)) continue;
                 double distanceSquared = entity.getLocation().distanceSquared(ownerPlayer.getLocation());
                 if (distanceSquared <= 9.0 || distanceSquared > 256.0) continue;
@@ -433,6 +503,14 @@ public final class TamingManager implements Listener {
     /** Assigns persistent tame ownership to a newly hatched creature. */
     public void setOwner(Entity entity, UUID ownerId) {
         entity.getPersistentDataContainer().set(ownerKey, PersistentDataType.STRING, ownerId.toString());
+    }
+
+    /** Tribe members may use one another's tamed creatures; ownership remains with the original tamer. */
+    public boolean canControl(Player player, Entity entity) {
+        if (player == null || entity == null) return false;
+        UUID ownerId = owner(entity);
+        return ownerId != null && (ownerId.equals(player.getUniqueId())
+                || plugin.tribes().sameTribe(ownerId, player.getUniqueId()));
     }
 
     public UUID owner(Entity entity) {

@@ -33,18 +33,18 @@ public final class GatherListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void place(BlockPlaceEvent e) {
-        if (plugin.settings().drops().containsKey(e.getBlock().getType())) mark(e.getBlock());
+        if (plugin.settings().drops().containsKey(e.getBlock().getType()) || isMountHarvestable(e.getBlock().getType())) mark(e.getBlock());
     }
 
     // Pistons would move a block away from its mark, so they may not move gatherable blocks.
     @EventHandler(ignoreCancelled = true)
     public void extend(BlockPistonExtendEvent e) {
-        if (e.getBlocks().stream().anyMatch(b -> plugin.settings().drops().containsKey(b.getType()))) e.setCancelled(true);
+        if (e.getBlocks().stream().anyMatch(b -> plugin.settings().drops().containsKey(b.getType()) || isMountHarvestable(b.getType()))) e.setCancelled(true);
     }
 
     @EventHandler(ignoreCancelled = true)
     public void retract(BlockPistonRetractEvent e) {
-        if (e.getBlocks().stream().anyMatch(b -> plugin.settings().drops().containsKey(b.getType()))) e.setCancelled(true);
+        if (e.getBlocks().stream().anyMatch(b -> plugin.settings().drops().containsKey(b.getType()) || isMountHarvestable(b.getType()))) e.setCancelled(true);
     }
 
     /** Hide is a required saddle ingredient and is awarded for harvesting animal drops. */
@@ -74,12 +74,53 @@ public final class GatherListener implements Listener {
             b.getChunk().getPersistentDataContainer().remove(key(b));
             return;
         }
-        List<Settings.Drop> drops = plugin.settings().drops().get(b.getType());
         var player = e.getPlayer();
-        if (drops == null || plugin.players().get(player) == null
+        if (plugin.players().get(player) == null
                 || player.getGameMode() != GameMode.SURVIVAL || !e.isDropItems()) return;
+        mountedHarvestBonus(player, b);
+
+        List<Settings.Drop> drops = plugin.settings().drops().get(b.getType());
+        if (drops == null) return;
         for (Settings.Drop d : drops)
             if (ThreadLocalRandom.current().nextDouble() < d.chance()) plugin.items().give(player, d.item(), d.amount());
         plugin.addXp(player, plugin.settings().gatherXp());
+    }
+
+    private boolean isMountHarvestable(org.bukkit.Material material) {
+        String type = material.name();
+        return type.contains("ORE") || type.contains("DEEPSLATE") || type.equals("STONE")
+                || type.equals("COBBLESTONE") || type.contains("LEAVES") || type.contains("GRASS")
+                || type.contains("FLOWER") || type.endsWith("_LOG") || type.endsWith("_WOOD");
+    }
+
+    /** Species-specific resource bonuses while the owner harvests natural blocks from a saddle mount. */
+    private void mountedHarvestBonus(org.bukkit.entity.Player player, Block block) {
+        var mount = player.getVehicle();
+        if (mount == null || !plugin.creatures().isArkCreature(mount)
+                || !player.getUniqueId().equals(plugin.taming().owner(mount))
+                || !plugin.taming().isSaddled(mount)) return;
+
+        String creature = plugin.creatures().creatureId(mount);
+        String type = block.getType().name();
+        String item = null;
+        int min = 1;
+        int max = 2;
+        if ("ankylosaurus".equals(creature)) {
+            if (type.contains("IRON_ORE") || type.contains("COPPER_ORE") || type.contains("GOLD_ORE")) { item = "metal"; min = 2; max = 4; }
+            else if (type.contains("QUARTZ_ORE") || type.contains("AMETHYST")) { item = "crystal"; min = 1; max = 3; }
+            else if (type.equals("STONE") || type.contains("DEEPSLATE")) { item = "flint"; min = 1; max = 3; }
+        } else if ("doedicurus".equals(creature)) {
+            if (type.equals("STONE") || type.equals("COBBLESTONE") || type.contains("DEEPSLATE")) { item = "stone"; min = 2; max = 4; }
+        } else if ("stegosaurus".equals(creature)) {
+            if (type.contains("GRASS") || type.contains("LEAVES") || type.contains("FLOWER")) { item = "fiber"; min = 2; max = 5; }
+        } else if ("therizinosaurus".equals(creature)) {
+            if (type.endsWith("_LOG") || type.endsWith("_WOOD")) { item = "wood"; min = 2; max = 4; }
+            else if (type.contains("LEAVES") || type.contains("GRASS")) { item = "fiber"; min = 2; max = 4; }
+        } else if ("brontosaurus".equals(creature)) {
+            if (type.contains("LEAVES") || type.contains("GRASS")) { item = "thatch"; min = 2; max = 5; }
+        }
+        if (item != null && plugin.settings().items().containsKey(item)) {
+            plugin.items().give(player, item, min + ThreadLocalRandom.current().nextInt(max - min + 1));
+        }
     }
 }

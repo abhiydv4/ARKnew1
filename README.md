@@ -30,8 +30,11 @@ This table tracks implemented work, current development tasks, and remaining mil
 | Species saddle items, Engrams and recipes | Implemented on feature branch | Parasaur, Raptor, Trike and Rex saddle definitions are configurable; live testing pending. |
 | Saddle equip and mount prototype | Implemented on feature branch | Owner equips the matching saddle by right-clicking the tamed creature, then empty-hand right-clicks to mount; sneak to dismount. |
 | Hide harvesting | Implemented on feature branch | Survival players receive 1–3 custom Hide when harvesting an animal; live testing pending. |
-| Rider steering and stamina | Implemented prototype on feature branch | Paper player input steers mounted creatures; movement drains survivor stamina and sprinting costs more. Exhaustion stops horizontal movement. Walk and sprint speeds are configurable per species. Live Paper and Bedrock testing pending. |\n| Mounted creature combat and abilities | Implemented prototype on feature branch | Normal swing attacks hostile mobs, animals, and wild MinecraftARK creatures in front of the mount (but not tamed ARK creatures); sneak + swing activates Parasaur scan, Raptor pounce, Trike charge, or Rex roar. Attacks and abilities consume stamina and use configurable cooldowns. Live testing pending. |\n| Mounted animal harvesting | Implemented prototype on feature branch | When the owner kills an animal while riding their own saddled creature, the existing Hide drop is supplemented with 1–3 custom Raw Meat. Live testing pending. |
-| Breeding and egg hatching prototype | Implemented on feature branch | Sneak + right-click pairs compatible owned creatures. Both parents receive a persistent cooldown. The tagged egg incubates in its owner's inventory during online play, then spawns an owned offspring using the average parent level (clamped to the species cap). Temperature simulation, incubation structures, imprinting, and mutations are not implemented. Offspring growth is a visual scale/name prototype and depends on the entity supporting the SCALE attribute. |
+| Rider steering and stamina | Implemented prototype on feature branch | Paper player input steers mounted creatures; movement drains survivor stamina and sprinting costs more. Exhaustion stops horizontal movement. Walk and sprint speeds are configurable per species. Live Paper and Bedrock testing pending. |\n| Mounted creature combat and abilities | Implemented prototype on feature branch | Normal swing attacks hostile mobs, animals, and wild MinecraftARK creatures in front of the mount (but not tamed ARK creatures); sneak + swing activates Parasaur scan, Raptor pounce, Trike charge, or Rex roar. Attacks and abilities consume stamina and use configurable cooldowns. Live testing pending. |\n| Creature storage and carry weight | Implemented prototype on feature branch | Owner opens the nearest owned creature's 27-slot persistent inventory with `/mark inventory`; species carry limits are configurable and weighted using custom item weights or the vanilla-item default. Live testing pending. |
+| Creature encumbrance and mount speed | Implemented prototype on feature branch | Stored cargo slows mounted movement above 50% of species capacity, up to a configurable 40% speed penalty at full capacity. Creature Detail shows current weight versus capacity. Applies to configured ground and flying mount movement. Live testing pending. |\n| Mounted animal harvesting | Implemented prototype on feature branch | When the owner kills an animal while riding their own saddled creature, the existing Hide drop is supplemented with 1–3 custom Raw Meat. Live testing pending. |
+| Wyvern Nest | Prototype on feature branch | Craftable, placeable tagged barrel; right-click to collect one random configured Fire/Lightning/Poison/Ice Wyvern egg. Default respawn cooldown is 60 minutes. |
+| Expanded dragon roster | Prototype on feature branch | Fire, Lightning, Poison, Ice, Tropical/Blood/Ember Crystal, Water, Forest, Corrupted, Brute, Alpha, Bone, Zombie and other event Wyvern variants, Voidwyrm and Dragon boss are registered. Fire/Lightning/Poison/Ice Wyvern eggs are custom items. A craftable Wyvern Nest produces a random Fire/Lightning/Poison/Ice egg on a configurable cooldown; incubating it raises an owned bareback-ridable Wyvern. Mounted Wyverns have elemental breath prototypes with species-specific effects. Wyverns are not knockout-tameable. All use vanilla entity stand-ins. |
+| Breeding and egg hatching prototype | Implemented on feature branch | Sneak + right-click pairs compatible owned creatures. Both parents receive a persistent cooldown. The tagged egg incubates in its owner's inventory during online play, near a placed Egg Incubator and under configured light/ambient conditions, then spawns an owned offspring. Species-specific incubation durations are configurable. Wyvern egg items claim to the first online player who incubates them and hatch into an owned bareback-ridable Wyvern. Temperature remains a simplified light/weather/time index, not ARK's full thermal system. Offspring growth is a visual scale/name prototype and depends on the entity supporting the SCALE attribute. |
 | ARK-verified engrams, recipes and progression | Not started | Requires careful source verification before implementation. |
 | Crafting stations, tribes, supply drops, caves, artifacts and bosses | Not started | Later gameplay milestones. |
 | Geyser / Floodgate compatibility | Not tested | Requires testing with the target server and Bedrock versions. |
@@ -85,13 +88,14 @@ The menu uses standard Paper inventory UI. It is an ARK-inspired navigation inte
 - Mounted movement drains the survivor's Stamina stat every second while moving; sprinting uses a configurable multiplier. At zero stamina, horizontal movement and jumping stop. Normal survivor stamina regeneration is paused while mounted, then resumes after dismount. Walk and sprint speeds are configurable per species.
 - A normal swing performs a basic forward attack against hostile mobs and animals. Sneak + swing activates the mounted species ability: Parasaur scans nearby hostile mobs, Raptor performs a forward pounce, Trike damages hostile mobs in a forward charge area, and Rex roars to apply Slowness and Weakness. Basic attacks and abilities consume survivor Stamina and have per-species configurable balance values and cooldowns.\n- This remains a prototype using vanilla entity stand-ins. Live Paper testing is required; Bedrock input behavior also needs Geyser/Floodgate verification.
 
-### Breeding prototype (feature branch)\n- Creatures have persistent Male/Female metadata, displayed in Nearby Taming and creature detail.\n- Sneak + right-click one of your owned creatures to search for a compatible same-species partner within the configured radius. Both parents must be conscious, owned by the same player, opposite sex, and off cooldown.\n- A successful pair creates a single tagged Fertilized Egg item with species, parent UUIDs, parent levels, and owner metadata. Both parents receive a persistent configurable cooldown.\n- Default prototype settings: 6-block partner radius and 24-hour cooldown. These are MinecraftARK defaults, not official ARK values.\n- The egg incubates for the configured online time while held in its owner's inventory (default 300 seconds), with progress stored in item metadata. On completion, an owned offspring spawns near the owner at the rounded average of the parent levels, capped by the species maximum. This is a simplified prototype: there is no temperature simulation or incubation structure. Hatched offspring use a configurable juvenile-to-adult scale progression (default 30 minutes), but this is only a visual prototype. Imprinting is a simplified owner-interaction prototype; mutations are not implemented.\n\n### Breeding, incubation, growth and imprinting prototype
+### Breeding prototype (feature branch)\n- Creatures have persistent Male/Female metadata, displayed in Nearby Taming and creature detail.\n- Sneak + right-click one of your owned creatures to search for a compatible same-species partner within the configured radius. Both parents must be conscious, owned by the same player, opposite sex, and off cooldown.\n- A successful pair creates a single tagged Fertilized Egg item with species, parent UUIDs, parent levels, and owner metadata. Both parents receive a persistent configurable cooldown.\n- Default prototype settings: 6-block partner radius and 24-hour cooldown. These are MinecraftARK defaults, not official ARK values.\n- The egg incubates in the owner's inventory near a placed Egg Incubator and under configured ambient/light conditions. Progress persists in item metadata and pauses when conditions are unsuitable. A Wyvern Nest can produce Fire/Lightning/Poison/Ice Wyvern eggs on a cooldown. Hatched Wyverns become owned and can be ridden bareback. Wyvern elemental breath and genetic/imprinting systems are simplified prototypes; full ARK thermal simulation, nest ecology, baby care, and advanced genetics remain outstanding.\n\n### Breeding, incubation, growth and imprinting prototype
 - Sneak + right-click an owned creature to breed it with a nearby same-species, opposite-sex creature owned by the same player. Both parents must be alive, conscious, unmounted, and off cooldown.
-- The fertilized egg stores species, parent UUIDs, parent levels, and owner. Both parents receive a persistent cooldown.
-- Keep the egg in its owner's inventory while online. Default incubation is five minutes; progress persists in egg metadata. On completion, an owned offspring spawns near the owner at the rounded average parent level, capped by the species maximum.
+- The fertilized egg stores species, parent UUIDs, parent levels, owner, and mutation metadata. Both parents receive a persistent cooldown.
+- Keep the egg in its owner's inventory while online and within eight blocks of a placed Egg Incubator (a tagged barrel). The incubator is an Engram-unlocked craftable item. Default incubation is five minutes of suitable conditions; progress persists in egg metadata. The first-pass thermal gate derives a configurable ambient index from combined light, weather, and world time (default index 0.25–1.0; light 8–15). Storms and nighttime lower the index. Progress pauses outside either configured range. This is a simple Minecraft environment proxy, not ARK's temperature simulation. On completion, an owned offspring spawns near the owner at the rounded average parent level, capped by the species maximum.
 - Offspring use a configurable juvenile-to-adult scale/name progression (default 30 minutes). The scale effect depends on the stand-in entity supporting the Paper `SCALE` attribute.
-- The owner can right-click a juvenile without sneaking and with an empty hand to gain imprint progress (default 20% every five minutes). Full imprint applies a 10% max-health and attack-damage bonus where those attributes are supported.
-- These are MinecraftARK prototypes. Temperature-based incubation, incubation structures, ARK-style baby care, mutations, and live-server verification remain outstanding.
+- The owner can right-click a juvenile with an empty hand to gain imprint progress (default 20% every five minutes). Full imprint applies a 10% max-health and attack-damage bonus where those attributes are supported.
+- Mutation prototype: parents can pass on their recorded Health or Damage trait. Each breeding attempt has a configurable 2.5% chance to add one new trait, capped by a configurable combined lineage count (default 20). A new trait adds 10% to the corresponding supported attribute on the offspring.
+- These are MinecraftARK prototypes. Dedicated incubation structures, ARK-style baby care, advanced multi-stat genetics, and live-server verification remain outstanding.
 
 ### Experimental taming prototype (feature branch)
 The `feature/ark-taming-foundation` branch adds an initial knockout/taming slice for configured creature stand-ins:
@@ -110,7 +114,7 @@ These are temporary MinecraftARK prototype rules, not official ARK balance. Swee
 | `/mark help`, `version`, `menu`, `stats`, `hud`, `follow`, `stay` | Everyone |
 | `/mark upgrade <stat>`, `engrams`, `learn <id>`, `recipes`, `craft <id>` | Everyone |
 | `/mark spawn <creature> [level]` | `minecraftark.spawn` (operator by default) |
-| `/mark stats <player>` | `minecraftark.admin` |
+| `/mark inventory` | Everyone; opens nearest owned creature storage within 16 blocks |\n| `/mark stats <player>` | `minecraftark.admin` |
 | `/mark reload` | `minecraftark.reload` |
 | `/mark give <player> <item> [amount]` | `minecraftark.give` |
 | `/mark level <player> <level>`, `xp <player> <amount>` | `minecraftark.level` |
@@ -164,7 +168,8 @@ The plugin uses server-side Paper mechanics and does not require a client-side J
 - [ ] Live-test saddle crafting, equip, owner checks, mount and dismount
 - [ ] Live-test mounted steering, stamina drain, exhaustion and regeneration after dismount
 - [ ] Live-test basic mounted attacks and Parasaur scan, Raptor pounce, Trike charge, and Rex roar\n- [ ] Live-test mounted Hide and Raw Meat harvesting\n- [ ] Expand creature-specific resource harvesting and attacks
-- [ ] Eggs, incubation, breeding, imprinting, and mutations
+- [x] Initial egg incubation, breeding, imprinting, and mutation prototypes
+- [ ] Full ARK egg temperature, nest ecology, baby care, and advanced genetics
 - [ ] ARK-accurate engram progression and verified recipe data
 - [ ] Crafting stations, tribes, supply drops, caves, artifacts, and bosses
 - [ ] Java/Bedrock compatibility testing
@@ -175,3 +180,82 @@ The plugin uses server-side Paper mechanics and does not require a client-side J
 - Right-click a wild configured creature with Narcotic to add torpor; the prototype currently adds 20 torpor per item.
 - Creatures accept the custom food item IDs configured for their species in `config.yml`; each accepted item adds the configured taming progress. Sweet Berries are only the fallback when a creature has no food preference configured.
 - These values and recipes are temporary MinecraftARK balance, not official ARK values. The effectiveness indicator is a configurable prototype, not an official ARK calculation. Interactive taming controls and owner-only movement controls are now implemented as a feature-branch prototype. Full live-server validation remains outstanding.
+
+
+### Rock Drake and Managarmr prototype
+
+- Rock Drake is registered as a non-knockout-tameable creature and is raised from a custom Rock Drake Egg. A player-crafted Rock Drake Nest produces the egg on a configurable cooldown; the egg uses the existing Egg Incubator workflow and hatches into an owned Rock Drake.
+- Rock Drake has a species saddle, a forward glide/dash-style launch, and a short camouflage effect. Wall and ceiling climbing are not implemented yet.
+- Managarmr is registered as a knockout-tameable creature with a configured raw-meat food preference. It has a species saddle, a forward ice attack that damages and heavily slows wild targets, and a movement burst.
+- These are gameplay prototypes using a PHANTOM stand-in for Rock Drake and a POLAR_BEAR stand-in for Managarmr. They do not yet have ARK models, textures, sounds, or animations. All balance values are MinecraftARK defaults, not official ARK values.
+
+### Expanded dinosaur roster
+
+- Added Spinosaurus, Stegosaurus, Ankylosaurus, and Doedicurus with configurable creature definitions, knockout taming food preferences, species saddles, Engrams, and crafting recipes.
+- Mounted special attacks: Spinosaurus forward surge, Stegosaurus tail sweep, Ankylosaurus ground slam, and Doedicurus rolling bash. These are MinecraftARK approximations using vanilla entity stand-ins, not exact ARK animations or balance.
+
+### Large and utility dinosaur additions
+
+- Added Brontosaurus, Giganotosaurus, and Therizinosaurus with configurable taming preferences, saddles, Engrams, and recipes.
+- Mounted special attacks use prototype approximations: Brontosaurus tail stomp, Giganotosaurus rage bite, and Therizinosaurus claw swipe. Creature models and animations remain part of the planned resource pack.
+
+### Mounted resource harvesting
+
+- Mounted owners receive additional species-specific resources when breaking natural blocks: Ankylosaurus specializes in metal-bearing and stone blocks, Doedicurus in stone, Stegosaurus in plant fiber, Therizinosaurus in wood and fiber, and Brontosaurus in thatch.
+- Player-placed gatherable blocks do not receive these bonuses. The bonus system supplements normal MinecraftARK resource drops and is an initial ARK-inspired harvesting pass.
+
+### Flyer prototype
+
+- Added Pteranodon and Argentavis with saddles, Engrams, recipes, and configurable taming preferences.
+- Mounted flight uses forward/back movement and the rider's look direction to climb or dive; jump adds lift. Pteranodon has a barrel-roll dash prototype and Argentavis has a dive attack. Both currently use PHANTOM stand-ins and need live server and Bedrock input testing.
+
+### Species-specific egg incubation
+
+- Egg incubation now supports per-species thermal-index and light ranges. Classic Fire, Lightning, and Poison Wyvern eggs use warmer/brighter conditions; Ice Wyvern has a separate range; Rock Drake eggs require a colder/darker environment proxy.
+- This is still a configurable Minecraft light/weather/time approximation, not a true temperature simulation or ARK's full incubation system.
+
+### Future Java and Bedrock visual-pack architecture
+
+- The final visual delivery will require separate Java Edition and Bedrock Edition packs. Geyser does not convert Java resource packs into Bedrock packs, so the Bedrock pack and its item/entity mappings must be authored separately.
+- A Java resource pack can replace textures, item models, sounds, and UI, but custom creature geometry needs a compatible model-rendering layer or a display-entity implementation. For Bedrock custom creatures, Geyser's custom entity API and a Bedrock pack are possible routes; the current Geyser custom-entity API is experimental in the 26.2 generation. These compatibility choices will be validated before the visual milestone begins.
+
+
+## Mounted encumbrance
+- Mounted movement now checks the creature's stored cargo weight. By default, speed begins decreasing above 50% capacity and reaches a maximum 40% reduction at full capacity.
+- Configure `riding.encumbrance.start-ratio` and `riding.encumbrance.maximum-speed-penalty` in `config.yml`. These are MinecraftARK prototype values, not official ARK balance.
+
+
+## Creature storage safety
+- Only one player can open a given creature's storage at a time, preventing concurrent sessions from overwriting one another.
+- Storage is checked again when the menu closes; over-capacity changes are discarded before saving. This still needs live Paper testing.
+
+
+## Tribe system foundation
+- Added persistent tribe records in `tribes.yml`, including tribe name, leader UUID, and member UUIDs.
+- Players can use `/mark tribe create <name>`, `/mark tribe invite <player>`, `/mark tribe accept`, `/mark tribe leave`, `/mark tribe info`, and `/mark tribe kick <player>`.
+- Tribe names are limited to 3-16 letters, numbers, or underscores. Invitations are stored across restarts and expire after 24 hours. Invitations and removals currently require the target player to be online.
+- Only the tribe leader can invite or remove members. A leader can disband the tribe by leaving when they are its only member. Members of the same tribe can use one another's tamed creatures, including mounting, mounted attacks/abilities, follow/stay controls, and creature storage; the original tamer remains the recorded owner.
+
+
+### Tribe leadership and capacity
+- Tribe size defaults to eight members and can be changed with `tribes.max-members` in `config.yml`.
+- Added `/mark tribe transfer <player>` to transfer leadership to an existing online tribe member and `/mark tribe disband` for the current leader to disband the tribe and clear its invitations.
+
+- Added `/mark tribe chat <message>` for private chat delivered only to online members of the sender's tribe.
+
+
+## Supply drop prototype
+- Added timed supply crates that spawn on safe surface locations 48-96 blocks from a randomly selected online player by default. Each crate contains 4-7 rolls of configurable custom-item loot, broadcasts its coordinates, and expires after 30 minutes by default.
+- Active crate locations and expiry timestamps are saved in `supply-drops.yml`. Spawn interval, search radius, lifetime, enable switch, and loot IDs are configurable under `supply-drops` in `config.yml`. This is a first-pass chest-based prototype, not the official ARK beacon/loot-tier system.
+
+- Server operators can use `/mark drop` to trigger an immediate test supply crate (requires the existing admin/debug permission).
+
+
+## Cave artifacts and boss encounters
+- Added ten unique artifact items, placeable Cave Artifact Cache barrels, and a craftable Boss Summoning Altar.
+- A cache yields one random configured artifact and persists its cooldown in the barrel's block data. Caches are player-placed prototypes; caves, cache placement, cave creatures, and natural artifact spawning are not generated automatically.
+- The altar selects the highest tier for which the player carries the required artifact set: Gamma (3), Beta (6), or Alpha (10). It consumes the set only after the configured boss creature successfully spawns, persists an altar cooldown, and prevents a second active MinecraftARK boss in the same world.
+- Boss encounters have a configurable timeout and reward rolls/XP. Current boss entities are the configured vanilla Ender Dragon stand-ins, not custom ARK boss models or scripted multi-phase boss AI.
+- Configure `cave-artifacts` and `bosses.tiers` in `config.yml`. Values are MinecraftARK prototype balance, not official ARK requirements or rewards.
+
+- Natural cache spawning now periodically checks for online players underground in dark Overworld caves, then attempts to place a cache on a natural stone floor nearby. Spawn interval, player Y limit, radius, and vertical search range are configurable. This is runtime cave placement, not a custom cave generator or guaranteed spawn.
