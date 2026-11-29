@@ -46,7 +46,7 @@ public final class MinecraftARK extends JavaPlugin {
         CreatureAbilityManager abilities = new CreatureAbilityManager(this);
         BreedingManager breeding = new BreedingManager(this);
         SurvivalTask survival = new SurvivalTask(this);
-        for (Listener l : List.of(items, players, crafting, survival, taming, abilities, breeding, new GatherListener(this)))
+        for (Listener l : List.of(items, players, crafting, survival, breeding, taming, abilities, new GatherListener(this)))
             getServer().getPluginManager().registerEvents(l, this);
         ArkMenu menu = new ArkMenu(this);
         getServer().getPluginManager().registerEvents(menu, this);
