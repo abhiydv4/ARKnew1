@@ -16,6 +16,8 @@ engrams:
   bronto_saddle: {level: 63, cost: 35, requires: [spino_saddle]}
   giga_saddle: {level: 85, cost: 50, requires: [rex_saddle]}
   therizino_saddle: {level: 69, cost: 38, requires: [ankylosaurus_saddle]}
+  pteranodon_saddle: {level: 38, cost: 20, requires: [raptor_saddle]}
+  argentavis_saddle: {level: 62, cost: 32, requires: [pteranodon_saddle]}
   rock_drake_saddle: {level: 75, cost: 40, requires: [rex_saddle, egg_incubator]}
   managarmr_saddle: {level: 66, cost: 35, requires: [rex_saddle]}
   rock_drake_nest: {level: 72, cost: 38, requires: [rock_drake_saddle]}
