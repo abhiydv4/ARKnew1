@@ -1,38 +1,55 @@
 # MinecraftARK development status
 
-## Verified build state
-- Pull Request #3 was merged into `main` on 2026-11-29.
-- GitHub Actions Build #24 on `main` completed successfully after the merge.
-- Build #22 and Build #23 also completed successfully on `feature/ark-style-ui`.
-- A successful CI build confirms compilation and artifact packaging. It does not confirm live-server behavior.
-- Live Paper server testing has not yet been reported.
+## Verified branch and CI state
+- Active development branch: `feature/ark-taming-foundation`.
+- Pull Request #5 was merged into `main`; subsequent taming and creature-control work remains on this feature branch.
+- Builds #56–#88 completed successfully. Java 25 setup, Gradle build, and MinecraftARK JAR artifact upload passed. Builds #78–#79 passed for rider input steering and scheduling; Builds #80–#82 passed for stamina drain, mounted regeneration handling, and riding configuration; Builds #86–#88 passed for per-species speeds and documentation.
+- Build #46 failed because the first Nearby Taming page used an invalid material constant. Build #47 corrected it and passed. Build #57 also passed after the effectiveness indicator was added.
+- Interactive taming detail UI and inventory actions are committed. Edge-case hardening in Builds #66 and #67 passed CI. Build #68 checks the true 16-block Nearby Taming radius; Build #69 checks this status-document update.
+- CI success verifies compilation and artifact packaging only. No live Paper server test has yet been confirmed.
 
 ## Implemented in source
-- Player profiles stored as YAML, XP and leveling, nine survivor stats, water, stamina, weight effects, and action-bar HUD.
+- YAML-backed player profiles, XP and leveling, nine survivor stats, survival values, weight effects, and action-bar HUD.
 - Custom items, resource gathering, configurable recipes, and engram unlock rules.
-- Inventory-based ARK-inspired menu: Survivor Stats, Engrams, Crafting, and Creature Catalogue.
-- Creature definitions loaded from `creatures.yml`.
-- Admin creature spawning using configured vanilla entity stand-ins, with custom name, level, and health scaling.
-- Creature spawn metadata stored in entity PersistentDataContainer. Spawned creatures are marked persistent and configured not to despawn from distance where the entity type supports that behavior.
+- Inventory menu with Survivor Stats, Engrams, Crafting, Creature Catalogue, Nearby Taming, and a creature detail page. The Creature Catalogue now documents saddle, basic attack, and special ability controls.
+- Configured creature stand-ins for Dodo, Parasaur, Raptor, Trike, and Rex, using vanilla Minecraft entity types.
+- Creature ID, level, spawn attribution, and Male/Female sex stored in entity persistent data. Older creatures receive sex metadata the first time it is displayed. Chunk unload and restart behavior still needs live testing.
+- Experimental taming foundation: torpor, knockout, torpor drain, configured food progress, and owner UUID at completion.
+- Custom Narcotic item and prototype recipe, plus configurable species-specific food preferences.
+- Nearby Taming list shows level, state, torpor, progress, effectiveness, and health. Selecting a creature opens a detail page.
+- Detail page actions: feed one preferred food item from player inventory to an unconscious wild creature; apply one Narcotic to a conscious wild creature; refresh status; and toggle Follow / Stay for a creature owned by the clicking player.
+- Inventory actions identify the target by entity UUID and re-check entity validity, world, distance, and ownership before acting. The Nearby Taming list, detail page, and action methods now consistently enforce a 16-block radius; action methods also reject dead or offline players.
+- Taming-effectiveness prototype starts at 100% and decreases by the configured amount after each accepted feed. This is not the official ARK formula and does not calculate bonus levels.
+- Tamed-creature protection against direct damage and interaction by non-owners.
+- Owner-controlled `/mark follow` and `/mark stay` commands.\n- Mounted creature combat prototype: a normal swing attacks hostile mobs, animals, and wild MinecraftARK creatures in front of the mount (but not tamed ARK creatures); sneak + swing activates the species ability. Parasaur scans for nearby hostile mobs; Raptor pounces forward; Trike charges and damages hostile mobs in front; Rex roars and applies Slowness and Weakness. Basic attacks and special abilities consume survivor Stamina and use per-species configurable values and cooldowns.
 
-## Creature limitations
-- Dodo, Parasaur, Raptor, Trike, and Rex are currently vanilla Minecraft entity stand-ins.
-- There are no custom dinosaur models or ARK-specific creature AI yet.
-- Experimental knockout/taming foundation exists on `feature/ark-taming-foundation`: damage builds torpor, torpor drains, knockout immobilizes the creature, sweet berries add taming progress, and the tamer UUID is stored at 100%.\n- The taming prototype uses temporary project balance and sweet berries as a placeholder. Narcotics, species food preferences, taming effectiveness, dedicated taming UI, follow/command behavior, saddles, riding, breeding, eggs, imprinting, and mutations remain unimplemented.
-- Persistence metadata is written to the entity. World-save/restart behavior still needs live Paper testing.
-
-## Other known partial systems
-- Food currently interacts with vanilla hunger rather than a complete ARK food system.
-- Oxygen, stamina, and overweight effects are simplified.
-- Crafting station checks happen when a craft starts.
-- The inventory menu is a Minecraft GUI, not ARK's original 3D interface.
-- Geyser/Floodgate compatibility has not been confirmed on a live crossplay server.
+## Known limitations and testing still required
+- Creatures are vanilla entity stand-ins, not custom dinosaur models or full ARK creature AI.
+- Knockout, torpor, narcotic strength, taming food, progress, and effectiveness are MinecraftARK prototype values, not verified official ARK balance.
+- Follow movement, menu actions, food consumption, and taming completion have not been verified on a live Paper server.
+- Entity persistence across chunk unload, restart, and plugin reload needs live testing.
+- Geyser/Floodgate compatibility has not been confirmed on the target crossplay server.
+- Species saddle item definitions, saddle Engrams and recipes, Hide harvesting, saddle equip, and basic passenger mounting are now implemented on the feature branch. Builds #72–#75 are checking integration; final outcomes must be confirmed.
+- Mounted directional steering is implemented using Paper player input. Survivor stamina drains while moving a mounted creature, sprinting applies a configurable multiplier, and exhaustion stops horizontal movement and jumping. Passive stamina regeneration is paused while mounted. Walk and sprint speeds can be configured separately for Parasaur, Raptor, Trike, and Rex.
+- Mounted basic attacks and species abilities are implemented as an initial prototype but need live Paper testing. Mounted animal harvesting now awards the existing Hide drop plus 1–3 custom Raw Meat when the owner kills an animal while riding their own saddled creature. Broader resource harvesting and expanded attack mechanics remain future work.
+- Male/Female metadata is displayed in Nearby Taming and creature detail. Sneak + right-click an owned creature to pair it with a nearby same-species, opposite-sex creature owned by the same player. Both parents must be alive, conscious, unmounted, and off cooldown. A successful pair creates a tagged Fertilized Egg item with species, parent UUIDs, parent levels, and owner metadata; a persistent cooldown is applied to both parents. The egg incubates in its owner's inventory during online play (default 300 seconds), with progress persisted in item metadata. On completion, an owned offspring spawns near the owner at the rounded average parent level, capped by the species maximum. Hatched offspring now receive a persistent birth timestamp and a configurable juvenile-to-adult scale/name progression (default 30 minutes). This visual growth prototype depends on the entity supporting the SCALE attribute. Owners can now imprint juveniles by non-sneaking, empty-hand right-click interactions (default 20% per interaction and a 5-minute per-creature cooldown). At 100%, the offspring receives a 10% max-health and attack-damage bonus where supported. This is a simplified prototype. Temperature simulation, incubation structures, ARK-style baby care, and mutations remain future work.
 
 ## Next milestones
-1. Verify creature persistence, metadata, spawn permissions, and despawn behavior on a disposable Paper 26.2 server.
-2. Implement knockout taming with torpor, food preferences, and taming progress.
-3. Add saddles and riding after taming is stable.
-4. Continue breeding, eggs, imprinting, and mutations.
+1. Finish CI verification for the 16-block list filter and updated documentation.
+2. Live-test knockout, torpor, Narcotics, preferred food, taming completion, owner controls, and Follow / Stay on a disposable Paper 26.2 server with Java 25.
+3. Verify saddle item/Engram/recipe loading and animal Hide harvesting in CI.
+4. Live-test saddle crafting, owner-only equip, mounting, and dismounting on Paper 26.2 / Java 25.
+5. Live-test mounted steering, stamina drain, exhaustion, and post-dismount regeneration on Paper 26.2 / Java 25.
+6. Live-test mounted basic attacks, animal Hide/Raw Meat drops, and the Parasaur, Raptor, Trike, and Rex abilities; then expand resource harvesting and attack mechanics.
+7. Live-test breeding eligibility, cooldown persistence, and fertilized egg metadata. Live-test inventory incubation, hatching, ownership, and juvenile growth. Then implement temperature-based incubation, incubation structures, ARK-style baby care, and mutations.
+8. Verify ARK-specific recipes, engram costs, progression, and creature data against reliable references before calling them ARK-accurate.
 
-## Research note
-Do not label recipes, engram costs, levels, or creature statistics as ARK-accurate until verified against reliable ARK: Survival Evolved references. Project balance values must be identified as MinecraftARK values.
+## Saddle and riding prototype
+- Custom saddles exist for Parasaur, Raptor, Trike, and Rex; Dodo is intentionally not saddled in this milestone.
+- The matching saddle must be in the owner's hand to equip it on their tamed creature. Empty-hand right-click mounts; sneak dismounts.
+- Hide is awarded in small amounts when a player harvests an animal in Survival mode, making the current saddle recipes craftable through normal play.
+- Mounted input steering now supports forward/back/strafe, sprint speed, and jump for the vanilla entity stand-ins. Riding drains the player's survivor Stamina; sprinting costs more, and exhaustion stops horizontal movement and jumping. Normal stamina regeneration is paused while mounted. Per-species walk and sprint speeds are configurable in `config.yml`.
+- Normal swing performs a forward basic attack against hostile mobs and animals. Sneak + swing activates a mounted ability: Parasaur scan, Raptor pounce, Trike charge, or Rex roar. Each requires the owner to be riding their saddled creature; attacks and abilities consume survivor Stamina and use configurable cooldowns.\n- These abilities are an initial prototype using vanilla mob stand-ins. Live Paper testing is still required. Bedrock input and interaction behavior need Geyser/Floodgate testing.
+
+## Accuracy note
+All current balance values are MinecraftARK prototype values unless explicitly verified against ARK: Survival Evolved.

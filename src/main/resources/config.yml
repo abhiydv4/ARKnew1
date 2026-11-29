@@ -3,3 +3,78 @@
 gather-xp: 2
 # Weight of one ordinary (vanilla) item.
 vanilla-item-weight: 0.1
+
+# Experimental taming balance. These are MinecraftARK defaults, not official ARK values.
+taming:
+  knockout-torpor: 30.0
+  torpor-per-damage: 1.5
+  torpor-drain-per-second: 0.25
+  narcotic-torpor: 20.0
+  food-progress: 10.0
+  effectiveness-loss-per-feed: 0.5
+  # Empty/missing list falls back to vanilla sweet berries.
+  # Values are custom item IDs from items.yml.
+  food-preferences:
+    dodo: [narcoberry]
+    parasaur: [narcoberry]
+    raptor: [raw_meat]
+    trike: [narcoberry]
+    rex: [raw_meat]
+
+# Prototype rider stamina balance. Values are MinecraftARK defaults, not official ARK values.
+riding:
+  stamina-per-second: 2.0
+  sprint-stamina-multiplier: 1.5
+  # Per-species movement speeds for the vanilla entity mount prototype.
+  creature-speeds:
+    parasaur: {walk: 0.30, sprint: 0.42}
+    raptor: {walk: 0.36, sprint: 0.50}
+    trike: {walk: 0.24, sprint: 0.34}
+    rex: {walk: 0.28, sprint: 0.38}
+
+
+# Mounted creature abilities. Trigger by swinging the main hand while riding
+# your own saddled creature. Costs and cooldowns are MinecraftARK prototype values.
+abilities:
+  parasaur:
+    stamina-cost: 8.0
+    cooldown-seconds: 15
+    radius: 20.0
+  raptor:
+    stamina-cost: 18.0
+    cooldown-seconds: 8
+    horizontal-power: 1.15
+    vertical-power: 0.38
+  trike:
+    stamina-cost: 22.0
+    cooldown-seconds: 12
+    radius: 4.0
+    damage: 8.0
+  rex:
+    stamina-cost: 30.0
+    cooldown-seconds: 20
+    radius: 8.0
+    duration-ticks: 60
+
+
+# Basic mounted attack balance. Sneak + swing activates the special ability above.
+# A normal swing attacks hostile mobs and animals in front of the mount.
+combat:
+  parasaur: {damage: 3.0, reach: 3.2, stamina-cost: 3.0, cooldown-ms: 1100}
+  raptor: {damage: 6.0, reach: 3.6, stamina-cost: 4.0, cooldown-ms: 800}
+  trike: {damage: 7.0, reach: 3.8, stamina-cost: 5.0, cooldown-ms: 1100}
+  rex: {damage: 12.0, reach: 4.2, stamina-cost: 7.0, cooldown-ms: 1400}
+
+
+# Initial breeding prototype. Cooldowns persist on parent creatures.
+breeding:
+  enabled: true
+  search-radius: 6.0
+  cooldown-hours: 24.0
+  # Time spent in the owner's inventory while online; no temperature simulation yet.
+  incubation-seconds: 300.0
+  # Time for a hatched creature to grow from juvenile scale to adult scale.
+  growth-seconds: 1800.0
+  # Owner interaction increases imprint by this amount, subject to a per-creature cooldown.
+  imprint-increase: 20.0
+  imprint-cooldown-seconds: 300.0

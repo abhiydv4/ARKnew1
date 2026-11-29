@@ -3,3 +3,8 @@ engrams:
   mortar_and_pestle: {level: 3, cost: 6}
   forge: {level: 5, cost: 8}
   polymer: {level: 20, cost: 15, requires: [forge, mortar_and_pestle]}
+  narcotics: {level: 6, cost: 6, requires: [mortar_and_pestle]}
+  parasaur_saddle: {level: 10, cost: 9}
+  raptor_saddle: {level: 18, cost: 12, requires: [parasaur_saddle]}
+  trike_saddle: {level: 16, cost: 12, requires: [parasaur_saddle]}
+  rex_saddle: {level: 74, cost: 40, requires: [trike_saddle, raptor_saddle]}

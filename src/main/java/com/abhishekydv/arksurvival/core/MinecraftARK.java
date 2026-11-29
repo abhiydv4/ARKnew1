@@ -2,7 +2,9 @@ package com.abhishekydv.arksurvival.core;
 
 import com.abhishekydv.arksurvival.commands.ArkCommand;
 import com.abhishekydv.arksurvival.creatures.CreatureManager;
+import com.abhishekydv.arksurvival.creatures.CreatureAbilityManager;
 import com.abhishekydv.arksurvival.creatures.TamingManager;
+import com.abhishekydv.arksurvival.creatures.BreedingManager;
 import com.abhishekydv.arksurvival.crafting.CraftingManager;
 import com.abhishekydv.arksurvival.database.ProfileStore;
 import com.abhishekydv.arksurvival.hud.HudTask;
@@ -41,8 +43,10 @@ public final class MinecraftARK extends JavaPlugin {
         crafting = new CraftingManager(this);
         creatures = new CreatureManager(this);
         taming = new TamingManager(this);
+        CreatureAbilityManager abilities = new CreatureAbilityManager(this);
+        BreedingManager breeding = new BreedingManager(this);
         SurvivalTask survival = new SurvivalTask(this);
-        for (Listener l : List.of(items, players, crafting, survival, taming, new GatherListener(this)))
+        for (Listener l : List.of(items, players, crafting, survival, breeding, taming, abilities, new GatherListener(this)))
             getServer().getPluginManager().registerEvents(l, this);
         ArkMenu menu = new ArkMenu(this);
         getServer().getPluginManager().registerEvents(menu, this);
@@ -53,6 +57,10 @@ public final class MinecraftARK extends JavaPlugin {
         getServer().getOnlinePlayers().forEach(players::loadOnline);
         getServer().getScheduler().runTaskTimer(this, survival, 20, 20);
         getServer().getScheduler().runTaskTimer(this, taming::tick, 20, 20);
+        getServer().getScheduler().runTaskTimer(this, taming::tickFollow, 5, 5);
+        getServer().getScheduler().runTaskTimer(this, taming::tickRiding, 1, 1);
+        getServer().getScheduler().runTaskTimer(this, breeding::tickIncubation, 20, 20);
+        getServer().getScheduler().runTaskTimer(this, breeding::tickGrowth, 20, 20);
         getServer().getScheduler().runTaskTimer(this, players::saveAll, 6000, 6000);
         startHud();
     }
@@ -67,6 +75,8 @@ public final class MinecraftARK extends JavaPlugin {
     public boolean reload() {
         try {
             Settings next = Settings.load(this);
+            // Keep JavaPlugin#getConfig() in sync with the YAML loaded by Settings.
+            reloadConfig();
             // Refund active crafts while the old item definitions still exist.
             if (crafting != null) crafting.shutdown();
             settings = next;

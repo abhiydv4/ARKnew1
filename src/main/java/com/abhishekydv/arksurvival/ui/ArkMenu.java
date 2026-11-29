@@ -7,6 +7,10 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Entity;
+import org.bukkit.NamespacedKey;
+import org.bukkit.persistence.PersistentDataType;
+import java.util.UUID;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -26,6 +30,7 @@ public final class ArkMenu implements Listener {
     private static final class MenuHolder implements InventoryHolder {
         private final String page;
         private Inventory inventory;
+        private UUID targetId;
 
         private MenuHolder(String page) {
             this.page = page;
@@ -49,6 +54,7 @@ public final class ArkMenu implements Listener {
         inv.setItem(12, item(Material.BOOK, "Engrams", List.of("Unlock survival knowledge")));
         inv.setItem(14, item(Material.CRAFTING_TABLE, "Crafting", List.of("Browse and start recipes")));
         inv.setItem(16, item(Material.BONE, "Creatures", List.of("Browse configured creatures")));
+        inv.setItem(22, item(Material.LEAD, "Nearby Taming", List.of("View nearby creature torpor and taming progress")));
         player.openInventory(inv);
     }
 
@@ -104,11 +110,98 @@ public final class ArkMenu implements Listener {
                     "Class: " + creature.entityType(),
                     "Base health: " + creature.baseHealth(),
                     "Maximum level: " + creature.maxLevel(),
-                    "Taming: coming in a later milestone")));
+                    "Taming: knockout and food prototype",
+                    "Saddle: required for riding",
+                    "Attack: normal swing while mounted",
+                    "Ability: sneak + swing while mounted")));
             if (slot >= 45) break;
         }
         inv.setItem(49, item(Material.ARROW, "Back", List.of("Return to the main menu")));
         p.openInventory(inv);
+    }
+
+    private void openTaming(Player p) {
+        MenuHolder holder = new MenuHolder("taming");
+        Inventory inv = Bukkit.createInventory(holder, 54, Component.text("Nearby Taming"));
+        holder.inventory = inv;
+        int slot = 0;
+        for (var entity : p.getNearbyEntities(16, 16, 16)) {
+            if (!plugin.creatures().isArkCreature(entity) || !(entity instanceof org.bukkit.entity.LivingEntity living)
+                    || entity.getLocation().distanceSquared(p.getLocation()) > 16.0 * 16.0) continue;
+            double torpor = plugin.taming().torpor(entity);
+            double progress = plugin.taming().progress(entity);
+            boolean knockedOut = plugin.taming().isKnockedOut(entity);
+            java.util.UUID owner = plugin.taming().owner(entity);
+            String state = owner != null ? "Tamed" : knockedOut ? "Unconscious" : "Wild";
+            List<String> lore = new ArrayList<>();
+            lore.add("Level: " + plugin.creatures().level(entity));
+            lore.add("Sex: " + plugin.creatures().sex(entity));
+            lore.add("State: " + state);
+            lore.add("Torpor: " + String.format(java.util.Locale.ROOT, "%.1f", torpor));
+            lore.add("Taming progress: " + String.format(java.util.Locale.ROOT, "%.1f", progress) + "%");
+            lore.add("Taming effectiveness: " + String.format(java.util.Locale.ROOT, "%.1f", plugin.taming().effectiveness(entity)) + "%");
+            lore.add("Health: " + String.format(java.util.Locale.ROOT, "%.1f", living.getHealth()));
+            if (owner != null) lore.add("Owner UUID: " + owner);
+            inv.setItem(slot++, creatureItem(entity, knockedOut ? Material.RED_BED : Material.LEAD,
+                    plugin.creatures().creatureId(entity), lore));
+            if (slot >= 45) break;
+        }
+        if (slot == 0) inv.setItem(22, item(Material.BARRIER, "No nearby ARK creatures",
+                List.of("Move within 16 blocks of a configured creature")));
+        inv.setItem(49, item(Material.ARROW, "Back", List.of("Return to the main menu")));
+        p.openInventory(inv);
+    }
+
+    private ItemStack creatureItem(Entity entity, Material material, String name, List<String> lore) {
+        ItemStack stack = item(material, name, lore);
+        ItemMeta meta = stack.getItemMeta();
+        meta.getPersistentDataContainer().set(new NamespacedKey(plugin, "menu_creature_id"),
+                PersistentDataType.STRING, entity.getUniqueId().toString());
+        stack.setItemMeta(meta);
+        return stack;
+    }
+
+    private void openTamingDetail(Player p, Entity entity) {
+        if (!plugin.creatures().isArkCreature(entity) || !entity.isValid()
+                || !entity.getWorld().equals(p.getWorld())
+                || entity.getLocation().distanceSquared(p.getLocation()) > 24.0 * 24.0) {
+            p.sendMessage(Component.text("That creature is no longer nearby."));
+            openTaming(p);
+            return;
+        }
+        MenuHolder holder = new MenuHolder("taming-detail");
+        holder.targetId = entity.getUniqueId();
+        Inventory inv = Bukkit.createInventory(holder, 54, Component.text("Creature: " + plugin.creatures().creatureId(entity)));
+        holder.inventory = inv;
+        boolean knockedOut = plugin.taming().isKnockedOut(entity);
+        UUID owner = plugin.taming().owner(entity);
+        boolean ownedByPlayer = owner != null && owner.equals(p.getUniqueId());
+        boolean wild = owner == null;
+        List<String> info = new ArrayList<>();
+        info.add("Level: " + plugin.creatures().level(entity));
+        info.add("Sex: " + plugin.creatures().sex(entity));
+        info.add("State: " + (owner != null ? "Tamed" : knockedOut ? "Unconscious" : "Wild"));
+        info.add("Torpor: " + String.format(java.util.Locale.ROOT, "%.1f", plugin.taming().torpor(entity)));
+        info.add("Taming: " + String.format(java.util.Locale.ROOT, "%.1f", plugin.taming().progress(entity)) + "%");
+        info.add("Effectiveness: " + String.format(java.util.Locale.ROOT, "%.1f", plugin.taming().effectiveness(entity)) + "%");
+        if (owner != null) info.add("Owner: " + owner);
+        inv.setItem(4, item(Material.BOOK, "Creature Status", info));
+        inv.setItem(20, item(knockedOut && wild ? Material.GOLDEN_CARROT : Material.BARRIER,
+                "Feed Preferred Food", List.of(knockedOut && wild ? "Click to feed one item from your inventory" : "Requires an unconscious wild creature")));
+        inv.setItem(22, item(!knockedOut && wild ? Material.POTION : Material.BARRIER,
+                "Apply Narcotic", List.of(!knockedOut && wild ? "Uses one Narcotic from your inventory" : "Requires a conscious wild creature")));
+        inv.setItem(24, item(ownedByPlayer ? (plugin.taming().isFollowing(entity) ? Material.LEAD : Material.NAME_TAG) : Material.BARRIER,
+                "Toggle Follow / Stay", List.of(ownedByPlayer ? "Click to switch this creature's movement mode" : "Only the creature's owner can use this control")));
+        inv.setItem(31, item(Material.CLOCK, "Refresh", List.of("Refresh creature status")));
+        inv.setItem(49, item(Material.ARROW, "Back", List.of("Return to Nearby Taming")));
+        p.openInventory(inv);
+    }
+
+    private Entity findTarget(Player p, MenuHolder holder) {
+        if (holder.targetId == null) return null;
+        for (Entity entity : p.getWorld().getEntities())
+            if (entity.getUniqueId().equals(holder.targetId)) return entity;
+        return null;
     }
 
     private void openRecipes(Player p) {
@@ -147,6 +240,7 @@ public final class ArkMenu implements Listener {
                     case 12 -> openEngrams(p);
                     case 14 -> openRecipes(p);
                     case 16 -> openCreatures(p);
+                    case 22 -> openTaming(p);
                     default -> { }
                 }
             }
@@ -167,6 +261,56 @@ public final class ArkMenu implements Listener {
             }
             case "creatures" -> {
                 if (event.getSlot() == 49) openHome(p);
+            }
+            case "taming" -> {
+                if (event.getSlot() == 49) {
+                    openHome(p);
+                    return;
+                }
+                String rawId = clicked.getItemMeta().getPersistentDataContainer().get(
+                        new NamespacedKey(plugin, "menu_creature_id"), PersistentDataType.STRING);
+                if (rawId != null) {
+                    try {
+                        UUID id = UUID.fromString(rawId);
+                        for (Entity entity : p.getWorld().getEntities()) {
+                            if (entity.getUniqueId().equals(id)) {
+                                openTamingDetail(p, entity);
+                                return;
+                            }
+                        }
+                    } catch (IllegalArgumentException ignored) { }
+                    p.sendMessage(Component.text("That creature could not be found. Refresh the list."));
+                    openTaming(p);
+                }
+            }
+            case "taming-detail" -> {
+                if (event.getSlot() == 49) {
+                    openTaming(p);
+                    return;
+                }
+                Entity target = findTarget(p, holder);
+                if (target == null || !target.isValid()
+                        || target.getLocation().distanceSquared(p.getLocation()) > 24.0 * 24.0) {
+                    p.sendMessage(Component.text("Creature unavailable or too far away."));
+                    openTaming(p);
+                    return;
+                }
+                String result = null;
+                if (event.getSlot() == 20) result = plugin.taming().feedPreferred(p, target);
+                else if (event.getSlot() == 22) result = plugin.taming().applyNarcotic(p, target);
+                else if (event.getSlot() == 24) {
+                    if (plugin.taming().owner(target) != null
+                            && plugin.taming().owner(target).equals(p.getUniqueId())) {
+                        boolean follow = !plugin.taming().isFollowing(target);
+                        if (plugin.taming().setFollowMode(p, target, follow))
+                            result = follow ? "This creature is now following you." : "This creature will stay here.";
+                    } else result = "Only the owner can change this creature's movement mode.";
+                } else if (event.getSlot() == 31) {
+                    openTamingDetail(p, target);
+                    return;
+                }
+                if (result != null) p.sendMessage(Component.text(result));
+                openTamingDetail(p, target);
             }
             case "recipes" -> {
                 if (event.getSlot() == 49) {

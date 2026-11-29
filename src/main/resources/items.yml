@@ -12,3 +12,13 @@ items:
   obsidian: {name: "ARK Obsidian", material: OBSIDIAN, weight: 1.0, stack-size: 64, rarity: rare, category: resource, description: "Volcanic glass"}
   cementing_paste: {name: "Cementing Paste", material: SLIME_BALL, weight: 0.1, stack-size: 99, rarity: uncommon, category: component, description: "Binding paste"}
   polymer: {name: "Polymer", material: PAPER, weight: 0.1, stack-size: 99, rarity: rare, category: component, description: "Synthetic material"}
+
+  raw_meat: {name: "Raw Meat", material: RAW_BEEF, weight: 0.1, stack-size: 99, rarity: common, category: taming, description: "Raw meat for carnivore taming"}
+  narcoberry: {name: "Narcoberry", material: SWEET_BERRIES, weight: 0.05, stack-size: 99, rarity: common, category: taming, description: "A bitter berry used in taming supplies"}
+  spoiled_meat: {name: "Spoiled Meat", material: ROTTEN_FLESH, weight: 0.1, stack-size: 99, rarity: common, category: taming, description: "Spoiled organic material"}
+  narcotic: {name: "Narcotic", material: GUNPOWDER, weight: 0.1, stack-size: 99, rarity: uncommon, category: taming, description: "Prototype torpor-raising taming aid"}
+
+  parasaur_saddle: {name: "Parasaur Saddle", material: SADDLE, weight: 8.0, stack-size: 1, rarity: uncommon, category: saddle, description: "A saddle for a tamed Parasaur"}
+  raptor_saddle: {name: "Raptor Saddle", material: SADDLE, weight: 8.0, stack-size: 1, rarity: uncommon, category: saddle, description: "A saddle for a tamed Raptor"}
+  trike_saddle: {name: "Trike Saddle", material: SADDLE, weight: 10.0, stack-size: 1, rarity: rare, category: saddle, description: "A saddle for a tamed Trike"}
+  rex_saddle: {name: "Rex Saddle", material: SADDLE, weight: 12.0, stack-size: 1, rarity: rare, category: saddle, description: "A saddle for a tamed Rex"}
