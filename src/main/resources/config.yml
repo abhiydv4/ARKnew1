@@ -25,3 +25,9 @@ taming:
 riding:
   stamina-per-second: 2.0
   sprint-stamina-multiplier: 1.5
+  # Per-species movement speeds for the vanilla entity mount prototype.
+  creature-speeds:
+    parasaur: {walk: 0.30, sprint: 0.42}
+    raptor: {walk: 0.36, sprint: 0.50}
+    trike: {walk: 0.24, sprint: 0.34}
+    rex: {walk: 0.28, sprint: 0.38}
