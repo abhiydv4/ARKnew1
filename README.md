@@ -8,7 +8,7 @@ Developer: Abhishekydv.
 ## Current implementation
 
 ### Player survival and progression
-- Player profiles, XP, leveling, and a level cap configured by the project.
+- Player profiles, XP, leveling, and a configurable level cap.
 - Nine survivor attributes: health, stamina, oxygen, food, water, weight, melee, speed, and crafting.
 - Stat point allocation and engram point tracking.
 - Engram unlock rules.
@@ -23,14 +23,17 @@ The `/mark menu` command opens a Minecraft inventory-based menu with:
 - Crafting
 - Creature Catalogue
 
-The menu uses standard Paper inventory UI. It is an ARK-inspired navigation interface, not ARK's original 3D interface. The Creature Catalogue displays configured creature definitions; it does not mean taming, riding, or breeding is complete.
+The menu uses standard Paper inventory UI. It is an ARK-inspired navigation interface, not ARK's original 3D interface.
 
 ### Creature foundation
 - Creature definitions are loaded from `creatures.yml`.
 - Current sample entries: Dodo, Parasaur, Raptor, Trike, and Rex.
 - Admin command: `/mark spawn <creature> [level]`.
-- Spawned creatures currently use configurable vanilla Minecraft entity stand-ins, with a custom name, level, and health scaling. They are not custom dinosaur models or full ARK creature AI.
-- Creature persistence, taming, torpor, saddles, riding, breeding, imprinting, and mutations are not implemented yet.
+- Spawned creatures use configurable vanilla Minecraft entity stand-ins, with a custom name, level, health scaling, and persistent entity metadata.
+- Spawned creatures are marked persistent and configured not to despawn from distance where the entity type supports that behavior.
+- Metadata records the creature ID, level, and player who created the spawn. This is spawn attribution, not taming or ownership.
+- World-save and restart persistence still require live Paper verification.
+- These are not custom dinosaur models or full ARK creature AI.
 
 ## Commands
 
@@ -76,7 +79,8 @@ Workflow: `.github/workflows/build.yml`. Check the repository's Actions tab. Dow
 4. Start the server and check the console for errors.
 5. In game, test `/mark menu`, navigate each menu page, and test the available commands.
 6. As an operator, test `/mark spawn dodo 1` and the other configured creature IDs.
-7. Report console errors and unexpected behavior before using this on a production server.
+7. Test whether spawned creatures remain after chunk unload, server restart, and plugin reload.
+8. Report console errors and unexpected behavior before using this on a production server.
 
 A CI build does not prove that every feature works on a live server. Live Paper testing is still required.
 
@@ -87,14 +91,10 @@ The plugin uses server-side Paper mechanics and does not require a client-side J
 ## Roadmap
 
 - [ ] Live-server test of the menu, commands, recipes, and creature spawning
-- [ ] Creature persistence and improved creature behavior
+- [ ] Verify creature persistence across chunk unload and restart
 - [ ] Knockout and passive taming, torpor, narcotics, and food preferences
 - [ ] Saddles and riding
 - [ ] Eggs, incubation, breeding, imprinting, and mutations
 - [ ] ARK-accurate engram progression and verified recipe data
 - [ ] Crafting stations, tribes, supply drops, caves, artifacts, and bosses
 - [ ] Java/Bedrock compatibility testing
-
-## Current development branch
-
-The latest UI source fixes and Creature Catalogue navigation are on `feature/ark-style-ui`. Build #22 completed successfully on that branch. Merge the latest branch changes into `main` only after reviewing the pull request and testing the artifact on a disposable Paper server.
