@@ -23,8 +23,6 @@ import java.util.UUID;
  * Values are MinecraftARK prototype balance, not official ARK values.
  */
 public final class TamingManager implements Listener {
-    private static final double KNOCKOUT_TORPOR = 30.0;
-    private static final double BERRY_TAMING = 10.0;
     private final MinecraftARK plugin;
     private final NamespacedKey torporKey;
     private final NamespacedKey tameProgressKey;
@@ -43,9 +41,9 @@ public final class TamingManager implements Listener {
         if (!plugin.creatures().isArkCreature(entity) || !(entity instanceof LivingEntity living)) return;
         if (isKnockedOut(entity) || owner(entity) != null) return;
 
-        double torpor = Math.max(0, get(entity, torporKey) + event.getFinalDamage() * 1.5);
+        double torpor = Math.max(0, get(entity, torporKey) + event.getFinalDamage() * plugin.getConfig().getDouble("taming.torpor-per-damage", 1.5));
         set(entity, torporKey, torpor);
-        if (torpor >= KNOCKOUT_TORPOR) {
+        if (torpor >= knockoutTorpor()) {
             living.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, Integer.MAX_VALUE, 10, false, true, true));
             if (living instanceof Mob mob) mob.setAI(false);
             living.setVelocity(new org.bukkit.util.Vector(0, 0, 0));
@@ -68,7 +66,7 @@ public final class TamingManager implements Listener {
         if ("narcotic".equals(customItem) && !isKnockedOut(entity)) {
             event.setCancelled(true);
             plugin.items().take(event.getPlayer(), "narcotic", 1);
-            set(entity, torporKey, Math.min(KNOCKOUT_TORPOR, get(entity, torporKey) + 20.0));
+            set(entity, torporKey, Math.min(knockoutTorpor(), get(entity, torporKey) + plugin.getConfig().getDouble("taming.narcotic-torpor", 20.0)));
             if (isKnockedOut(entity)) {
                 living.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, Integer.MAX_VALUE, 10, false, true, true));
                 if (living instanceof Mob mob) mob.setAI(false);
@@ -80,12 +78,17 @@ public final class TamingManager implements Listener {
             return;
         }
 
-        if (!isKnockedOut(entity) || hand.getType() != Material.SWEET_BERRIES) return;
+        if (!isKnockedOut(entity)) return;
+        java.util.List<String> preferred = plugin.getConfig().getStringList(
+                "taming.food-preferences." + plugin.creatures().creatureId(entity));
+        boolean accepted = customItem != null && preferred.contains(customItem);
+        if (!accepted && preferred.isEmpty()) accepted = hand.getType() == Material.SWEET_BERRIES;
+        if (!accepted) return;
         event.setCancelled(true);
         if (hand.getAmount() == 1) event.getPlayer().getInventory().setItemInMainHand(null);
         else hand.setAmount(hand.getAmount() - 1);
 
-        double progress = Math.min(100.0, get(entity, tameProgressKey) + BERRY_TAMING);
+        double progress = Math.min(100.0, get(entity, tameProgressKey) + plugin.getConfig().getDouble("taming.food-progress", 10.0));
         set(entity, tameProgressKey, progress);
         event.getPlayer().sendMessage(net.kyori.adventure.text.Component.text(
                 "Taming " + plugin.creatures().creatureId(entity) + ": " + (int) progress + "%"));
@@ -107,9 +110,9 @@ public final class TamingManager implements Listener {
             for (var entity : world.getEntities()) {
                 if (!plugin.creatures().isArkCreature(entity) || owner(entity) != null) continue;
                 double previous = get(entity, torporKey);
-                double torpor = Math.max(0, previous - 0.25);
+                double torpor = Math.max(0, previous - plugin.getConfig().getDouble("taming.torpor-drain-per-second", 0.25));
                 set(entity, torporKey, torpor);
-                if (previous >= KNOCKOUT_TORPOR && torpor < KNOCKOUT_TORPOR
+                if (previous >= knockoutTorpor() && torpor < knockoutTorpor()
                         && entity instanceof LivingEntity living) {
                     living.removePotionEffect(PotionEffectType.SLOWNESS);
                     if (living instanceof Mob mob) mob.setAI(true);
@@ -121,7 +124,7 @@ public final class TamingManager implements Listener {
     }
 
     public boolean isKnockedOut(Entity entity) {
-        return get(entity, torporKey) >= KNOCKOUT_TORPOR;
+        return get(entity, torporKey) >= knockoutTorpor();
     }
 
     public UUID owner(Entity entity) {
@@ -129,6 +132,10 @@ public final class TamingManager implements Listener {
         if (raw == null) return null;
         try { return UUID.fromString(raw); }
         catch (IllegalArgumentException ignored) { return null; }
+    }
+
+    private double knockoutTorpor() {
+        return Math.max(1.0, plugin.getConfig().getDouble("taming.knockout-torpor", 30.0));
     }
 
     private double get(Entity entity, NamespacedKey key) {
