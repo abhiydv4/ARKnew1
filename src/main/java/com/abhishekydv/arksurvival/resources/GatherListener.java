@@ -8,6 +8,7 @@ import org.bukkit.block.Block;
 import org.bukkit.event.*;
 import org.bukkit.event.block.*;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.entity.Player;
 import org.bukkit.entity.Animals;
 import org.bukkit.persistence.PersistentDataType;
 import java.util.List;
