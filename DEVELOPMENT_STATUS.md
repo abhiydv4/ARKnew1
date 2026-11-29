@@ -3,9 +3,9 @@
 ## Verified branch and CI state
 - Active development branch: `feature/ark-taming-foundation`.
 - Pull Request #5 was merged into `main`; subsequent taming and creature-control work remains on this feature branch.
-- Builds #56–#61 completed successfully. Java 25 setup, Gradle build, and MinecraftARK JAR artifact upload passed in each run.
+- Builds #56–#67 completed successfully. Java 25 setup, Gradle build, and MinecraftARK JAR artifact upload passed in each run.
 - Build #46 failed because the first Nearby Taming page used an invalid material constant. Build #47 corrected it and passed. Build #57 also passed after the effectiveness indicator was added.
-- Interactive taming UI code is now committed; its CI runs are pending at the time of this update.
+- Interactive taming detail UI and inventory actions are committed. Edge-case hardening in Builds #66 and #67 passed CI. Build #68 checks the true 16-block Nearby Taming radius; Build #69 checks this status-document update.
 - CI success verifies compilation and artifact packaging only. No live Paper server test has yet been confirmed.
 
 ## Implemented in source
@@ -18,7 +18,7 @@
 - Custom Narcotic item and prototype recipe, plus configurable species-specific food preferences.
 - Nearby Taming list shows level, state, torpor, progress, effectiveness, and health. Selecting a creature opens a detail page.
 - Detail page actions: feed one preferred food item from player inventory to an unconscious wild creature; apply one Narcotic to a conscious wild creature; refresh status; and toggle Follow / Stay for a creature owned by the clicking player.
-- Inventory actions identify the target by entity UUID and re-check entity validity, world, distance, and ownership before acting.
+- Inventory actions identify the target by entity UUID and re-check entity validity, world, distance, and ownership before acting. The Nearby Taming list, detail page, and action methods now consistently enforce a 16-block radius; action methods also reject dead or offline players.
 - Taming-effectiveness prototype starts at 100% and decreases by the configured amount after each accepted feed. This is not the official ARK formula and does not calculate bonus levels.
 - Tamed-creature protection against direct damage and interaction by non-owners.
 - Owner-controlled `/mark follow` and `/mark stay` commands.
@@ -32,7 +32,7 @@
 - Saddles, riding, eggs, incubation, breeding, imprinting, mutations, tribes, supply drops, caves, artifacts, and bosses remain future work.
 
 ## Next milestones
-1. Verify the interactive taming page builds and inspect any CI failures.
+1. Finish CI verification for the 16-block list filter and updated documentation.
 2. Live-test knockout, torpor, Narcotics, preferred food, taming completion, owner controls, and Follow / Stay on a disposable Paper 26.2 server with Java 25.
 3. Implement saddles and riding after the taming loop is stable.
 4. Continue breeding, eggs, incubation, imprinting, and mutations.
