@@ -205,3 +205,8 @@ The plugin uses server-side Paper mechanics and does not require a client-side J
 
 - Added Pteranodon and Argentavis with saddles, Engrams, recipes, and configurable taming preferences.
 - Mounted flight uses forward/back movement and the rider's look direction to climb or dive; jump adds lift. Pteranodon has a barrel-roll dash prototype and Argentavis has a dive attack. Both currently use PHANTOM stand-ins and need live server and Bedrock input testing.
+
+### Species-specific egg incubation
+
+- Egg incubation now supports per-species thermal-index and light ranges. Classic Fire, Lightning, and Poison Wyvern eggs use warmer/brighter conditions; Ice Wyvern has a separate range; Rock Drake eggs require a colder/darker environment proxy.
+- This is still a configurable Minecraft light/weather/time approximation, not a true temperature simulation or ARK's full incubation system.
