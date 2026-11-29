@@ -31,6 +31,8 @@ riding:
     raptor: {walk: 0.36, sprint: 0.50}
     trike: {walk: 0.24, sprint: 0.34}
     rex: {walk: 0.28, sprint: 0.38}
+    rock_drake: {walk: 0.38, sprint: 0.62}
+    managarmr: {walk: 0.40, sprint: 0.68}
     fire_wyvern: {walk: 0.42, sprint: 0.62}
     lightning_wyvern: {walk: 0.44, sprint: 0.66}
     poison_wyvern: {walk: 0.40, sprint: 0.60}
@@ -83,6 +85,7 @@ breeding:
     lightning_wyvern: 1800.0
     poison_wyvern: 1800.0
     ice_wyvern: 1800.0
+    rock_drake: 2400.0
   # First-pass thermal gate: a configurable ambient thermal index derived from combined light, weather, and time at the owner's position.
   # Eggs pause when either value falls outside these ranges.
   temperature-min: 0.25
