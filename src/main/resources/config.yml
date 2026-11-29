@@ -78,3 +78,7 @@ breeding:
   # Owner interaction increases imprint by this amount, subject to a per-creature cooldown.
   imprint-increase: 20.0
   imprint-cooldown-seconds: 300.0
+  # Chance for a new health or damage mutation on each breeding attempt.
+  mutation-chance-percent: 2.5
+  # Maximum combined mutation count inherited from both parent lines.
+  max-lineage-mutations: 20
