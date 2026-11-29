@@ -185,17 +185,23 @@ public final class CreatureAbilityManager implements Listener {
             Vector offset = target.getLocation().toVector().subtract(mount.getLocation().toVector());
             Vector flat = new Vector(offset.getX(), 0, offset.getZ());
             if (flat.lengthSquared() < 0.01 || flat.lengthSquared() > radius * radius) continue;
-            if (id.equals("spino") && forward.dot(flat.clone().normalize()) < 0.25) continue;
+            if ((id.equals("spino") || id.equals("giganotosaurus")) && forward.dot(flat.clone().normalize()) < 0.25) continue;
             target.damage(damage, player);
-            Vector knockback = id.equals("spino") ? forward.clone() : flat.normalize();
-            target.setVelocity(knockback.multiply(id.equals("doedicurus") ? 0.95 : 0.55).setY(0.22));
+            Vector knockback = (id.equals("spino") || id.equals("giganotosaurus")) ? forward.clone() : flat.normalize();
+            double knockbackPower = id.equals("doedicurus") || id.equals("brontosaurus") ? 0.95
+                    : id.equals("giganotosaurus") ? 1.05 : 0.55;
+            target.setVelocity(knockback.multiply(knockbackPower).setY(0.22));
             hits++;
         }
         String abilityName = switch (id) {
             case "spino" -> "Spinosaurus Water Surge";
             case "stegosaurus" -> "Stegosaurus Tail Sweep";
             case "ankylosaurus" -> "Ankylosaurus Ground Slam";
-            default -> "Doedicurus Rolling Bash";
+            case "doedicurus" -> "Doedicurus Rolling Bash";
+            case "brontosaurus" -> "Brontosaurus Tail Stomp";
+            case "giganotosaurus" -> "Giganotosaurus Rage Bite";
+            case "therizinosaurus" -> "Therizinosaurus Claw Swipe";
+            default -> "Dinosaur Special Attack";
         };
         player.sendMessage(Component.text(abilityName + " hit " + hits + " target(s)."));
         return true;
