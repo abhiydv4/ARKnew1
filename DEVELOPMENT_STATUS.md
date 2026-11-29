@@ -73,3 +73,7 @@ All current balance values are MinecraftARK prototype values unless explicitly v
 ## Mounted resource harvesting
 - Added owner-only, saddle-mounted harvesting bonuses for natural blocks: Ankylosaurus yields extra metal/flint/crystal from suitable ore/stone blocks; Doedicurus yields stone; Stegosaurus yields fiber from plants; Therizinosaurus yields wood/fiber; Brontosaurus yields thatch.
 - Player-placed gatherable blocks are excluded. This is an initial prototype and needs live Paper gameplay testing.
+
+## Flyer prototype
+- Added Pteranodon and Argentavis definitions, saddles, Engrams, recipes, and raw-meat taming preferences.
+- Mounted flight controls use rider look direction to climb/dive, forward/back movement, jump lift, and stamina drain. Added Pteranodon barrel-roll dash and Argentavis dive attack prototypes. Both use PHANTOM stand-ins; live Paper and Geyser/Floodgate testing remains outstanding.
