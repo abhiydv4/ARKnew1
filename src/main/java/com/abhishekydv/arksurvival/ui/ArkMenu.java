@@ -155,6 +155,26 @@ public final class ArkMenu implements Listener {
         holder.inventory = inv;
         ItemStack frame = item(Material.BLACK_STAINED_GLASS_PANE, " ", List.of());
         for (int i = 45; i < 54; i++) inv.setItem(i, frame);
+        if (category.equals("armor")) {
+            int slot = 0;
+            for (int inventorySlot = 0; inventorySlot < 36; inventorySlot++) {
+                ItemStack carried = p.getInventory().getItem(inventorySlot);
+                if (carried == null || carried.getType().isAir() || armorIndex(carried.getType()) < 0) continue;
+                ItemStack display = carried.clone();
+                ItemMeta meta = display.getItemMeta();
+                List<Component> lore = new ArrayList<>(meta.lore() == null ? List.of() : meta.lore());
+                lore.add(Component.text("Click to equip / swap", net.kyori.adventure.text.format.NamedTextColor.AQUA));
+                meta.lore(lore);
+                meta.getPersistentDataContainer().set(new NamespacedKey(plugin, "ark_equipment_slot"), PersistentDataType.INTEGER, inventorySlot);
+                display.setItemMeta(meta);
+                inv.setItem(slot++, display);
+                if (slot >= 45) break;
+            }
+            if (slot == 0) inv.setItem(22, item(Material.BARRIER, "No armor in backpack", List.of("Place wearable armor in your inventory, then return here")));
+            inv.setItem(49, item(Material.ARROW, "BACK TO INVENTORY", List.of("Return to survivor inventory")));
+            p.openInventory(inv);
+            return;
+        }
         int slot = 0;
         for (var definition : plugin.settings().items().values()) {
             boolean matches = switch (category) {
@@ -347,6 +367,15 @@ public final class ArkMenu implements Listener {
         p.openInventory(inv);
     }
 
+    private static int armorIndex(Material material) {
+        String name = material.name();
+        if (name.endsWith("_BOOTS")) return 0;
+        if (name.endsWith("_LEGGINGS")) return 1;
+        if (name.endsWith("_CHESTPLATE")) return 2;
+        if (name.endsWith("_HELMET")) return 3;
+        return -1;
+    }
+
     @EventHandler
     public void click(InventoryClickEvent event) {
         if (!(event.getWhoClicked() instanceof Player p)
@@ -399,8 +428,27 @@ public final class ArkMenu implements Listener {
                     default -> { }
                 }
             }
-            case "inventory-category:resource", "inventory-category:armor", "inventory-category:consumable" -> {
+            case "inventory-category:resource", "inventory-category:consumable" -> {
                 if (event.getSlot() == 49) openPlayerInventory(p);
+            }
+            case "inventory-category:armor" -> {
+                if (event.getSlot() == 49) { openPlayerInventory(p); return; }
+                Integer inventorySlot = clicked.getItemMeta().getPersistentDataContainer().get(
+                        new NamespacedKey(plugin, "ark_equipment_slot"), PersistentDataType.INTEGER);
+                if (inventorySlot == null || inventorySlot < 0 || inventorySlot >= 36) return;
+                ItemStack carried = p.getInventory().getItem(inventorySlot);
+                if (carried == null || armorIndex(carried.getType()) < 0) {
+                    p.sendMessage(Component.text("That armor item is no longer in that slot."));
+                    openInventoryCategory(p, "armor");
+                    return;
+                }
+                int armorIndex = armorIndex(carried.getType());
+                ItemStack[] armor = p.getInventory().getArmorContents();
+                ItemStack previous = armor[armorIndex];
+                armor[armorIndex] = carried.clone();
+                p.getInventory().setArmorContents(armor);
+                p.getInventory().setItem(inventorySlot, previous == null || previous.getType().isAir() ? null : previous);
+                openInventoryCategory(p, "armor");
             }
             case "engrams" -> {
                 if (event.getSlot() == 49) {
