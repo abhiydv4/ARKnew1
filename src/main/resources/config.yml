@@ -73,10 +73,10 @@ breeding:
   cooldown-hours: 24.0
   # Time spent in the owner's inventory while online; no temperature simulation yet.
   incubation-seconds: 300.0
-  # First-pass thermal gate: biome temperature and combined block light at the owner's position.
+  # First-pass thermal gate: a configurable ambient thermal index derived from combined light, weather, and time at the owner's position.
   # Eggs pause when either value falls outside these ranges.
   temperature-min: 0.25
-  temperature-max: 1.25
+  temperature-max: 1.0
   light-min: 8
   light-max: 15
   # Time for a hatched creature to grow from juvenile scale to adult scale.
