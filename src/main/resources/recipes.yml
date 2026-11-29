@@ -146,3 +146,21 @@ recipes:
     ingredients: {obsidian: 80, metal_ingot: 60, crystal: 40, polymer: 30}
     station: CRAFTING_TABLE
     seconds: 90
+campfire: {engram: campfire, output: campfire, ingredients: {stone: 12, thatch: 16, wood: 2, flint: 1}, station: CRAFTING_TABLE, seconds: 8}
+  cooking_pot: {engram: cooking_pot, output: cooking_pot, ingredients: {stone: 75, wood: 15, thatch: 10, flint: 5}, station: CRAFTING_TABLE, seconds: 20}
+  preserving_bin: {engram: preserving_bin, output: preserving_bin, ingredients: {wood: 30, thatch: 30, fiber: 10, stone: 20}, station: CRAFTING_TABLE, seconds: 20}
+  refining_forge: {engram: refining_forge, output: refining_forge, ingredients: {stone: 125, flint: 5, thatch: 65, wood: 20, hide: 40}, station: CRAFTING_TABLE, seconds: 35}
+  smithy: {engram: smithy, output: smithy, ingredients: {metal_ingot: 5, stone: 50, wood: 30, hide: 20}, station: ANVIL, seconds: 35}
+  fabricator: {engram: fabricator, output: fabricator, ingredients: {metal_ingot: 35, crystal: 20, cementing_paste: 50, polymer: 15, electronics: 10}, station: ANVIL, seconds: 60}
+  industrial_forge: {engram: industrial_forge, output: industrial_forge, ingredients: {metal_ingot: 250, crystal: 50, polymer: 60, cementing_paste: 40, electronics: 40}, station: SMITHING_TABLE, seconds: 120}
+  chemistry_bench: {engram: chemistry_bench, output: chemistry_bench, ingredients: {metal_ingot: 250, crystal: 250, polymer: 100, cementing_paste: 250, electronics: 250}, station: SMITHING_TABLE, seconds: 120}
+  industrial_grill: {engram: industrial_grill, output: industrial_grill, ingredients: {metal_ingot: 200, crystal: 40, polymer: 40, cementing_paste: 30}, station: SMITHING_TABLE, seconds: 90}
+  industrial_cooker: {engram: industrial_cooker, output: industrial_cooker, ingredients: {metal_ingot: 300, crystal: 180, polymer: 45, cementing_paste: 30}, station: SMITHING_TABLE, seconds: 120}
+  industrial_grinder: {engram: industrial_grinder, output: industrial_grinder, ingredients: {metal_ingot: 200, crystal: 100, polymer: 80, cementing_paste: 100}, station: SMITHING_TABLE, seconds: 120}
+  tek_replicator: {engram: tek_replicator, output: tek_replicator, ingredients: {metal_ingot: 500, crystal: 200, polymer: 300, electronics: 200, obsidian: 100}, station: SMITHING_TABLE, seconds: 180}
+  tranq_arrow: {engram: tranq_arrow, output: tranq_arrow, amount: 5, ingredients: {stone_arrow: 5, narcotic: 2, fiber: 2}, station: CRAFTING_TABLE, seconds: 8}
+  stone_arrow: {engram: stone_arrow, output: stone_arrow, amount: 5, ingredients: {flint: 2, fiber: 2, thatch: 1}, station: CRAFTING_TABLE, seconds: 4}
+  bola: {engram: bola, output: bola, ingredients: {fiber: 15, stone: 3, hide: 3}, station: CRAFTING_TABLE, seconds: 8}
+  sparkpowder: {engram: sparkpowder, output: sparkpowder, amount: 2, ingredients: {flint: 1, stone: 1}, station: CAULDRON, seconds: 5}
+  gasoline: {engram: gasoline, output: gasoline, amount: 5, ingredients: {metal: 6, spoiled_meat: 2}, station: BLAST_FURNACE, seconds: 20}
+  electronics: {engram: electronics, output: electronics, ingredients: {metal_ingot: 2, crystal: 2, polymer: 1}, station: SMITHING_TABLE, seconds: 12}
