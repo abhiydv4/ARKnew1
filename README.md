@@ -26,8 +26,9 @@ This table tracks implemented work, current development tasks, and remaining mil
 | Interactive taming detail page | Prototype on feature branch | Feed preferred food, apply Narcotic, refresh status, and toggle Follow / Stay for your own tamed creature. Live server testing pending. |
 | Creature Follow / Stay behavior | Implemented on feature branch, needs live test | `/mark follow` and `/mark stay` control the nearest owned creature within 16 blocks. Follow movement runs every five ticks; Stay disables mob AI. |
 | Species saddle items, Engrams and recipes | Implemented on feature branch | Parasaur, Raptor, Trike and Rex saddle definitions are configurable; live testing pending. |
-| Saddle equip and mount prototype | Implemented on feature branch | Owner equips the matching saddle by right-clicking the tamed creature, then empty-hand right-clicks to mount; sneak to dismount. Steering and species-specific mount abilities are not implemented. |
+| Saddle equip and mount prototype | Implemented on feature branch | Owner equips the matching saddle by right-clicking the tamed creature, then empty-hand right-clicks to mount; sneak to dismount. |
 | Hide harvesting | Implemented on feature branch | Survival players receive 1–3 custom Hide when harvesting an animal; live testing pending. |
+| Rider steering and stamina | Implemented prototype on feature branch | Paper player input steers mounted creatures; movement drains survivor stamina and sprinting costs more. Exhaustion stops horizontal movement. Live Paper and Bedrock testing pending. |
 | Eggs, incubation, breeding, imprinting and mutations | Not started | Future milestone. |
 | ARK-verified engrams, recipes and progression | Not started | Requires careful source verification before implementation. |
 | Crafting stations, tribes, supply drops, caves, artifacts and bosses | Not started | Later gameplay milestones. |
@@ -40,7 +41,7 @@ This table tracks implemented work, current development tasks, and remaining mil
 - Build #40 passed for the initial configurable taming and food-preference code.
 - Build #47 passed after adding the Nearby Taming inventory page. Build #46 failed during the first UI iteration because of an invalid material constant and was corrected in Build #47.
 - Earlier failed runs (#3, #4, #9–#11, #14–#21) belong to earlier development commits and were superseded by later successful builds. The only recent failure, Build #46, was fixed by Build #47.
-- Builds #49 and #50 passed for owner protection and progress documentation. Builds #51–#53 passed for Follow / Stay code and scheduler changes; Build #54 passed for the progress-table update. Build #55 passed for the command reference update. Builds #56–#65 passed for taming effectiveness, interactive taming actions, creature detail UI, and documentation. Build #66 passed Java 25 setup and Gradle compilation, with JAR upload completing; Builds #67 and #68 are running for the 16-block range checks.
+- Builds #49 and #50 passed for owner protection and progress documentation. Builds #51–#53 passed for Follow / Stay code and scheduler changes; Build #54 passed for the progress-table update. Build #55 passed for the command reference update. Builds #56–#65 passed for taming effectiveness, interactive taming actions, creature detail UI, and documentation. Builds #66–#79 passed for Java 25 compilation, artifact packaging, taming range validation, saddles, hide harvesting, mounted input steering, and scheduler integration. Builds #80–#82 are checking riding stamina integration and documentation.
 - Live Paper testing remains outstanding.
 
 ## Current implementation
@@ -78,7 +79,9 @@ The menu uses standard Paper inventory UI. It is an ARK-inspired navigation inte
 - Saddle Engrams and timed crafting recipes are configured. Recipe costs are MinecraftARK prototype values, not verified official ARK recipes.
 - Survival players receive 1–3 custom Hide when they kill an animal. Hide is used by the saddle recipes.
 - The creature owner equips the matching saddle by right-clicking the tamed creature while holding that saddle. Empty-hand right-click mounts the creature; sneaking dismounts. Other players cannot mount another player's creature.
-- Mounting is currently a basic passenger prototype. Directional steering, stamina drain while riding, attacks, harvesting, and species-specific abilities are not implemented. Live Paper and Geyser/Floodgate tests are required.
+- Mounting supports basic directional input steering using Paper's player input API. Forward/back/strafe, sprint speed, and jump are applied to the vanilla entity stand-in.
+- Mounted movement drains the survivor's Stamina stat every second while moving; sprinting uses a configurable multiplier. At zero stamina, horizontal movement and jumping stop. Normal survivor stamina regeneration is paused while mounted, then resumes after dismount.
+- This remains a prototype. Creature-specific speed, attack controls, harvesting, special abilities, and a full mount animation/model are not implemented. Live Paper and Geyser/Floodgate tests are required.
 
 ### Experimental taming prototype (feature branch)
 The `feature/ark-taming-foundation` branch adds an initial knockout/taming slice for configured creature stand-ins:
@@ -149,7 +152,8 @@ The plugin uses server-side Paper mechanics and does not require a client-side J
 - [ ] Verify creature persistence across chunk unload and restart
 - [ ] Live test knockout/taming, torpor, narcotics, food preferences, and Follow / Stay behavior
 - [ ] Live-test saddle crafting, equip, owner checks, mount and dismount
-- [ ] Add mount steering, stamina drain, attacks, harvesting and species abilities
+- [ ] Live-test mounted steering, stamina drain, exhaustion and regeneration after dismount
+- [ ] Add mounted attacks, harvesting and species abilities
 - [ ] Eggs, incubation, breeding, imprinting, and mutations
 - [ ] ARK-accurate engram progression and verified recipe data
 - [ ] Crafting stations, tribes, supply drops, caves, artifacts, and bosses
