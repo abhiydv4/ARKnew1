@@ -3,6 +3,13 @@
 recipes:
   cementing_paste:
     engram: mortar_and_pestle
+  cementing_paste_keratin:
+    engram: mortar_and_pestle
+    output: cementing_paste
+    ingredients: {keratin: 8, stone: 8}
+    station: CAULDRON
+    seconds: 8
+
     output: cementing_paste
     ingredients: {chitin: 8, stone: 8}
     station: CAULDRON
