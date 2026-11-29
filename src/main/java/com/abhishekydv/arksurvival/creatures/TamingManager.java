@@ -81,7 +81,6 @@ public final class TamingManager implements Listener {
         if (event.getHand() != EquipmentSlot.HAND) return;
         Entity entity = event.getRightClicked();
         if (!plugin.creatures().isArkCreature(entity)) return;
-        if (!isTameable(entity)) return;
         UUID ownerId = owner(entity);
         if (ownerId == null) return;
         Player player = event.getPlayer();
@@ -161,6 +160,7 @@ public final class TamingManager implements Listener {
         if (event.getHand() != EquipmentSlot.HAND) return;
         Entity entity = event.getRightClicked();
         if (!plugin.creatures().isArkCreature(entity)) return;
+        if (!isTameable(entity)) return;
         UUID ownerId = owner(entity);
         if (ownerId != null) {
             if (!ownerId.equals(event.getPlayer().getUniqueId())) event.setCancelled(true);
