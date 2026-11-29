@@ -22,7 +22,7 @@ This table tracks implemented work, current development tasks, and remaining mil
 | Taming progress and ownership marker | Prototype | Taming progress is recorded and the tamer UUID is stored at completion. |
 | Tamed creature player protection | Implemented on feature branch | Other players cannot directly damage or interact with another player's tamed creature. |
 | Nearby Taming inventory page | Implemented on feature branch | `/mark menu` now shows nearby creature level, state, torpor, taming progress, and health. Read-only status view for now. |
-| Taming effectiveness indicator | Prototype | Nearby Taming page displays a configurable quality indicator; no bonus-level calculation yet. |
+| Taming effectiveness indicator | Prototype | Nearby Taming page displays a configurable quality indicator; each accepted food reduces it by the configured amount. No bonus-level calculation yet. |
 | Creature Follow / Stay behavior | Implemented on feature branch, needs live test | `/mark follow` and `/mark stay` control the nearest owned creature within 16 blocks. Follow movement runs every five ticks; Stay disables mob AI. |
 | Saddles and riding | Not started | Future milestone. |
 | Eggs, incubation, breeding, imprinting and mutations | Not started | Future milestone. |
@@ -37,7 +37,7 @@ This table tracks implemented work, current development tasks, and remaining mil
 - Build #40 passed for the initial configurable taming and food-preference code.
 - Build #47 passed after adding the Nearby Taming inventory page. Build #46 failed during the first UI iteration because of an invalid material constant and was corrected in Build #47.
 - Earlier failed runs (#3, #4, #9–#11, #14–#21) belong to earlier development commits and were superseded by later successful builds. The only recent failure, Build #46, was fixed by Build #47.
-- Builds #49 and #50 passed for owner protection and progress documentation. Builds #51–#53 passed for Follow / Stay code and scheduler changes; Build #54 passed for the progress-table update. A JAR artifact was produced by Build #53.
+- Builds #49 and #50 passed for owner protection and progress documentation. Builds #51–#53 passed for Follow / Stay code and scheduler changes; Build #54 passed for the progress-table update. Build #55 passed for the command reference update. Builds #56–#59 all passed for configurable taming-effectiveness tracking, the Nearby Taming page indicator, its configuration, and documentation. Each of Builds #56–#59 completed Java 25 setup, Gradle build, and MinecraftARK JAR artifact upload successfully.
 - Live Paper testing remains outstanding.
 
 ## Current implementation
