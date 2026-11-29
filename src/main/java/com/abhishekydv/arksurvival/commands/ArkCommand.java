@@ -13,7 +13,7 @@ public final class ArkCommand implements TabExecutor {
     private static final List<String> OPEN = List.of("help", "version", "menu", "stats", "upgrade", "engrams",
             "learn", "recipes", "craft", "hud", "follow", "stay", "inventory", "tribe");
     private static final Map<String, String> ADMIN = Map.of("reload", "reload", "give", "give",
-            "level", "level", "xp", "level", "setstat", "admin", "debug", "debug", "spawn", "spawn");
+            "level", "level", "xp", "level", "setstat", "admin", "debug", "debug", "spawn", "spawn", "drop", "debug");
 
 
     private final MinecraftARK plugin;
@@ -46,6 +46,10 @@ public final class ArkCommand implements TabExecutor {
                     + " items=" + plugin.settings().items().size() + " recipes=" + plugin.settings().recipes().size());
             case "give", "level", "xp", "setstat" -> admin(s, sub, a);
             case "spawn" -> spawn(s, a);
+            case "drop" -> {
+                if (plugin.supplyDrops().spawnNow()) say(s, "Supply drop spawned successfully.");
+                else say(s, "Could not find a safe supply drop location. Try again later.");
+            }
             case "stats" -> {
                 Player t = a.length > 1 && s.hasPermission("minecraftark.admin") ? target(s, a[1])
                         : self(s);
