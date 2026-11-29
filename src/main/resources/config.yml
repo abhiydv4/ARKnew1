@@ -158,3 +158,24 @@ rock-drake-nest:
 wyvern-nest:
   cooldown-seconds: 3600
   egg-types: [fire_wyvern_egg, lightning_wyvern_egg, poison_wyvern_egg, ice_wyvern_egg]
+
+# Creature storage weight values are MinecraftARK prototype values.
+creature-inventory:
+  default-capacity: 100.0
+  species-capacity:
+    dodo: 30.0
+    parasaur: 180.0
+    raptor: 120.0
+    trike: 260.0
+    rex: 500.0
+    spino: 460.0
+    stegosaurus: 360.0
+    ankylosaurus: 300.0
+    doedicurus: 280.0
+    brontosaurus: 900.0
+    giganotosaurus: 650.0
+    therizinosaurus: 380.0
+    pteranodon: 160.0
+    argentavis: 420.0
+    rock_drake: 420.0
+    managarmr: 380.0
