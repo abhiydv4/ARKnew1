@@ -97,6 +97,18 @@ recipes:
     ingredients: {fiber: 300, hide: 220, metal_ingot: 30}
     station: CRAFTING_TABLE
     seconds: 38
+  pteranodon_saddle:
+    engram: pteranodon_saddle
+    output: pteranodon_saddle
+    ingredients: {fiber: 120, hide: 80, wood: 20}
+    station: CRAFTING_TABLE
+    seconds: 18
+  argentavis_saddle:
+    engram: argentavis_saddle
+    output: argentavis_saddle
+    ingredients: {fiber: 220, hide: 160, metal_ingot: 20}
+    station: CRAFTING_TABLE
+    seconds: 28
   rock_drake_saddle:
     engram: rock_drake_saddle
     output: rock_drake_saddle
