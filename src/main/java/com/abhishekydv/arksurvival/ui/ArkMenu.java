@@ -369,6 +369,20 @@ public final class ArkMenu implements Listener {
         p.openInventory(inv);
     }
 
+    private boolean canStore(Player player, ItemStack stack) {
+        int remaining = stack.getAmount();
+        int max = Math.min(stack.getMaxStackSize(), player.getInventory().getMaxStackSize());
+        for (ItemStack existing : player.getInventory().getStorageContents()) {
+            if (existing == null || existing.getType().isAir()) {
+                remaining -= max;
+            } else if (existing.isSimilar(stack)) {
+                remaining -= Math.max(0, max - existing.getAmount());
+            }
+            if (remaining <= 0) return true;
+        }
+        return false;
+    }
+
     private static int armorIndex(Material material) {
         String name = material.name();
         if (name.endsWith("_BOOTS")) return 0;
@@ -423,9 +437,9 @@ public final class ArkMenu implements Listener {
                     ItemStack[] armor = p.getInventory().getArmorContents();
                     ItemStack equipped = armor[armorIndex];
                     if (equipped != null && !equipped.getType().isAir()) {
-                        Map<Integer, ItemStack> leftovers = p.getInventory().addItem(equipped.clone());
-                        if (!leftovers.isEmpty()) p.sendMessage(Component.text("Your backpack is full."));
+                        if (!canStore(p, equipped)) p.sendMessage(Component.text("Your backpack is full."));
                         else {
+                            p.getInventory().addItem(equipped.clone());
                             armor[armorIndex] = null;
                             p.getInventory().setArmorContents(armor);
                         }
@@ -436,9 +450,11 @@ public final class ArkMenu implements Listener {
                 if (event.getSlot() == 24) {
                     ItemStack offhand = p.getInventory().getItemInOffHand();
                     if (!offhand.getType().isAir()) {
-                        Map<Integer, ItemStack> leftovers = p.getInventory().addItem(offhand.clone());
-                        if (!leftovers.isEmpty()) p.sendMessage(Component.text("Your backpack is full."));
-                        else p.getInventory().setItemInOffHand(null);
+                        if (!canStore(p, offhand)) p.sendMessage(Component.text("Your backpack is full."));
+                        else {
+                            p.getInventory().addItem(offhand.clone());
+                            p.getInventory().setItemInOffHand(null);
+                        }
                     }
                     openPlayerInventory(p);
                     return;
