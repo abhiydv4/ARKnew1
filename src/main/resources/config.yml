@@ -189,3 +189,13 @@ creature-inventory:
 # Tribe system prototype limits.
 tribes:
   max-members: 8
+
+
+# Timed world supply crates. Loot uses custom item IDs from items.yml.
+supply-drops:
+  enabled: true
+  interval-seconds: 900
+  radius-min: 48
+  radius-max: 96
+  lifetime-seconds: 1800
+  loot: [metal, metal_ingot, crystal, obsidian, polymer, narcotic]
