@@ -79,6 +79,24 @@ recipes:
     ingredients: {fiber: 160, hide: 90, stone: 30}
     station: CRAFTING_TABLE
     seconds: 22
+  bronto_saddle:
+    engram: bronto_saddle
+    output: bronto_saddle
+    ingredients: {fiber: 350, hide: 260, metal_ingot: 50}
+    station: CRAFTING_TABLE
+    seconds: 45
+  giga_saddle:
+    engram: giga_saddle
+    output: giga_saddle
+    ingredients: {fiber: 450, hide: 350, metal_ingot: 80}
+    station: CRAFTING_TABLE
+    seconds: 60
+  therizino_saddle:
+    engram: therizino_saddle
+    output: therizino_saddle
+    ingredients: {fiber: 300, hide: 220, metal_ingot: 30}
+    station: CRAFTING_TABLE
+    seconds: 38
   rock_drake_saddle:
     engram: rock_drake_saddle
     output: rock_drake_saddle
