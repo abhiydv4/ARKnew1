@@ -7,6 +7,7 @@ import com.abhishekydv.arksurvival.creatures.TamingManager;
 import com.abhishekydv.arksurvival.creatures.BreedingManager;
 import com.abhishekydv.arksurvival.creatures.WyvernNestManager;
 import com.abhishekydv.arksurvival.creatures.CreatureInventoryManager;
+import com.abhishekydv.arksurvival.tribes.TribeManager;
 import com.abhishekydv.arksurvival.crafting.CraftingManager;
 import com.abhishekydv.arksurvival.database.ProfileStore;
 import com.abhishekydv.arksurvival.hud.HudTask;
@@ -33,6 +34,7 @@ public final class MinecraftARK extends JavaPlugin {
     private CreatureManager creatures;
     private TamingManager taming;
     private CreatureInventoryManager creatureInventories;
+    private TribeManager tribes;
     private BukkitTask hudTask;
 
     @Override
@@ -50,6 +52,7 @@ public final class MinecraftARK extends JavaPlugin {
         BreedingManager breeding = new BreedingManager(this);
         WyvernNestManager wyvernNests = new WyvernNestManager(this);
         creatureInventories = new CreatureInventoryManager(this);
+        tribes = new TribeManager(this);
         SurvivalTask survival = new SurvivalTask(this);
         for (Listener l : List.of(items, players, crafting, survival, breeding, wyvernNests, taming, abilities, creatureInventories, new GatherListener(this)))
             getServer().getPluginManager().registerEvents(l, this);
@@ -118,4 +121,5 @@ public final class MinecraftARK extends JavaPlugin {
     public CreatureManager creatures() { return creatures; }
     public TamingManager taming() { return taming; }
     public CreatureInventoryManager creatureInventories() { return creatureInventories; }
+    public TribeManager tribes() { return tribes; }
 }
