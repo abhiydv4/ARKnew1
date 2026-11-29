@@ -88,9 +88,17 @@ public final class TamingManager implements Listener {
     public void tick() {
         for (var world : plugin.getServer().getWorlds()) {
             for (var entity : world.getEntities()) {
-                if (!plugin.creatures().isArkCreature(entity) || owner(entity) != null || isKnockedOut(entity)) continue;
-                double torpor = Math.max(0, get(entity, torporKey) - 0.25);
+                if (!plugin.creatures().isArkCreature(entity) || owner(entity) != null) continue;
+                double previous = get(entity, torporKey);
+                double torpor = Math.max(0, previous - 0.25);
                 set(entity, torporKey, torpor);
+                if (previous >= KNOCKOUT_TORPOR && torpor < KNOCKOUT_TORPOR
+                        && entity instanceof LivingEntity living) {
+                    living.removePotionEffect(PotionEffectType.SLOWNESS);
+                    if (living instanceof Mob mob) mob.setAI(true);
+                    living.customName(net.kyori.adventure.text.Component.text(
+                            "Creature " + plugin.creatures().creatureId(entity)));
+                }
             }
         }
     }
