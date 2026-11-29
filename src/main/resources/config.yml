@@ -31,3 +31,27 @@ riding:
     raptor: {walk: 0.36, sprint: 0.50}
     trike: {walk: 0.24, sprint: 0.34}
     rex: {walk: 0.28, sprint: 0.38}
+
+
+# Mounted creature abilities. Trigger by swinging the main hand while riding
+# your own saddled creature. Costs and cooldowns are MinecraftARK prototype values.
+abilities:
+  parasaur:
+    stamina-cost: 8.0
+    cooldown-seconds: 15
+    radius: 20.0
+  raptor:
+    stamina-cost: 18.0
+    cooldown-seconds: 8
+    horizontal-power: 1.15
+    vertical-power: 0.38
+  trike:
+    stamina-cost: 22.0
+    cooldown-seconds: 12
+    radius: 4.0
+    damage: 8.0
+  rex:
+    stamina-cost: 30.0
+    cooldown-seconds: 20
+    radius: 8.0
+    duration-ticks: 60
