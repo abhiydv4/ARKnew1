@@ -188,7 +188,12 @@ public final class ArkMenu implements Listener {
         info.add("Torpor: " + String.format(java.util.Locale.ROOT, "%.1f", plugin.taming().torpor(entity)));
         info.add("Taming: " + String.format(java.util.Locale.ROOT, "%.1f", plugin.taming().progress(entity)) + "%");
         info.add("Effectiveness: " + String.format(java.util.Locale.ROOT, "%.1f", plugin.taming().effectiveness(entity)) + "%");
-        if (owner != null) info.add("Owner: " + owner);
+        if (owner != null) {
+            info.add("Owner: " + owner);
+            double carried = plugin.creatureInventories().storedWeight(entity);
+            double capacity = plugin.creatureInventories().capacity(entity);
+            info.add("Carry weight: " + String.format(java.util.Locale.ROOT, "%.1f / %.1f", carried, capacity));
+        }
         inv.setItem(4, item(Material.BOOK, "Creature Status", info));
         inv.setItem(20, item(knockedOut && wild ? Material.GOLDEN_CARROT : Material.BARRIER,
                 "Feed Preferred Food", List.of(knockedOut && wild ? "Click to feed one item from your inventory" : "Requires an unconscious wild creature")));
@@ -197,7 +202,14 @@ public final class ArkMenu implements Listener {
         inv.setItem(24, item(ownedByPlayer ? (plugin.taming().isFollowing(entity) ? Material.LEAD : Material.NAME_TAG) : Material.BARRIER,
                 "Toggle Follow / Stay", List.of(ownedByPlayer ? "Click to switch this creature's movement mode" : "Only the creature's owner can use this control")));
         inv.setItem(31, item(Material.CLOCK, "Refresh", List.of("Refresh creature status")));
-        if (ownedByPlayer) inv.setItem(26, item(Material.CHEST, "Creature Inventory", List.of("Open this creature's persistent storage", "Species carry weight limit applies")));
+        if (ownedByPlayer) {
+            double carried = plugin.creatureInventories().storedWeight(entity);
+            double capacity = plugin.creatureInventories().capacity(entity);
+            inv.setItem(26, item(Material.CHEST, "Creature Inventory", List.of(
+                    "Open this creature's persistent storage",
+                    "Current weight: " + String.format(java.util.Locale.ROOT, "%.1f / %.1f", carried, capacity),
+                    "Movement slows as the creature approaches its limit")));
+        }
         inv.setItem(49, item(Material.ARROW, "Back", List.of("Return to Nearby Taming")));
         p.openInventory(inv);
     }
