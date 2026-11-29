@@ -210,3 +210,8 @@ The plugin uses server-side Paper mechanics and does not require a client-side J
 
 - Egg incubation now supports per-species thermal-index and light ranges. Classic Fire, Lightning, and Poison Wyvern eggs use warmer/brighter conditions; Ice Wyvern has a separate range; Rock Drake eggs require a colder/darker environment proxy.
 - This is still a configurable Minecraft light/weather/time approximation, not a true temperature simulation or ARK's full incubation system.
+
+### Future Java and Bedrock visual-pack architecture
+
+- The final visual delivery will require separate Java Edition and Bedrock Edition packs. Geyser does not convert Java resource packs into Bedrock packs, so the Bedrock pack and its item/entity mappings must be authored separately.
+- A Java resource pack can replace textures, item models, sounds, and UI, but custom creature geometry needs a compatible model-rendering layer or a display-entity implementation. For Bedrock custom creatures, Geyser's custom entity API and a Bedrock pack are possible routes; the current Geyser custom-entity API is experimental in the 26.2 generation. These compatibility choices will be validated before the visual milestone begins.
