@@ -146,7 +146,7 @@ public final class TamingManager implements Listener {
     private boolean isTameable(Entity entity) {
         String id = plugin.creatures().creatureId(entity);
         var definition = id == null ? null : plugin.settings().creatures().get(id);
-        return definition != null && definition.tameable();
+        return definition != null && "KNOCKOUT".equals(definition.tamingMethod());
     }
 
     private String saddleFor(String creatureId) {
