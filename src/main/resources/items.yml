@@ -17,6 +17,8 @@ items:
   narcoberry: {name: "Narcoberry", material: SWEET_BERRIES, weight: 0.05, stack-size: 99, rarity: common, category: taming, description: "A bitter berry used in taming supplies"}
   spoiled_meat: {name: "Spoiled Meat", material: ROTTEN_FLESH, weight: 0.1, stack-size: 99, rarity: common, category: taming, description: "Spoiled organic material"}
   narcotic: {name: "Narcotic", material: GUNPOWDER, weight: 0.1, stack-size: 99, rarity: uncommon, category: taming, description: "Prototype torpor-raising taming aid"}
+  rockarrot: {name: "Rockarrot", material: CARROT, weight: 0.1, stack-size: 99, rarity: uncommon, category: taming, description: "Preferred passive taming food for Equus"}
+  deathworm_horn: {name: "Deathworm Horn", material: BONE, weight: 1.0, stack-size: 20, rarity: rare, category: taming, description: "Preferred passive taming food for Mantis"}
 
   parasaur_saddle: {name: "Parasaur Saddle", material: SADDLE, weight: 8.0, stack-size: 1, rarity: uncommon, category: saddle, description: "A saddle for a tamed Parasaur"}
   raptor_saddle: {name: "Raptor Saddle", material: SADDLE, weight: 8.0, stack-size: 1, rarity: uncommon, category: saddle, description: "A saddle for a tamed Raptor"}
