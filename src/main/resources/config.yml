@@ -79,6 +79,8 @@ breeding:
   temperature-max: 1.0
   light-min: 8
   light-max: 15
+  # Player must stay within this radius of a placed, tagged Egg Incubator barrel.
+  incubator-radius: 8
   # Time for a hatched creature to grow from juvenile scale to adult scale.
   growth-seconds: 1800.0
   # Owner interaction increases imprint by this amount, subject to a per-creature cooldown.
