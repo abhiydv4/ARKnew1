@@ -79,4 +79,5 @@ items:
   sparkpowder: {name: "Sparkpowder", material: GUNPOWDER, weight: 0.05, stack-size: 99, rarity: common, category: resource, description: "Processed flint and stone powder"}
   gasoline: {name: "Gasoline", material: BLAZE_POWDER, weight: 0.2, stack-size: 50, rarity: uncommon, category: fuel, description: "Fuel for advanced machinery"}
   electronics: {name: "Electronics", material: REDSTONE, weight: 0.1, stack-size: 99, rarity: rare, category: component, description: "Advanced electrical component"}
+  oil: {name: "Oil", material: INK_SAC, weight: 0.1, stack-size: 100, rarity: uncommon, category: resource, description: "Crude oil used to produce gasoline"}
   cementing_paste_pack: {name: "Cementing Paste Bundle", material: SLIME_BALL, weight: 1.0, stack-size: 20, rarity: uncommon, category: component, description: "A compact bundle of binding paste"}
