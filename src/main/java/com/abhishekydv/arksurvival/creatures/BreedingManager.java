@@ -160,8 +160,11 @@ public final class BreedingManager implements Listener {
                             data.set(eggSpeciesKey, PersistentDataType.STRING, species);
                             data.set(eggOwnerKey, PersistentDataType.STRING, ownerText);
                             data.set(eggProgressKey, PersistentDataType.DOUBLE, 0.0);
-                            data.set(eggLevelAKey, PersistentDataType.INTEGER, 1);
-                            data.set(eggLevelBKey, PersistentDataType.INTEGER, 1);
+                            var eggDefinition = plugin.settings().creatures().get(candidateSpecies);
+                            int wildEggLevel = java.util.concurrent.ThreadLocalRandom.current()
+                                    .nextInt(1, eggDefinition.maxLevel() + 1);
+                            data.set(eggLevelAKey, PersistentDataType.INTEGER, wildEggLevel);
+                            data.set(eggLevelBKey, PersistentDataType.INTEGER, wildEggLevel);
                             data.set(eggMutationCountKey, PersistentDataType.INTEGER, 0);
                             data.set(eggMutationTraitKey, PersistentDataType.STRING, "NONE");
                             meta.lore(List.of(Component.text("Species: " + species.replace('_', ' ')),
