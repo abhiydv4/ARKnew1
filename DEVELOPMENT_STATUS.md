@@ -85,3 +85,7 @@ All current balance values are MinecraftARK prototype values unless explicitly v
 ## Final visual-pack architecture notes
 - Plan separate Java Edition and Bedrock Edition resource packs. Geyser does not convert Java packs to Bedrock packs, so Bedrock assets and mappings must be produced separately.
 - Java custom creature geometry needs a model-rendering plugin/API or a display-entity composition; a resource pack by itself does not add arbitrary new Java entity types. Geyser's custom entity API can support Bedrock custom entities but is experimental in the 26.2 generation. Validate the final model pipeline before starting the resource-pack milestone.
+
+
+## Creature encumbrance update
+- Mounted movement now applies a configurable encumbrance penalty based on stored cargo: by default, speed starts falling above 50% capacity and is reduced by up to 40% at full capacity, including configured ground and flying mounts. Live Paper and Bedrock testing remains outstanding.
