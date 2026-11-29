@@ -72,7 +72,7 @@ items:
   industrial_forge: {name: "Industrial Forge", material: FURNACE, weight: 40.0, stack-size: 1, rarity: epic, category: station, description: "High throughput metal refining"}
   chemistry_bench: {name: "Chemistry Bench", material: BREWING_STAND, weight: 18.0, stack-size: 1, rarity: epic, category: station, description: "Advanced chemical processing"}
   industrial_grill: {name: "Industrial Grill", material: SMOKER, weight: 22.0, stack-size: 1, rarity: rare, category: station, description: "Cook large quantities of meat"}
-  industrial_cooker: {name: "Industrial Cooker", material: CAULDRON, weight: 28.0, stack-size: 1, rarity: epic, category: station, description: "Large scale cooking station"}
+  industrial_cooker: {name: "Industrial Cooker", material: LOOM, weight: 28.0, stack-size: 1, rarity: epic, category: station, description: "Large scale cooking station"}
   industrial_grinder: {name: "Industrial Grinder", material: GRINDSTONE, weight: 26.0, stack-size: 1, rarity: epic, category: station, description: "Process selected crafted materials"}
   tek_replicator: {name: "Tek Replicator", material: ENDER_CHEST, weight: 50.0, stack-size: 1, rarity: legendary, category: station, description: "Endgame Tek crafting station"}
   tranq_arrow: {name: "Tranquilizer Arrow", material: TIPPED_ARROW, weight: 0.1, stack-size: 50, rarity: uncommon, category: ammunition, description: "A prototype torpor arrow"}
