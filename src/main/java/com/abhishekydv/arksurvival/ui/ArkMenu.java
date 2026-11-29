@@ -26,11 +26,20 @@ public final class ArkMenu implements Listener {
     private static final class MenuHolder implements InventoryHolder {
         private final String page;
         private Inventory inventory;
-        private MenuHolder(String page) { this.page = page; }
-        @Override public Inventory getInventory() { return inventory; }
+
+        private MenuHolder(String page) {
+            this.page = page;
+        }
+
+        @Override
+        public Inventory getInventory() {
+            return inventory;
+        }
     }
 
-    public ArkMenu(MinecraftARK plugin) { this.plugin = plugin; }
+    public ArkMenu(MinecraftARK plugin) {
+        this.plugin = plugin;
+    }
 
     public void openHome(Player player) {
         MenuHolder holder = new MenuHolder("home");
@@ -39,7 +48,7 @@ public final class ArkMenu implements Listener {
         inv.setItem(10, item(Material.PLAYER_HEAD, "Survivor Stats", List.of("View your level and attributes")));
         inv.setItem(12, item(Material.BOOK, "Engrams", List.of("Unlock survival knowledge")));
         inv.setItem(14, item(Material.CRAFTING_TABLE, "Crafting", List.of("Browse and start recipes")));
-        inv.setItem(16, item(Material.BONE, "Creatures", List.of("Creature system is in development")));
+        inv.setItem(16, item(Material.BONE, "Creatures", List.of("Browse configured creatures")));
         player.openInventory(inv);
     }
 
@@ -85,6 +94,23 @@ public final class ArkMenu implements Listener {
         p.openInventory(inv);
     }
 
+    private void openCreatures(Player p) {
+        MenuHolder holder = new MenuHolder("creatures");
+        Inventory inv = Bukkit.createInventory(holder, 54, Component.text("ARK Creatures"));
+        holder.inventory = inv;
+        int slot = 0;
+        for (var creature : plugin.settings().creatures().values()) {
+            inv.setItem(slot++, item(Material.BONE, creature.name(), List.of(
+                    "Class: " + creature.entityType(),
+                    "Base health: " + creature.baseHealth(),
+                    "Maximum level: " + creature.maxLevel(),
+                    "Taming: coming in a later milestone")));
+            if (slot >= 45) break;
+        }
+        inv.setItem(49, item(Material.ARROW, "Back", List.of("Return to the main menu")));
+        p.openInventory(inv);
+    }
+
     private void openRecipes(Player p) {
         MenuHolder holder = new MenuHolder("recipes");
         Inventory inv = Bukkit.createInventory(holder, 54, Component.text("ARK Crafting"));
@@ -92,6 +118,7 @@ public final class ArkMenu implements Listener {
         int slot = 0;
         for (var recipe : plugin.settings().recipes().values()) {
             var output = plugin.settings().items().get(recipe.output());
+            if (output == null) continue;
             List<String> lore = new ArrayList<>();
             lore.add("Output: " + recipe.amount() + " x " + output.name());
             lore.add("Ingredients: " + recipe.ingredients());
@@ -119,24 +146,34 @@ public final class ArkMenu implements Listener {
                     case 10 -> openStats(p);
                     case 12 -> openEngrams(p);
                     case 14 -> openRecipes(p);
+                    case 16 -> openCreatures(p);
                     default -> { }
                 }
             }
-            case "stats" -> { if (event.getSlot() == 31) openHome(p); }
+            case "stats" -> {
+                if (event.getSlot() == 31) openHome(p);
+            }
             case "engrams" -> {
-                if (event.getSlot() == 49) { openHome(p); return; }
-                String id = name;
-                var engram = plugin.settings().engrams().get(id);
+                if (event.getSlot() == 49) {
+                    openHome(p);
+                    return;
+                }
+                var engram = plugin.settings().engrams().get(name);
                 if (engram != null) {
                     var result = plugin.players().get(p).unlock(engram);
-                    plugin.tell(p, "unlock-" + result.name().toLowerCase(java.util.Locale.ROOT), id);
+                    plugin.tell(p, "unlock-" + result.name().toLowerCase(java.util.Locale.ROOT), name);
                     openEngrams(p);
                 }
             }
+            case "creatures" -> {
+                if (event.getSlot() == 49) openHome(p);
+            }
             case "recipes" -> {
-                if (event.getSlot() == 49) { openHome(p); return; }
-                String id = name;
-                if (plugin.settings().recipes().containsKey(id)) plugin.crafting().start(p, id);
+                if (event.getSlot() == 49) {
+                    openHome(p);
+                    return;
+                }
+                if (plugin.settings().recipes().containsKey(name)) plugin.crafting().start(p, name);
             }
             default -> { }
         }
