@@ -27,7 +27,7 @@ public final class ItemService implements Listener {
     private final NamespacedKey artifactCacheKey;
     private final NamespacedKey bossAltarKey;
     private static final Set<String> STATION_ITEMS = Set.of(
-            "campfire", "cooking_pot", "preserving_bin", "refining_forge", "smithy",
+            "mortar_and_pestle", "campfire", "cooking_pot", "preserving_bin", "refining_forge", "smithy",
             "fabricator", "industrial_forge", "chemistry_bench", "industrial_grill",
             "industrial_cooker", "industrial_grinder", "tek_replicator");
 
