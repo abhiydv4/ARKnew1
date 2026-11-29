@@ -1,0 +1,24 @@
+name: Build MinecraftARK Resource Pack
+on:
+  push:
+    branches: [feature/ark-taming-foundation]
+    paths:
+      - 'src/main/resources/items.yml'
+      - 'resourcepack/**'
+      - '.github/workflows/resourcepack.yml'
+  workflow_dispatch:
+jobs:
+  build-resourcepack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow
+      - run: python resourcepack/generate.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MinecraftARK-ResourcePack
+          path: MinecraftARK-ResourcePack.zip
+          if-no-files-found: error
