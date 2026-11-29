@@ -58,10 +58,22 @@ public final class TribeManager {
     }
     private void rebuildMembership() {
         membership.clear();
-        for(Tribe t:tribes.values()) {
-            Iterator<UUID> it=t.members.iterator();
-            while(it.hasNext()) { UUID id=it.next(); if(membership.putIfAbsent(id,t.id)!=null) it.remove(); }
-            t.members.add(t.leader); membership.put(t.leader,t.id);
+        Iterator<Map.Entry<String, Tribe>> tribesIterator = tribes.entrySet().iterator();
+        while (tribesIterator.hasNext()) {
+            Tribe t = tribesIterator.next().getValue();
+            // If corrupted data assigns one leader to multiple tribes, keep the first valid record.
+            if (membership.containsKey(t.leader)) {
+                tribesIterator.remove();
+                continue;
+            }
+            t.members.add(t.leader);
+            membership.put(t.leader, t.id);
+            Iterator<UUID> membersIterator = t.members.iterator();
+            while (membersIterator.hasNext()) {
+                UUID member = membersIterator.next();
+                if (member.equals(t.leader)) continue;
+                if (membership.putIfAbsent(member, t.id) != null) membersIterator.remove();
+            }
         }
     }
     private void save() {
