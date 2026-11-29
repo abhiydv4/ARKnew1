@@ -91,13 +91,14 @@ public final class ArkMenu implements Listener {
         MenuHolder holder = new MenuHolder("player-inventory");
         Inventory inv = Bukkit.createInventory(holder, 54, Component.text("SURVIVOR  |  INVENTORY"));
         holder.inventory = inv;
-        ItemStack panel = item(Material.GRAY_STAINED_GLASS_PANE, " ", List.of());
+        ItemStack panel = item(Material.BLACK_STAINED_GLASS_PANE, " ", List.of());
         ItemStack accent = item(Material.CYAN_STAINED_GLASS_PANE, " ", List.of());
-        for (int slot = 0; slot < 54; slot++) {
+        for (int slot = 0; slot < 45; slot++) {
             int row = slot / 9, col = slot % 9;
-            if (row == 0 || row == 5 || col == 0 || col == 8) inv.setItem(slot, panel);
-            else inv.setItem(slot, accent);
+            if (row == 0 || col == 0 || col == 8) inv.setItem(slot, accent);
+            else inv.setItem(slot, panel);
         }
+        for (int slot = 45; slot < 54; slot++) inv.setItem(slot, item(Material.GRAY_STAINED_GLASS_PANE, " ", List.of()));
 
         double weight = plugin.items().carriedWeight(p);
         double capacity = Math.max(1.0, plugin.players().value(p, Stat.WEIGHT));
@@ -130,7 +131,7 @@ public final class ArkMenu implements Listener {
         ItemStack offhand = p.getInventory().getItemInOffHand();
         inv.setItem(24, item(Material.SHIELD, "OFF-HAND", List.of(offhand.getType().isAir()
                 ? "Empty" : offhand.getType().name())));
-        inv.setItem(22, item(Material.GOLDEN_APPLE, "SURVIVOR STATUS", List.of(
+        inv.setItem(31, item(Material.GOLDEN_APPLE, "SURVIVOR STATUS", List.of(
                 "Health: " + Math.round(p.getHealth()) + " / " + Math.round(p.getMaxHealth()),
                 "Food: " + p.getFoodLevel() + " / 20",
                 "Water: " + Math.round(profile.water) + " / 100",
@@ -145,6 +146,26 @@ public final class ArkMenu implements Listener {
         inv.setItem(34, item(Material.CRAFTING_TABLE, "CRAFTING", List.of("Open the ARK crafting catalogue")));
         inv.setItem(43, item(Material.BARRIER, "CLOSE", List.of("Close survivor inventory")));
         inv.setItem(49, item(Material.ARROW, "BACK", List.of("Return to survivor menu")));
+        p.openInventory(inv);
+    }
+
+    private void openInventoryCategory(Player p, String category) {
+        MenuHolder holder = new MenuHolder("inventory-category:" + category);
+        Inventory inv = Bukkit.createInventory(holder, 54, Component.text("SURVIVOR  |  " + category.toUpperCase(java.util.Locale.ROOT)));
+        holder.inventory = inv;
+        ItemStack frame = item(Material.BLACK_STAINED_GLASS_PANE, " ", List.of());
+        for (int i = 45; i < 54; i++) inv.setItem(i, frame);
+        int slot = 0;
+        for (var definition : plugin.settings().items().values()) {
+            if (!definition.category().equalsIgnoreCase(category)) continue;
+            inv.setItem(slot++, item(definition.material(), definition.name(), List.of(
+                    definition.description(), "Rarity: " + definition.rarity(),
+                    "Weight: " + definition.weight(), "Stack size: " + definition.stackSize(),
+                    "Item ID: " + definition.id())));
+            if (slot >= 45) break;
+        }
+        if (slot == 0) inv.setItem(22, item(Material.BARRIER, "No items in this category", List.of("More ARK items will appear here as the catalogue expands")));
+        inv.setItem(49, item(Material.ARROW, "BACK TO INVENTORY", List.of("Return to survivor inventory")));
         p.openInventory(inv);
     }
 
@@ -361,12 +382,19 @@ public final class ArkMenu implements Listener {
             }
             case "player-inventory" -> {
                 switch (event.getSlot()) {
+                    case 10 -> openInventoryCategory(p, "resource");
+                    case 19 -> openInventoryCategory(p, "armor");
+                    case 28 -> openInventoryCategory(p, "consumable");
+                    case 37 -> openInventoryCategory(p, "resource");
                     case 25 -> openEngrams(p);
                     case 34 -> openRecipes(p);
                     case 43 -> p.closeInventory();
                     case 49 -> openHome(p);
                     default -> { }
                 }
+            }
+            case "inventory-category:resource", "inventory-category:armor", "inventory-category:consumable" -> {
+                if (event.getSlot() == 49) openPlayerInventory(p);
             }
             case "engrams" -> {
                 if (event.getSlot() == 49) {
