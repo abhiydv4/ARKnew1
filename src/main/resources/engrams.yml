@@ -25,7 +25,7 @@ engrams:
 
   artifact_cache: {level: 25, cost: 18, requires: [mortar_and_pestle]}
   boss_altar: {level: 70, cost: 45, requires: [polymer, rex_saddle]}
-campfire: {level: 2, cost: 3}
+  campfire: {level: 2, cost: 3}
   cooking_pot: {level: 8, cost: 9, requires: [campfire]}
   preserving_bin: {level: 18, cost: 9, requires: [cooking_pot]}
   refining_forge: {level: 20, cost: 21, requires: [campfire]}
