@@ -131,7 +131,7 @@ public final class ArkMenu implements Listener {
             lore.add("Taming progress: " + String.format(java.util.Locale.ROOT, "%.1f", progress) + "%");
             lore.add("Health: " + String.format(java.util.Locale.ROOT, "%.1f", living.getHealth()));
             if (owner != null) lore.add("Owner UUID: " + owner);
-            inv.setItem(slot++, item(knockedOut ? Material.SLEEPING_BAG : Material.LEAD,
+            inv.setItem(slot++, item(knockedOut ? Material.RED_BED : Material.LEAD,
                     plugin.creatures().creatureId(entity), lore));
             if (slot >= 45) break;
         }
