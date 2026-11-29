@@ -7,6 +7,8 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.block.Block;
 import org.bukkit.event.*;
 import org.bukkit.event.block.*;
+import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.entity.Animals;
 import org.bukkit.persistence.PersistentDataType;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
@@ -43,6 +45,17 @@ public final class GatherListener implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void retract(BlockPistonRetractEvent e) {
         if (e.getBlocks().stream().anyMatch(b -> plugin.settings().drops().containsKey(b.getType()))) e.setCancelled(true);
+    }
+
+    /** Hide is a required saddle ingredient and is awarded for harvesting animal drops. */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void harvestHide(EntityDeathEvent event) {
+        if (!(event.getEntity() instanceof Animals)) return;
+        var killer = event.getEntity().getKiller();
+        if (killer == null || killer.getGameMode() != GameMode.SURVIVAL
+                || plugin.players().get(killer) == null) return;
+        int amount = 1 + ThreadLocalRandom.current().nextInt(3);
+        plugin.items().give(killer, "hide", amount);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
