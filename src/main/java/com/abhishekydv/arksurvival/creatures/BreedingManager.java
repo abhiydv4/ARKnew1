@@ -189,10 +189,15 @@ public final class BreedingManager implements Listener {
                 long worldTime = player.getWorld().getTime();
                 if (worldTime >= 12500L && worldTime <= 23500L) environmentTemperature -= 0.10;
                 environmentTemperature = Math.max(0.0, Math.min(1.0, environmentTemperature));
-                double minTemperature = plugin.getConfig().getDouble("breeding.temperature-min", 0.25);
-                double maxTemperature = plugin.getConfig().getDouble("breeding.temperature-max", 1.0);
-                int minLight = plugin.getConfig().getInt("breeding.light-min", 8);
-                int maxLight = plugin.getConfig().getInt("breeding.light-max", 15);
+                String conditionPath = "breeding.species-conditions." + species.toLowerCase(java.util.Locale.ROOT) + ".";
+                double minTemperature = plugin.getConfig().getDouble(conditionPath + "temperature-min",
+                        plugin.getConfig().getDouble("breeding.temperature-min", 0.25));
+                double maxTemperature = plugin.getConfig().getDouble(conditionPath + "temperature-max",
+                        plugin.getConfig().getDouble("breeding.temperature-max", 1.0));
+                int minLight = plugin.getConfig().getInt(conditionPath + "light-min",
+                        plugin.getConfig().getInt("breeding.light-min", 8));
+                int maxLight = plugin.getConfig().getInt(conditionPath + "light-max",
+                        plugin.getConfig().getInt("breeding.light-max", 15));
                 boolean temperatureSuitable = environmentTemperature >= minTemperature && environmentTemperature <= maxTemperature
                         && lightLevel >= minLight && lightLevel <= maxLight;
                 boolean nearIncubator = hasNearbyIncubator(player);
