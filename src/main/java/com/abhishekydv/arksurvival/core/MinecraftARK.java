@@ -5,6 +5,7 @@ import com.abhishekydv.arksurvival.creatures.CreatureManager;
 import com.abhishekydv.arksurvival.creatures.CreatureAbilityManager;
 import com.abhishekydv.arksurvival.creatures.TamingManager;
 import com.abhishekydv.arksurvival.creatures.BreedingManager;
+import com.abhishekydv.arksurvival.creatures.WyvernNestManager;
 import com.abhishekydv.arksurvival.crafting.CraftingManager;
 import com.abhishekydv.arksurvival.database.ProfileStore;
 import com.abhishekydv.arksurvival.hud.HudTask;
@@ -45,8 +46,9 @@ public final class MinecraftARK extends JavaPlugin {
         taming = new TamingManager(this);
         CreatureAbilityManager abilities = new CreatureAbilityManager(this);
         BreedingManager breeding = new BreedingManager(this);
+        WyvernNestManager wyvernNests = new WyvernNestManager(this);
         SurvivalTask survival = new SurvivalTask(this);
-        for (Listener l : List.of(items, players, crafting, survival, breeding, taming, abilities, new GatherListener(this)))
+        for (Listener l : List.of(items, players, crafting, survival, breeding, wyvernNests, taming, abilities, new GatherListener(this)))
             getServer().getPluginManager().registerEvents(l, this);
         ArkMenu menu = new ArkMenu(this);
         getServer().getPluginManager().registerEvents(menu, this);
