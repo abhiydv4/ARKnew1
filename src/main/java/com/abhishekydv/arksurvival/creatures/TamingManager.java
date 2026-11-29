@@ -380,7 +380,8 @@ public final class TamingManager implements Listener {
         for (Player player : plugin.getServer().getOnlinePlayers()) {
             Entity mount = player.getVehicle();
             if (mount == null || !plugin.creatures().isArkCreature(mount)
-                    || !canControl(player, mount) || !isSaddled(mount)) continue;
+                    || !canControl(player, mount)
+                    || (!isSaddled(mount) && !isBarebackMount(plugin.creatures().creatureId(mount)))) continue;
             if (!(mount instanceof Mob mob)) continue;
 
             mob.setAI(false);
