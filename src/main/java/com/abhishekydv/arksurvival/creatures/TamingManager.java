@@ -31,12 +31,14 @@ public final class TamingManager implements Listener {
     private final NamespacedKey torporKey;
     private final NamespacedKey tameProgressKey;
     private final NamespacedKey ownerKey;
+    private final NamespacedKey followKey;
 
     public TamingManager(MinecraftARK plugin) {
         this.plugin = plugin;
         this.torporKey = new NamespacedKey(plugin, "torpor");
         this.tameProgressKey = new NamespacedKey(plugin, "tame_progress");
         this.ownerKey = new NamespacedKey(plugin, "tamed_by");
+        this.followKey = new NamespacedKey(plugin, "follow_owner");
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -140,6 +142,50 @@ public final class TamingManager implements Listener {
                     living.customName(net.kyori.adventure.text.Component.text(
                             "Creature " + plugin.creatures().creatureId(entity)));
                 }
+            }
+        }
+    }
+
+    /**
+     * Sets follow/stay mode on the nearest creature owned by this player.
+     * Only creatures within 16 blocks are considered.
+     */
+    public boolean setFollowMode(Player player, boolean follow) {
+        Entity nearest = null;
+        double nearestDistance = 16.0 * 16.0;
+        for (Entity entity : player.getNearbyEntities(16, 16, 16)) {
+            if (!plugin.creatures().isArkCreature(entity)
+                    || !player.getUniqueId().equals(owner(entity))) continue;
+            double distance = entity.getLocation().distanceSquared(player.getLocation());
+            if (distance < nearestDistance) {
+                nearest = entity;
+                nearestDistance = distance;
+            }
+        }
+        if (nearest == null) return false;
+        nearest.getPersistentDataContainer().set(followKey, PersistentDataType.BYTE, (byte) (follow ? 1 : 0));
+        if (nearest instanceof Mob mob) mob.setAI(follow);
+        nearest.customName(net.kyori.adventure.text.Component.text(
+                plugin.creatures().creatureId(nearest) + (follow ? " - Following" : " - Staying")));
+        nearest.setCustomNameVisible(true);
+        return true;
+    }
+
+    /** Called every five ticks to keep owned followers near their online owner. */
+    public void tickFollow() {
+        for (var world : plugin.getServer().getWorlds()) {
+            for (Entity entity : world.getEntities()) {
+                if (!plugin.creatures().isArkCreature(entity) || owner(entity) == null) continue;
+                Byte mode = entity.getPersistentDataContainer().get(followKey, PersistentDataType.BYTE);
+                if (mode == null || mode != (byte) 1) continue;
+                Player ownerPlayer = plugin.getServer().getPlayer(owner(entity));
+                if (ownerPlayer == null || !ownerPlayer.getWorld().equals(world)) continue;
+                double distanceSquared = entity.getLocation().distanceSquared(ownerPlayer.getLocation());
+                if (distanceSquared <= 9.0 || distanceSquared > 256.0) continue;
+                org.bukkit.util.Vector direction = ownerPlayer.getLocation().toVector()
+                        .subtract(entity.getLocation().toVector()).normalize();
+                direction.setY(Math.max(-0.15, Math.min(0.15, direction.getY())));
+                entity.setVelocity(direction.multiply(0.28));
             }
         }
     }
