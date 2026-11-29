@@ -102,6 +102,8 @@ public final class SupplyDropManager implements Listener {
         if (spawn()) nextSpawnAt = now + intervalMillis();
     }
 
+    public boolean spawnNow() { return spawn(); }
+
     private boolean spawn() {
         List<Player> players = new ArrayList<>(plugin.getServer().getOnlinePlayers());
         if (players.isEmpty()) return false;
