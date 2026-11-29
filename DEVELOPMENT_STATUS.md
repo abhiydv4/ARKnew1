@@ -65,3 +65,7 @@ All current balance values are MinecraftARK prototype values unless explicitly v
 ## Expanded dinosaur roster
 - Added Spinosaurus, Stegosaurus, Ankylosaurus, and Doedicurus creature definitions, food preferences, species saddles, Engrams, and recipes.
 - Added mounted special attack prototypes: Spinosaurus forward surge, Stegosaurus tail sweep, Ankylosaurus ground slam, and Doedicurus rolling bash. These use vanilla entity stand-ins and custom MinecraftARK balance; live gameplay testing is still required.
+
+## Large and utility dinosaur additions
+- Added Brontosaurus, Giganotosaurus, and Therizinosaurus definitions, taming food preferences, saddles, Engrams, and crafting recipes.
+- Added mounted attack prototypes for Brontosaurus, Giganotosaurus, and Therizinosaurus. These use vanilla stand-ins and MinecraftARK balance values; live server testing remains required.
