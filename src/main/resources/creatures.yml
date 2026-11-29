@@ -87,3 +87,82 @@ creatures:
     base-health: 1024
     max-level: 1
     tameable: false
+
+  wyvern:
+    name: Wyvern
+    entity-type: PHANTOM
+    base-health: 900
+    max-level: 150
+    tameable: false
+  forest_wyvern:
+    name: Forest Wyvern
+    entity-type: PHANTOM
+    base-health: 950
+    max-level: 150
+    tameable: false
+  corrupted_wyvern:
+    name: Corrupted Wyvern
+    entity-type: PHANTOM
+    base-health: 950
+    max-level: 150
+    tameable: false
+  brute_fire_wyvern:
+    name: Brute Fire Wyvern
+    entity-type: PHANTOM
+    base-health: 1100
+    max-level: 150
+    tameable: false
+  alpha_fire_wyvern:
+    name: Alpha Fire Wyvern
+    entity-type: PHANTOM
+    base-health: 1024
+    max-level: 150
+    tameable: false
+  alpha_blood_crystal_wyvern:
+    name: Alpha Blood Crystal Wyvern
+    entity-type: PHANTOM
+    base-health: 1024
+    max-level: 150
+    tameable: false
+  lightning_fire_wyvern:
+    name: Lightning Fire Wyvern
+    entity-type: PHANTOM
+    base-health: 950
+    max-level: 150
+    tameable: false
+  bone_fire_wyvern:
+    name: Bone Fire Wyvern
+    entity-type: PHANTOM
+    base-health: 950
+    max-level: 150
+    tameable: false
+  zombie_fire_wyvern:
+    name: Zombie Fire Wyvern
+    entity-type: PHANTOM
+    base-health: 900
+    max-level: 150
+    tameable: false
+  zombie_lightning_wyvern:
+    name: Zombie Lightning Wyvern
+    entity-type: PHANTOM
+    base-health: 900
+    max-level: 150
+    tameable: false
+  zombie_poison_wyvern:
+    name: Zombie Poison Wyvern
+    entity-type: PHANTOM
+    base-health: 900
+    max-level: 150
+    tameable: false
+  dodo_wyvern:
+    name: Dodo Wyvern
+    entity-type: ENDER_DRAGON
+    base-health: 1024
+    max-level: 150
+    tameable: false
+  crystal_wyvern_queen:
+    name: Crystal Wyvern Queen
+    entity-type: ENDER_DRAGON
+    base-health: 1024
+    max-level: 150
+    tameable: false
