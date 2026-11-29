@@ -156,7 +156,7 @@ public final class ArkCommand implements TabExecutor {
             }
             default -> { say(player, "Unknown tribe action. Use /mark tribe for help."); return; }
         }
-        say(player, result);
+        if (result != null) say(player, result);
     }
 
     private static Long number(String s) {
