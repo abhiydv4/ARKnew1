@@ -13,7 +13,7 @@
 - Custom items, resource gathering, configurable recipes, and engram unlock rules.
 - Inventory menu with Survivor Stats, Engrams, Crafting, Creature Catalogue, Nearby Taming, and a creature detail page. The Creature Catalogue now documents saddle, basic attack, and special ability controls.
 - Configured creature stand-ins for Dodo, Parasaur, Raptor, Trike, and Rex, using vanilla Minecraft entity types.
-- Creature ID, level, and spawn attribution stored in entity persistent data. Chunk unload and restart behavior still needs live testing.
+- Creature ID, level, spawn attribution, and Male/Female sex stored in entity persistent data. Older creatures receive sex metadata the first time it is displayed. Chunk unload and restart behavior still needs live testing.
 - Experimental taming foundation: torpor, knockout, torpor drain, configured food progress, and owner UUID at completion.
 - Custom Narcotic item and prototype recipe, plus configurable species-specific food preferences.
 - Nearby Taming list shows level, state, torpor, progress, effectiveness, and health. Selecting a creature opens a detail page.
@@ -32,7 +32,7 @@
 - Species saddle item definitions, saddle Engrams and recipes, Hide harvesting, saddle equip, and basic passenger mounting are now implemented on the feature branch. Builds #72–#75 are checking integration; final outcomes must be confirmed.
 - Mounted directional steering is implemented using Paper player input. Survivor stamina drains while moving a mounted creature, sprinting applies a configurable multiplier, and exhaustion stops horizontal movement and jumping. Passive stamina regeneration is paused while mounted. Walk and sprint speeds can be configured separately for Parasaur, Raptor, Trike, and Rex.
 - Mounted basic attacks and species abilities are implemented as an initial prototype but need live Paper testing. Mounted animal harvesting now awards the existing Hide drop plus 1–3 custom Raw Meat when the owner kills an animal while riding their own saddled creature. Broader resource harvesting and expanded attack mechanics remain future work.
-- Eggs, incubation, breeding, imprinting, mutations, tribes, supply drops, caves, artifacts, and bosses remain future work.
+- Male/Female metadata is now the first breeding foundation slice and is displayed in Nearby Taming and creature detail. Mating, breeding cooldowns, fertilized eggs, incubation, imprinting, mutations, tribes, supply drops, caves, artifacts, and bosses remain future work.
 
 ## Next milestones
 1. Finish CI verification for the 16-block list filter and updated documentation.
@@ -41,7 +41,7 @@
 4. Live-test saddle crafting, owner-only equip, mounting, and dismounting on Paper 26.2 / Java 25.
 5. Live-test mounted steering, stamina drain, exhaustion, and post-dismount regeneration on Paper 26.2 / Java 25.
 6. Live-test mounted basic attacks, animal Hide/Raw Meat drops, and the Parasaur, Raptor, Trike, and Rex abilities; then expand resource harvesting and attack mechanics.
-7. Continue breeding, eggs, incubation, imprinting, and mutations.
+7. Add owner-controlled mating eligibility, breeding cooldowns, and fertilized egg creation; then implement incubation, imprinting, and mutations.
 8. Verify ARK-specific recipes, engram costs, progression, and creature data against reliable references before calling them ARK-accurate.
 
 ## Saddle and riding prototype
