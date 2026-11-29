@@ -28,7 +28,7 @@ This table tracks implemented work, current development tasks, and remaining mil
 | Species saddle items, Engrams and recipes | Implemented on feature branch | Parasaur, Raptor, Trike and Rex saddle definitions are configurable; live testing pending. |
 | Saddle equip and mount prototype | Implemented on feature branch | Owner equips the matching saddle by right-clicking the tamed creature, then empty-hand right-clicks to mount; sneak to dismount. |
 | Hide harvesting | Implemented on feature branch | Survival players receive 1–3 custom Hide when harvesting an animal; live testing pending. |
-| Rider steering and stamina | Implemented prototype on feature branch | Paper player input steers mounted creatures; movement drains survivor stamina and sprinting costs more. Exhaustion stops horizontal movement. Live Paper and Bedrock testing pending. |
+| Rider steering and stamina | Implemented prototype on feature branch | Paper player input steers mounted creatures; movement drains survivor stamina and sprinting costs more. Exhaustion stops horizontal movement. Walk and sprint speeds are configurable per species. Live Paper and Bedrock testing pending. |
 | Eggs, incubation, breeding, imprinting and mutations | Not started | Future milestone. |
 | ARK-verified engrams, recipes and progression | Not started | Requires careful source verification before implementation. |
 | Crafting stations, tribes, supply drops, caves, artifacts and bosses | Not started | Later gameplay milestones. |
@@ -41,7 +41,7 @@ This table tracks implemented work, current development tasks, and remaining mil
 - Build #40 passed for the initial configurable taming and food-preference code.
 - Build #47 passed after adding the Nearby Taming inventory page. Build #46 failed during the first UI iteration because of an invalid material constant and was corrected in Build #47.
 - Earlier failed runs (#3, #4, #9–#11, #14–#21) belong to earlier development commits and were superseded by later successful builds. The only recent failure, Build #46, was fixed by Build #47.
-- Builds #49 and #50 passed for owner protection and progress documentation. Builds #51–#53 passed for Follow / Stay code and scheduler changes; Build #54 passed for the progress-table update. Build #55 passed for the command reference update. Builds #56–#65 passed for taming effectiveness, interactive taming actions, creature detail UI, and documentation. Builds #66–#79 passed for Java 25 compilation, artifact packaging, taming range validation, saddles, hide harvesting, mounted input steering, and scheduler integration. Builds #80–#82 are checking riding stamina integration and documentation.
+- Builds #49 and #50 passed for owner protection and progress documentation. Builds #51–#53 passed for Follow / Stay code and scheduler changes; Build #54 passed for the progress-table update. Build #55 passed for the command reference update. Builds #56–#65 passed for taming effectiveness, interactive taming actions, creature detail UI, and documentation. Builds #66–#82 passed for Java 25 compilation, artifact packaging, taming range validation, saddles, hide harvesting, mounted input steering, stamina drain, and configuration. Builds #83–#86 are checking documentation and per-species speed settings.
 - Live Paper testing remains outstanding.
 
 ## Current implementation
@@ -80,7 +80,7 @@ The menu uses standard Paper inventory UI. It is an ARK-inspired navigation inte
 - Survival players receive 1–3 custom Hide when they kill an animal. Hide is used by the saddle recipes.
 - The creature owner equips the matching saddle by right-clicking the tamed creature while holding that saddle. Empty-hand right-click mounts the creature; sneaking dismounts. Other players cannot mount another player's creature.
 - Mounting supports basic directional input steering using Paper's player input API. Forward/back/strafe, sprint speed, and jump are applied to the vanilla entity stand-in.
-- Mounted movement drains the survivor's Stamina stat every second while moving; sprinting uses a configurable multiplier. At zero stamina, horizontal movement and jumping stop. Normal survivor stamina regeneration is paused while mounted, then resumes after dismount.
+- Mounted movement drains the survivor's Stamina stat every second while moving; sprinting uses a configurable multiplier. At zero stamina, horizontal movement and jumping stop. Normal survivor stamina regeneration is paused while mounted, then resumes after dismount. Walk and sprint speeds are configurable per species.
 - This remains a prototype. Creature-specific speed, attack controls, harvesting, special abilities, and a full mount animation/model are not implemented. Live Paper and Geyser/Floodgate tests are required.
 
 ### Experimental taming prototype (feature branch)
