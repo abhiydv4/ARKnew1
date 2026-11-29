@@ -20,3 +20,8 @@ taming:
     raptor: [raw_meat]
     trike: [narcoberry]
     rex: [raw_meat]
+
+# Prototype rider stamina balance. Values are MinecraftARK defaults, not official ARK values.
+riding:
+  stamina-per-second: 2.0
+  sprint-stamina-multiplier: 1.5
