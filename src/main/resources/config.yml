@@ -31,6 +31,15 @@ riding:
     raptor: {walk: 0.36, sprint: 0.50}
     trike: {walk: 0.24, sprint: 0.34}
     rex: {walk: 0.28, sprint: 0.38}
+    fire_wyvern: {walk: 0.42, sprint: 0.62}
+    lightning_wyvern: {walk: 0.44, sprint: 0.66}
+    poison_wyvern: {walk: 0.40, sprint: 0.60}
+    ice_wyvern: {walk: 0.38, sprint: 0.56}
+    tropical_crystal_wyvern: {walk: 0.46, sprint: 0.68}
+    blood_crystal_wyvern: {walk: 0.44, sprint: 0.66}
+    ember_crystal_wyvern: {walk: 0.42, sprint: 0.64}
+    voidwyrm: {walk: 0.48, sprint: 0.70}
+    water_wyvern: {walk: 0.42, sprint: 0.62}
 
 
 # Mounted creature abilities. Trigger by swinging the main hand while riding
