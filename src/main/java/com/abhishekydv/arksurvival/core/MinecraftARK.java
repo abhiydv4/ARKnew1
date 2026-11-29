@@ -1,6 +1,7 @@
 package com.abhishekydv.arksurvival.core;
 
 import com.abhishekydv.arksurvival.commands.ArkCommand;
+import com.abhishekydv.arksurvival.creatures.CreatureManager;
 import com.abhishekydv.arksurvival.crafting.CraftingManager;
 import com.abhishekydv.arksurvival.database.ProfileStore;
 import com.abhishekydv.arksurvival.hud.HudTask;
@@ -23,6 +24,7 @@ public final class MinecraftARK extends JavaPlugin {
     private PlayerManager players;
     private ItemService items;
     private CraftingManager crafting;
+    private CreatureManager creatures;
     private BukkitTask hudTask;
 
     @Override
@@ -34,6 +36,7 @@ public final class MinecraftARK extends JavaPlugin {
         items = new ItemService(this);
         players = new PlayerManager(this, new ProfileStore(getDataFolder().toPath().resolve("players"), getLogger()));
         crafting = new CraftingManager(this);
+        creatures = new CreatureManager(this);
         SurvivalTask survival = new SurvivalTask(this);
         for (Listener l : List.of(items, players, crafting, survival, new GatherListener(this)))
             getServer().getPluginManager().registerEvents(l, this);
@@ -90,4 +93,5 @@ public final class MinecraftARK extends JavaPlugin {
     public PlayerManager players() { return players; }
     public ItemService items() { return items; }
     public CraftingManager crafting() { return crafting; }
+    public CreatureManager creatures() { return creatures; }
 }
