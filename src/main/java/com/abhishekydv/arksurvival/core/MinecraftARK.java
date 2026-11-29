@@ -8,7 +8,8 @@ import com.abhishekydv.arksurvival.hud.HudTask;
 import com.abhishekydv.arksurvival.items.ItemService;
 import com.abhishekydv.arksurvival.player.PlayerManager;
 import com.abhishekydv.arksurvival.resources.GatherListener;
-import com.abhishekydv.arksurvival.survival.SurvivalTask;\nimport com.abhishekydv.arksurvival.ui.ArkMenu;
+import com.abhishekydv.arksurvival.survival.SurvivalTask;
+import com.abhishekydv.arksurvival.ui.ArkMenu;
 import net.kyori.adventure.text.Component;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -40,7 +41,9 @@ public final class MinecraftARK extends JavaPlugin {
         SurvivalTask survival = new SurvivalTask(this);
         for (Listener l : List.of(items, players, crafting, survival, new GatherListener(this)))
             getServer().getPluginManager().registerEvents(l, this);
-        ArkMenu menu = new ArkMenu(this);\n        getServer().getPluginManager().registerEvents(menu, this);\n        ArkCommand command = new ArkCommand(this, menu);
+        ArkMenu menu = new ArkMenu(this);
+        getServer().getPluginManager().registerEvents(menu, this);
+        ArkCommand command = new ArkCommand(this, menu);
         var mark = Objects.requireNonNull(getCommand("mark"));
         mark.setExecutor(command);
         mark.setTabCompleter(command);
