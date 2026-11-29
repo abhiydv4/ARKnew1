@@ -58,12 +58,29 @@ public final class TamingManager implements Listener {
     public void onFeed(PlayerInteractEntityEvent event) {
         if (event.getHand() != EquipmentSlot.HAND) return;
         Entity entity = event.getRightClicked();
-        if (!plugin.creatures().isArkCreature(entity) || !isKnockedOut(entity) || owner(entity) != null) return;
+        if (!plugin.creatures().isArkCreature(entity) || owner(entity) != null) return;
         if (!(entity instanceof LivingEntity living)) return;
 
         var hand = event.getPlayer().getInventory().getItemInMainHand();
-        if (hand.getType() != Material.SWEET_BERRIES) return;
+        String customItem = plugin.items().id(hand);
 
+        // Narcotic is a custom MinecraftARK item. It raises torpor on a wild creature.
+        if ("narcotic".equals(customItem) && !isKnockedOut(entity)) {
+            event.setCancelled(true);
+            plugin.items().take(event.getPlayer(), "narcotic", 1);
+            set(entity, torporKey, Math.min(KNOCKOUT_TORPOR, get(entity, torporKey) + 20.0));
+            if (isKnockedOut(entity)) {
+                living.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, Integer.MAX_VALUE, 10, false, true, true));
+                if (living instanceof Mob mob) mob.setAI(false);
+                living.setVelocity(new org.bukkit.util.Vector(0, 0, 0));
+                living.customName(net.kyori.adventure.text.Component.text("Unconscious " + plugin.creatures().creatureId(entity)));
+                living.setCustomNameVisible(true);
+            }
+            event.getPlayer().sendMessage(net.kyori.adventure.text.Component.text("Narcotic applied. Torpor: " + (int) get(entity, torporKey)));
+            return;
+        }
+
+        if (!isKnockedOut(entity) || hand.getType() != Material.SWEET_BERRIES) return;
         event.setCancelled(true);
         if (hand.getAmount() == 1) event.getPlayer().getInventory().setItemInMainHand(null);
         else hand.setAmount(hand.getAmount() - 1);
