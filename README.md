@@ -226,3 +226,10 @@ The plugin uses server-side Paper mechanics and does not require a client-side J
 ## Creature storage safety
 - Only one player can open a given creature's storage at a time, preventing concurrent sessions from overwriting one another.
 - Storage is checked again when the menu closes; over-capacity changes are discarded before saving. This still needs live Paper testing.
+
+
+## Tribe system foundation
+- Added persistent tribe records in `tribes.yml`, including tribe name, leader UUID, and member UUIDs.
+- Players can use `/mark tribe create <name>`, `/mark tribe invite <player>`, `/mark tribe accept`, `/mark tribe leave`, `/mark tribe info`, and `/mark tribe kick <player>`.
+- Tribe names are limited to 3-16 letters, numbers, or underscores. Invitations are stored across restarts and expire after 24 hours. Invitations and removals currently require the target player to be online.
+- Only the tribe leader can invite or remove members. A leader can disband the tribe by leaving when they are its only member; leadership transfer and shared creature access are future work.
