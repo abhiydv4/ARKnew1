@@ -23,3 +23,13 @@ items:
   trike_saddle: {name: "Trike Saddle", material: SADDLE, weight: 10.0, stack-size: 1, rarity: rare, category: saddle, description: "A saddle for a tamed Trike"}
   rex_saddle: {name: "Rex Saddle", material: SADDLE, weight: 12.0, stack-size: 1, rarity: rare, category: saddle, description: "A saddle for a tamed Rex"}
   egg_incubator: {name: "Egg Incubator", material: BARREL, weight: 12.0, stack-size: 1, rarity: uncommon, category: structure, description: "A thermal station required for fertilized egg incubation"}
+
+  fire_wyvern_egg: {name: "Fire Wyvern Egg", material: TURTLE_EGG, weight: 8.0, stack-size: 1, rarity: epic, category: creature-egg, description: "A wild Fire Wyvern egg. Incubate near an Egg Incubator."}
+  lightning_wyvern_egg: {name: "Lightning Wyvern Egg", material: TURTLE_EGG, weight: 8.0, stack-size: 1, rarity: epic, category: creature-egg, description: "A wild Lightning Wyvern egg. Incubate near an Egg Incubator."}
+  poison_wyvern_egg: {name: "Poison Wyvern Egg", material: TURTLE_EGG, weight: 8.0, stack-size: 1, rarity: epic, category: creature-egg, description: "A wild Poison Wyvern egg. Incubate near an Egg Incubator."}
+  ice_wyvern_egg: {name: "Ice Wyvern Egg", material: TURTLE_EGG, weight: 8.0, stack-size: 1, rarity: epic, category: creature-egg, description: "A wild Ice Wyvern egg. Incubate near an Egg Incubator."}
+  tropical_crystal_wyvern_egg: {name: "Tropical Crystal Wyvern Egg", material: TURTLE_EGG, weight: 8.0, stack-size: 1, rarity: epic, category: creature-egg, description: "A wild Tropical Crystal Wyvern egg. Incubate near an Egg Incubator."}
+  blood_crystal_wyvern_egg: {name: "Blood Crystal Wyvern Egg", material: TURTLE_EGG, weight: 8.0, stack-size: 1, rarity: epic, category: creature-egg, description: "A wild Blood Crystal Wyvern egg. Incubate near an Egg Incubator."}
+  ember_crystal_wyvern_egg: {name: "Ember Crystal Wyvern Egg", material: TURTLE_EGG, weight: 8.0, stack-size: 1, rarity: epic, category: creature-egg, description: "A wild Ember Crystal Wyvern egg. Incubate near an Egg Incubator."}
+  voidwyrm_egg: {name: "Voidwyrm Egg", material: TURTLE_EGG, weight: 8.0, stack-size: 1, rarity: epic, category: creature-egg, description: "A wild Voidwyrm egg. Incubate near an Egg Incubator."}
+  water_wyvern_egg: {name: "Water Wyvern Egg", material: TURTLE_EGG, weight: 8.0, stack-size: 1, rarity: epic, category: creature-egg, description: "A wild Water Wyvern egg. Incubate near an Egg Incubator."}
