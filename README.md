@@ -238,3 +238,5 @@ The plugin uses server-side Paper mechanics and does not require a client-side J
 ### Tribe leadership and capacity
 - Tribe size defaults to eight members and can be changed with `tribes.max-members` in `config.yml`.
 - Added `/mark tribe transfer <player>` to transfer leadership to an existing online tribe member and `/mark tribe disband` for the current leader to disband the tribe and clear its invitations.
+
+- Added `/mark tribe chat <message>` for private chat delivered only to online members of the sender's tribe.
