@@ -404,6 +404,24 @@ public final class TamingManager implements Listener {
             String speedPath = "riding.creature-speeds." + creatureId + ".";
             double speed = plugin.getConfig().getDouble(speedPath + (input.isSprint() ? "sprint" : "walk"),
                     input.isSprint() ? 0.42 : 0.30);
+
+            // Flyer controls: look up/down while moving to climb or dive; jump adds lift.
+            if ("pteranodon".equals(creatureId) || "argentavis".equals(creatureId)) {
+                org.bukkit.util.Vector look = player.getLocation().getDirection();
+                double flyForward = (input.isForward() ? 1.0 : 0.0) - (input.isBackward() ? 1.0 : 0.0);
+                double flyX = look.getX() * flyForward + (Math.cos(yaw) * sideways);
+                double flyZ = look.getZ() * flyForward + (Math.sin(yaw) * sideways);
+                double flyY = look.getY() * flyForward;
+                if (input.isJump() && profile.stamina > 0.0) flyY = Math.max(flyY, 0.65);
+                if (profile.stamina <= 0.0) {
+                    flyX = 0.0;
+                    flyY = 0.0;
+                    flyZ = 0.0;
+                    speed = 0.0;
+                }
+                mount.setVelocity(new org.bukkit.util.Vector(flyX * speed, flyY * speed, flyZ * speed));
+                continue;
+            }
             if (length > 1.0) {
                 x /= length;
                 z /= length;
