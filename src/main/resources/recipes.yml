@@ -55,3 +55,9 @@ recipes:
     ingredients: {wood: 80, stone: 60, metal_ingot: 20, crystal: 10}
     station: CRAFTING_TABLE
     seconds: 30
+  wyvern_nest:
+    engram: wyvern_nest
+    output: wyvern_nest
+    ingredients: {wood: 100, fiber: 80, hide: 60, crystal: 20}
+    station: CRAFTING_TABLE
+    seconds: 45
