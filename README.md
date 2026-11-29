@@ -5,42 +5,36 @@ Developer: Abhishekydv.
 
 > **Development status:** early playable foundation. This is not a complete ARK: Survival Evolved recreation. A successful GitHub Actions build confirms compilation and artifact packaging only; it does not replace live-server testing.
 
-## विकास प्रगति (हिंदी)
+## Development Progress
 
-यह सेक्शन MinecraftARK में अब तक पूरे हुए काम और बाकी काम की स्थिति दिखाता है। चेकलिस्ट केवल repository में मौजूद code और GitHub Actions की स्थिति पर आधारित है। लाइव सर्वर पर जाँचे बिना किसी feature को gameplay-tested नहीं माना जाएगा।
+This table tracks implemented work, current development tasks, and remaining milestones. A successful CI build confirms compilation and packaging only. Features are not marked as gameplay-tested until they have been verified on a live Paper test server.
 
-### अब तक पूरा हुआ
+| Area | Status | Notes |
+|---|---|---|
+| Paper 26.2 / Java 25 project and Gradle build | Complete | GitHub Actions build pipeline is configured. |
+| Player profiles, survivor stats, XP and leveling | Complete | Includes stat allocation, engram points, and weight effects. |
+| Resource gathering, custom items and crafting | Complete | YAML-driven definitions and timed recipes are present. |
+| Inventory-based main menu | Complete | Stats, Engrams, Crafting, and Creature Catalogue pages. |
+| Creature foundation | Implemented | Dodo, Parasaur, Raptor, Trike, and Rex use configurable vanilla entity stand-ins. |
+| Creature persistence | Implemented, needs live test | Persistent metadata is stored; chunk-unload and restart behavior still need verification. |
+| Knockout and torpor prototype | Implemented on feature branch | Torpor gain, drain, and knockout threshold are configurable. |
+| Narcotics and species food preferences | Implemented on feature branch | Custom Narcotic and Raw Meat items; per-species food IDs are configurable. |
+| Taming progress and ownership marker | Prototype | Taming progress is recorded and the tamer UUID is stored at completion; full ownership rules are not complete. |
+| Taming effectiveness and dedicated taming UI | Not started | Planned next improvements. |
+| Creature Follow / Stay behavior | Not started | Planned after taming ownership and interaction rules. |
+| Saddles and riding | Not started | Future milestone. |
+| Eggs, incubation, breeding, imprinting and mutations | Not started | Future milestone. |
+| ARK-verified engrams, recipes and progression | Not started | Requires careful source verification before implementation. |
+| Crafting stations, tribes, supply drops, caves, artifacts and bosses | Not started | Later gameplay milestones. |
+| Geyser / Floodgate compatibility | Not tested | Requires testing with the target server and Bedrock versions. |
 
-- [x] Paper 26.2 और Java 25 के लिए Gradle plugin project और GitHub Actions build pipeline
-- [x] Player stats, XP/level progression, engrams और weight foundation
-- [x] Resource gathering, custom items और configurable crafting recipes
-- [x] Inventory आधारित मुख्य menu: Stats, Engrams, Crafting और Creature Catalogue
-- [x] Dodo, Parasaur, Raptor, Trike और Rex के configurable creature stand-ins और metadata
-- [x] Knockout/torpor और taming progress का शुरुआती prototype
-- [x] Narcoberry, Spoiled Meat, Narcotic और Raw Meat के custom items; Narcotics engram/recipe
-- [x] Torpor threshold, torpor gain/drain और taming progress की configuration
-- [x] Species-wise food preferences की शुरुआती configuration
-- [x] Feature branch का GitHub Actions Build #40 सफल
+### Current CI and branch status
 
-### अभी चल रहा काम
-
-- [ ] Taming food acceptance और item consumption का code review तथा edge-case checks
-- [ ] Taming effectiveness और narcotic/torpor timing को बेहतर बनाना
-- [ ] ARK-style taming progress inventory UI
-- [ ] Creature Follow और Stay commands
-- [ ] Tamed creature ownership और owner-only interaction rules
-- [ ] Dedicated Paper test server पर knockout, feeding, wake-up और restart tests
-
-### अभी बाकी बड़े milestones
-
-- [ ] Saddles और creature riding
-- [ ] Eggs, incubation, breeding, imprinting और mutations
-- [ ] ARK के verified engram levels, point costs और crafting recipes
-- [ ] Crafting stations, tribes, supply drops, caves, artifacts और bosses
-- [ ] Geyser/Floodgate के साथ Java और Bedrock compatibility tests
-
-**वर्तमान स्थिति:** Pull Request #5 merge हो चुका है। उसके बाद के taming/Narcotics/configuration बदलाव अभी `feature/ark-taming-foundation` branch पर हैं। Build #40 compile और package सफल होने की पुष्टि करता है, लेकिन ऊपर दिए live-server tests अभी बाकी हैं।
-
+- Pull Request #5 has been merged into `main`.
+- The subsequent taming configuration and documentation updates are being developed on `feature/ark-taming-foundation`.
+- Build #40 passed for the initial configurable taming and food-preference code.
+- New README and configuration-reload commits have their own CI runs in progress; their results are not yet confirmed.
+- Live Paper testing remains outstanding.
 
 ## Current implementation
 
@@ -76,8 +70,8 @@ The menu uses standard Paper inventory UI. It is an ARK-inspired navigation inte
 The `feature/ark-taming-foundation` branch adds an initial knockout/taming slice for configured creature stand-ins:
 - Damage adds prototype torpor; torpor drains over time.
 - At the prototype knockout threshold, the creature is immobilized.
-- Feed a knocked-out creature sweet berries to increase taming progress.
-- At 100%, the tamer UUID is stored on the creature.
+- Feed a knocked-out creature its configured species food item to increase taming progress; sweet berries are the fallback when no preference is configured.
+- At 100%, the tamer UUID is stored on the creature as a prototype ownership marker.
 - If torpor drains below the threshold before taming completes, the creature wakes up.
 
 These are temporary MinecraftARK prototype rules, not official ARK balance. Sweet berries remain a fallback only when no species food preference is configured. Narcotics and configurable species-specific food preferences are now present on the feature branch. Taming effectiveness, a dedicated taming UI, follow/command behavior, and live Paper testing remain outstanding. The current branch has passed CI, but must still be tested on a disposable Paper server before production use.
@@ -151,4 +145,4 @@ The plugin uses server-side Paper mechanics and does not require a client-side J
 - A custom Narcotic item can be crafted at a Cauldron after unlocking the Narcotics engram (prototype recipe: five Narcoberries and one Spoiled Meat).
 - Right-click a wild configured creature with Narcotic to add torpor; the prototype currently adds 20 torpor per item.
 - Creatures accept the custom food item IDs configured for their species in `config.yml`; each accepted item adds the configured taming progress. Sweet Berries are only the fallback when a creature has no food preference configured.
-- These values and recipes are temporary MinecraftARK balance, not official ARK values. Species-specific food preferences, configurable torpor curves, taming effectiveness, narcotic duration/drain management, and dedicated UI remain future work.
+- These values and recipes are temporary MinecraftARK balance, not official ARK values. Taming effectiveness, a dedicated taming UI, full ownership rules, and live-server validation remain future work.
