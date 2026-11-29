@@ -150,7 +150,7 @@ recipes:
   cooking_pot: {engram: cooking_pot, output: cooking_pot, ingredients: {stone: 75, wood: 15, thatch: 10, flint: 5}, station: CRAFTING_TABLE, seconds: 20}
   preserving_bin: {engram: preserving_bin, output: preserving_bin, ingredients: {wood: 30, thatch: 30, fiber: 10, stone: 20}, station: CRAFTING_TABLE, seconds: 20}
   refining_forge: {engram: refining_forge, output: refining_forge, ingredients: {stone: 125, flint: 5, thatch: 65, wood: 20, hide: 40}, station: CRAFTING_TABLE, seconds: 35}
-  smithy: {engram: smithy, output: smithy, ingredients: {metal_ingot: 5, stone: 50, wood: 30, hide: 20}, station: ANVIL, seconds: 35}
+  smithy: {engram: smithy, output: smithy, ingredients: {metal_ingot: 5, stone: 50, wood: 30, hide: 20}, station: BLAST_FURNACE, seconds: 35}
   fabricator: {engram: fabricator, output: fabricator, ingredients: {metal_ingot: 35, crystal: 20, cementing_paste: 50, polymer: 15, electronics: 10}, station: ANVIL, seconds: 60}
   industrial_forge: {engram: industrial_forge, output: industrial_forge, ingredients: {metal_ingot: 250, crystal: 50, polymer: 60, cementing_paste: 40, electronics: 40}, station: SMITHING_TABLE, seconds: 120}
   chemistry_bench: {engram: chemistry_bench, output: chemistry_bench, ingredients: {metal_ingot: 250, crystal: 250, polymer: 100, cementing_paste: 250, electronics: 250}, station: SMITHING_TABLE, seconds: 120}
