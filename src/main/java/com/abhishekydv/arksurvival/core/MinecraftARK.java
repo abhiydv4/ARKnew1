@@ -67,6 +67,8 @@ public final class MinecraftARK extends JavaPlugin {
     public boolean reload() {
         try {
             Settings next = Settings.load(this);
+            // Keep JavaPlugin#getConfig() in sync with the YAML loaded by Settings.
+            reloadConfig();
             // Refund active crafts while the old item definitions still exist.
             if (crafting != null) crafting.shutdown();
             settings = next;
