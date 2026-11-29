@@ -31,6 +31,18 @@ recipes:
     ingredients: {obsidian: 2, cementing_paste: 2}
     station: SMITHING_TABLE
     seconds: 20
+  cooked_meat:
+    engram: none
+    output: cooked_meat
+    ingredients: {raw_meat: 1}
+    station: CAMPFIRE
+    seconds: 10
+  cooked_prime_meat:
+    engram: none
+    output: cooked_prime_meat
+    ingredients: {prime_meat: 1}
+    station: CAMPFIRE
+    seconds: 18
   narcotic:
     engram: narcotics
     output: narcotic
