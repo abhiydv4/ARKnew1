@@ -458,3 +458,9 @@ creatures:
     entity-type: GHAST
     base-health: 680
     max-level: 150
+  nameless:
+    name: Nameless
+    entity-type: ZOMBIE
+    base-health: 420
+    max-level: 150
+    taming-method: SPECIAL
