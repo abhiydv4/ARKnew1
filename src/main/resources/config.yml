@@ -80,8 +80,19 @@ breeding:
   enabled: true
   search-radius: 6.0
   cooldown-hours: 24.0
-  # Time spent in the owner's inventory while online; no temperature simulation yet.
+  # Time spent in the owner's inventory while online, near an incubator and in suitable conditions.
   incubation-seconds: 300.0
+  # Longer incubation times for special dragon eggs (seconds).
+  species-incubation-seconds:
+    fire_wyvern: 1800.0
+    lightning_wyvern: 1800.0
+    poison_wyvern: 1800.0
+    ice_wyvern: 1800.0
+    tropical_crystal_wyvern: 2400.0
+    blood_crystal_wyvern: 2400.0
+    ember_crystal_wyvern: 2400.0
+    voidwyrm: 2700.0
+    water_wyvern: 1800.0
   # First-pass thermal gate: a configurable ambient thermal index derived from combined light, weather, and time at the owner's position.
   # Eggs pause when either value falls outside these ranges.
   temperature-min: 0.25
