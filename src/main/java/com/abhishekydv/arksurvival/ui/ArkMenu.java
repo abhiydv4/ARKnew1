@@ -110,9 +110,14 @@ public final class ArkMenu implements Listener {
                     "Class: " + creature.entityType(),
                     "Base health: " + creature.baseHealth(),
                     "Maximum level: " + creature.maxLevel(),
-                    "Taming: " + (creature.tameable() ? "knockout and food prototype"
-                            : creature.id().equals("dragon_boss") ? "boss encounter; not tameable"
-                            : "species egg incubation; not knockout tameable"),
+                    "Taming: " + switch (creature.tamingMethod()) {
+                        case "KNOCKOUT" -> "knockout + food (prototype implemented)";
+                        case "PASSIVE" -> "passive feeding (planned, not implemented)";
+                        case "EGG_RAISE" -> "egg theft + raising (planned, not implemented)";
+                        case "SPECIAL" -> "special mechanic (planned, not implemented)";
+                        case "BOSS" -> "boss encounter (not tameable)";
+                        default -> "unknown";
+                    },
                     "Visual: vanilla Minecraft entity stand-in",
                     "Saddle: " + (creature.id().contains("wyvern") || creature.id().equals("voidwyrm")
                             ? "bareback mount after raising" : "species saddle where configured"),
