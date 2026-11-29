@@ -55,3 +55,12 @@ abilities:
     cooldown-seconds: 20
     radius: 8.0
     duration-ticks: 60
+
+
+# Basic mounted attack balance. Sneak + swing activates the special ability above.
+# A normal swing attacks hostile mobs and animals in front of the mount.
+combat:
+  parasaur: {damage: 3.0, reach: 3.2, stamina-cost: 3.0, cooldown-ms: 1100}
+  raptor: {damage: 6.0, reach: 3.6, stamina-cost: 4.0, cooldown-ms: 800}
+  trike: {damage: 7.0, reach: 3.8, stamina-cost: 5.0, cooldown-ms: 1100}
+  rex: {damage: 12.0, reach: 4.2, stamina-cost: 7.0, cooldown-ms: 1400}
