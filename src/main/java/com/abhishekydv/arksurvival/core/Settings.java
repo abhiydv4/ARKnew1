@@ -41,6 +41,7 @@ public record Settings(Map<Stat, StatRule> stats, LevelCurve curve, Survival sur
             if (!file.exists()) plugin.saveResource(f, false);
             if (f.equals("config.yml")) migrateLegacyConfig(file);
             if (f.equals("items.yml")) migrateLegacyItemMaterials(file);
+            if (f.equals("creatures.yml")) migrateLegacyCreatureHealth(file);
             YamlConfiguration c = new YamlConfiguration();
             c.load(file);
             y.put(f, c);
@@ -183,6 +184,16 @@ public record Settings(Map<Stat, StatRule> stats, LevelCurve curve, Survival sur
         // Older builds shipped the Rock Drake juvenile food twice. Keep the correct
         // Nameless Venom entry and remove the obsolete raw-meat duplicate.
         String migrated = yaml.replaceAll("(?m)^    rock_drake: \\[raw_meat\\]\\R", "");
+        if (!migrated.equals(yaml)) Files.writeString(file.toPath(), migrated, StandardCharsets.UTF_8);
+    }
+
+
+    private static void migrateLegacyCreatureHealth(File file) throws IOException {
+        String yaml = Files.readString(file.toPath(), StandardCharsets.UTF_8);
+        // CreatureManager clamps effective health to 1024. Normalize older
+        // configs that contain higher prototype values before strict validation.
+        String migrated = yaml.replaceAll("(?m)^(\\s*base-health:\\s*)(?:102[5-9]|10[3-9]\\d|1[1-9]\\d{2,}|[2-9]\\d{3,})(\\s*)$",
+                "$11024$2");
         if (!migrated.equals(yaml)) Files.writeString(file.toPath(), migrated, StandardCharsets.UTF_8);
     }
 
