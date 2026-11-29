@@ -26,6 +26,10 @@ public final class ItemService implements Listener {
     private final NamespacedKey rockDrakeNestKey;
     private final NamespacedKey artifactCacheKey;
     private final NamespacedKey bossAltarKey;
+    private static final Set<String> STATION_ITEMS = Set.of(
+            "campfire", "cooking_pot", "preserving_bin", "refining_forge", "smithy",
+            "fabricator", "industrial_forge", "chemistry_bench", "industrial_grill",
+            "industrial_cooker", "industrial_grinder", "tek_replicator");
 
     public ItemService(MinecraftARK plugin) {
         this.plugin = plugin;
@@ -105,6 +109,9 @@ public final class ItemService implements Listener {
     public void place(BlockPlaceEvent e) {
         String itemId = id(e.getItemInHand());
         if (itemId == null) return;
+        // Crafting stations place as their configured vanilla block stand-ins.
+        // CraftingManager recognizes these block types as station requirements.
+        if (STATION_ITEMS.contains(itemId)) return;
         if (!itemId.equals("egg_incubator") && !itemId.equals("wyvern_nest") && !itemId.equals("rock_drake_nest") && !itemId.equals("artifact_cache") && !itemId.equals("boss_altar")) {
             e.setCancelled(true);
             return;
