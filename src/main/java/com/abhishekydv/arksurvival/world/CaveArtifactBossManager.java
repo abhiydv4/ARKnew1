@@ -4,6 +4,7 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
+import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Barrel;
 import org.bukkit.block.Block;
@@ -23,6 +24,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class CaveArtifactBossManager implements Listener {
     private final MinecraftARK plugin;
     private final NamespacedKey cacheKey, cacheReadyKey, altarKey, altarReadyKey, bossKey, bossTierKey, bossExpiryKey;
+    private long nextNaturalCacheAt;
     public CaveArtifactBossManager(MinecraftARK plugin) {
         this.plugin=plugin;
         cacheKey=new NamespacedKey(plugin,"artifact_cache");
@@ -32,6 +34,7 @@ public final class CaveArtifactBossManager implements Listener {
         bossKey=new NamespacedKey(plugin,"ark_boss_encounter");
         bossTierKey=new NamespacedKey(plugin,"ark_boss_tier");
         bossExpiryKey=new NamespacedKey(plugin,"ark_boss_expires_at");
+        nextNaturalCacheAt=System.currentTimeMillis()+Math.max(60L,plugin.getConfig().getLong("cave-artifacts.natural-spawn-interval-seconds",1800L))*1000L;
     }
     @EventHandler(ignoreCancelled=true)
     public void interact(PlayerInteractEvent event) {
@@ -101,6 +104,54 @@ public final class CaveArtifactBossManager implements Listener {
             Long expires=entity.getPersistentDataContainer().get(bossExpiryKey,PersistentDataType.LONG);
             if(expires!=null&&expires<=now){entity.remove();world.getPlayers().forEach(p->p.sendMessage(Component.text("The boss encounter timed out and the creature vanished.")));}
         }
+        if(plugin.getConfig().getBoolean("cave-artifacts.natural-spawn-enabled",true)&&now>=nextNaturalCacheAt){
+            long interval=Math.max(60L,plugin.getConfig().getLong("cave-artifacts.natural-spawn-interval-seconds",1800L));
+            nextNaturalCacheAt=now+(spawnNaturalCache()?interval*1000L:30_000L);
+        }
+    }
+
+    /** Periodically places a relic cache in a dark, naturally enclosed Overworld cave near an underground player. */
+    private boolean spawnNaturalCache() {
+        List<Player> candidates=Bukkit.getOnlinePlayers().stream()
+                .filter(p->p.getWorld().getEnvironment()==World.Environment.NORMAL)
+                .filter(p->p.getLocation().getBlockY()<=plugin.getConfig().getInt("cave-artifacts.natural-spawn-max-player-y",48))
+                .filter(p->p.getLocation().getBlock().getLightLevel()<=7).toList();
+        if(candidates.isEmpty())return false;
+        Player target=candidates.get(ThreadLocalRandom.current().nextInt(candidates.size()));
+        World world=target.getWorld();
+        int minRadius=Math.max(4,plugin.getConfig().getInt("cave-artifacts.natural-spawn-radius-min",8));
+        int maxRadius=Math.max(minRadius,plugin.getConfig().getInt("cave-artifacts.natural-spawn-radius-max",24));
+        int vertical=Math.max(3,plugin.getConfig().getInt("cave-artifacts.natural-spawn-vertical-range",10));
+        int minY=Math.max(world.getMinHeight()+4,target.getLocation().getBlockY()-vertical);
+        int maxY=Math.min(Math.min(48,world.getMaxHeight()-3),target.getLocation().getBlockY()+vertical);
+        if(maxY<minY)return false;
+        for(int attempt=0;attempt<24;attempt++){
+            double angle=ThreadLocalRandom.current().nextDouble(0.0,Math.PI*2.0);
+            int radius=ThreadLocalRandom.current().nextInt(minRadius,maxRadius+1);
+            int x=target.getLocation().getBlockX()+(int)Math.round(Math.cos(angle)*radius);
+            int z=target.getLocation().getBlockZ()+(int)Math.round(Math.sin(angle)*radius);
+            if(!world.isChunkLoaded(x>>4,z>>4))continue;
+            int y=ThreadLocalRandom.current().nextInt(minY,maxY+1);
+            Block floor=world.getBlockAt(x,y-1,z), site=world.getBlockAt(x,y,z), head=world.getBlockAt(x,y+1,z);
+            if(!naturalCaveFloor(floor.getType())||!site.isEmpty()||!head.isEmpty()||site.getLightLevel()>7
+                    ||world.getHighestBlockYAt(x,z)<=y+4)continue;
+            site.setType(Material.BARREL,false);
+            if(!(site.getState() instanceof Barrel barrel)){site.setType(Material.AIR,false);continue;}
+            barrel.getPersistentDataContainer().set(cacheKey,PersistentDataType.BYTE,(byte)1);
+            barrel.update(true,false);
+            target.sendMessage(Component.text("A hidden artifact cache has appeared somewhere nearby in this cave."));
+            return true;
+        }
+        return false;
+    }
+
+    private boolean naturalCaveFloor(Material material) {
+        return switch(material) {
+            case STONE, DEEPSLATE, TUFF, GRANITE, DIORITE, ANDESITE, CALCITE, DRIPSTONE_BLOCK,
+                    COBBLED_DEEPSLATE, POLISHED_DEEPSLATE, DEEPSLATE_BRICKS, DEEPSLATE_TILES,
+                    TUFF_BRICKS, POLISHED_TUFF, MOSS_BLOCK -> true;
+            default -> false;
+        };
     }
     @EventHandler(ignoreCancelled=true)
     public void defeated(EntityDeathEvent event) {

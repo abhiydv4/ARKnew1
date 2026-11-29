@@ -121,3 +121,5 @@ All current balance values are MinecraftARK prototype values unless explicitly v
 - Gamma/Beta/Alpha altar tiers require 3/6/10 configured artifacts respectively. The highest eligible tier is selected automatically; artifacts are consumed only after successful spawn.
 - Boss encounters are marked in entity PDC, limited to one active encounter per world, expire after a configurable timeout, and award configurable loot rolls plus survivor XP to the killer.
 - This milestone does not generate cave terrain, natural cave loot locations, cave creatures, boss arenas, or custom boss AI/models. All current bosses are vanilla Ender Dragon stand-ins. CI validates compilation/package only; live Paper/Geyser gameplay remains untested.
+
+- Extended cave artifacts with periodic natural cache placement near players exploring dark underground Overworld areas. It searches loaded chunks for a low-light air pocket over a natural stone floor and persists the cache marker/cooldown in barrel data. Spawn interval, Y threshold, radius, and vertical range are configurable. Live world-generation and gameplay behavior remain untested.

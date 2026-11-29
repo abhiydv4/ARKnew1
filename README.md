@@ -255,3 +255,5 @@ The plugin uses server-side Paper mechanics and does not require a client-side J
 - The altar selects the highest tier for which the player carries the required artifact set: Gamma (3), Beta (6), or Alpha (10). It consumes the set only after the configured boss creature successfully spawns, persists an altar cooldown, and prevents a second active MinecraftARK boss in the same world.
 - Boss encounters have a configurable timeout and reward rolls/XP. Current boss entities are the configured vanilla Ender Dragon stand-ins, not custom ARK boss models or scripted multi-phase boss AI.
 - Configure `cave-artifacts` and `bosses.tiers` in `config.yml`. Values are MinecraftARK prototype balance, not official ARK requirements or rewards.
+
+- Natural cache spawning now periodically checks for online players underground in dark Overworld caves, then attempts to place a cache on a natural stone floor nearby. Spawn interval, player Y limit, radius, and vertical search range are configurable. This is runtime cave placement, not a custom cave generator or guaranteed spawn.
