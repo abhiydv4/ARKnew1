@@ -84,6 +84,8 @@ public final class TamingManager implements Listener {
         UUID ownerId = owner(entity);
         if (ownerId == null) return;
         Player player = event.getPlayer();
+        // Sneak + right-click is reserved for the breeding interaction.
+        if (player.isSneaking()) return;
         if (!ownerId.equals(player.getUniqueId())) {
             event.setCancelled(true);
             return;
