@@ -193,7 +193,7 @@ public record Settings(Map<Stat, StatRule> stats, LevelCurve curve, Survival sur
         // CreatureManager clamps effective health to 1024. Normalize older
         // configs that contain higher prototype values before strict validation.
         String migrated = yaml.replaceAll("(?m)^(\\s*base-health:\\s*)(?:102[5-9]|10[3-9]\\d|1[1-9]\\d{2,}|[2-9]\\d{3,})(\\s*)$",
-                "$11024$2");
+                "${1}1024${2}");
         if (!migrated.equals(yaml)) Files.writeString(file.toPath(), migrated, StandardCharsets.UTF_8);
     }
 
