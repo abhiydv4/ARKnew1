@@ -135,6 +135,7 @@ public final class TamingManager implements Listener {
 
     /** Applies one configured Narcotic from the player's inventory to a nearby wild creature. */
     public String applyNarcotic(Player player, Entity entity) {
+        if (!canUseTamingAction(player, entity)) return "You must be alive and within 16 blocks of the creature.";
         if (!plugin.creatures().isArkCreature(entity) || !(entity instanceof LivingEntity living)) return "That is not a MinecraftARK creature.";
         if (owner(entity) != null) return "Tamed creatures cannot receive taming Narcotics.";
         if (isKnockedOut(entity)) return "This creature is already unconscious.";
@@ -148,6 +149,7 @@ public final class TamingManager implements Listener {
 
     /** Feeds one preferred food item from inventory to an unconscious wild creature. */
     public String feedPreferred(Player player, Entity entity) {
+        if (!canUseTamingAction(player, entity)) return "You must be alive and within 16 blocks of the creature.";
         if (!plugin.creatures().isArkCreature(entity) || !(entity instanceof LivingEntity living)) return "That is not a MinecraftARK creature.";
         if (owner(entity) != null) return "This creature is already tamed.";
         if (!isKnockedOut(entity)) return "The creature must be unconscious before feeding.";
@@ -178,10 +180,18 @@ public final class TamingManager implements Listener {
             if (living instanceof Mob mob) mob.setAI(true);
             living.customName(net.kyori.adventure.text.Component.text(
                     plugin.creatures().creatureId(entity) + " - " + player.getName()));
+            living.setCustomNameVisible(true);
             return "Creature tamed! Owner: " + player.getName();
         }
         return "Fed " + plugin.creatures().creatureId(entity) + ". Taming: "
                 + String.format(java.util.Locale.ROOT, "%.1f", progress) + "%";
+    }
+
+    private boolean canUseTamingAction(Player player, Entity entity) {
+        return player != null && player.isOnline() && !player.isDead()
+                && entity != null && entity.isValid()
+                && player.getWorld().equals(entity.getWorld())
+                && entity.getLocation().distanceSquared(player.getLocation()) <= 16.0 * 16.0;
     }
 
     private void consumeMaterial(Player player, Material material, int amount) {
