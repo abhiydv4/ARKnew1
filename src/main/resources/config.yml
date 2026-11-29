@@ -3,3 +3,19 @@
 gather-xp: 2
 # Weight of one ordinary (vanilla) item.
 vanilla-item-weight: 0.1
+
+# Experimental taming balance. These are MinecraftARK defaults, not official ARK values.
+taming:
+  knockout-torpor: 30.0
+  torpor-per-damage: 1.5
+  torpor-drain-per-second: 0.25
+  narcotic-torpor: 20.0
+  food-progress: 10.0
+  # Empty/missing list falls back to vanilla sweet berries.
+  # Values are custom item IDs from items.yml.
+  food-preferences:
+    dodo: [narcoberry]
+    parasaur: [narcoberry]
+    raptor: [raw_meat]
+    trike: [narcoberry]
+    rex: [raw_meat]
