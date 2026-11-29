@@ -18,6 +18,7 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.SkullMeta;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -112,7 +113,7 @@ public final class ArkMenu implements Listener {
         inv.setItem(37, item(Material.COMPASS, "RESOURCES", List.of("Crafting materials and gathered resources")));
 
         // Center: survivor preview and equipment summary.
-        inv.setItem(13, item(Material.PLAYER_HEAD, p.getName(), List.of(
+        inv.setItem(13, survivorHead(p, List.of(
                 "SURVIVOR  |  LEVEL " + profile.level,
                 "XP: " + profile.xp,
                 "Stat points: " + profile.statPoints,
@@ -416,6 +417,31 @@ public final class ArkMenu implements Listener {
                 }
             }
             case "player-inventory" -> {
+                if (event.getSlot() >= 20 && event.getSlot() <= 23) {
+                    int armorIndex = event.getSlot() - 20;
+                    ItemStack[] armor = p.getInventory().getArmorContents();
+                    ItemStack equipped = armor[armorIndex];
+                    if (equipped != null && !equipped.getType().isAir()) {
+                        Map<Integer, ItemStack> leftovers = p.getInventory().addItem(equipped.clone());
+                        if (!leftovers.isEmpty()) p.sendMessage(Component.text("Your backpack is full."));
+                        else {
+                            armor[armorIndex] = null;
+                            p.getInventory().setArmorContents(armor);
+                        }
+                    }
+                    openPlayerInventory(p);
+                    return;
+                }
+                if (event.getSlot() == 24) {
+                    ItemStack offhand = p.getInventory().getItemInOffHand();
+                    if (!offhand.getType().isAir()) {
+                        Map<Integer, ItemStack> leftovers = p.getInventory().addItem(offhand.clone());
+                        if (!leftovers.isEmpty()) p.sendMessage(Component.text("Your backpack is full."));
+                        else p.getInventory().setItemInOffHand(null);
+                    }
+                    openPlayerInventory(p);
+                    return;
+                }
                 switch (event.getSlot()) {
                     case 10 -> openInventoryCategory(p, "resource");
                     case 19 -> openInventoryCategory(p, "armor");
@@ -530,6 +556,16 @@ public final class ArkMenu implements Listener {
             }
             default -> { }
         }
+    }
+
+    private ItemStack survivorHead(Player player, List<String> lore) {
+        ItemStack head = new ItemStack(Material.PLAYER_HEAD);
+        SkullMeta meta = (SkullMeta) head.getItemMeta();
+        meta.setOwningPlayer(player);
+        meta.displayName(Component.text(player.getName()));
+        meta.lore(lore.stream().map(Component::text).toList());
+        head.setItemMeta(meta);
+        return head;
     }
 
     private static ItemStack item(Material material, String name, List<String> lore) {
