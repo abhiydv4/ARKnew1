@@ -85,7 +85,7 @@ public final class ArkMenu implements Listener {
         p.openInventory(inv);
     }
 
-    private void openRecipes(Player p) {
+    private void openCreatures(Player p) {\n        MenuHolder holder = new MenuHolder("creatures");\n        Inventory inv = Bukkit.createInventory(holder, 54, Component.text("ARK Creatures"));\n        holder.inventory = inv;\n        int slot = 0;\n        for (var creature : plugin.settings().creatures().values()) {\n            inv.setItem(slot++, item(Material.BONE, creature.name(), List.of(\n                    "Class: " + creature.entityType(),\n                    "Base health: " + creature.baseHealth(),\n                    "Maximum level: " + creature.maxLevel(),\n                    "Taming: coming in a later milestone")));\n            if (slot >= 45) break;\n        }\n        inv.setItem(49, item(Material.ARROW, "Back", List.of("Return to the main menu")));\n        p.openInventory(inv);\n    }\n\n    private void openRecipes(Player p) {
         MenuHolder holder = new MenuHolder("recipes");
         Inventory inv = Bukkit.createInventory(holder, 54, Component.text("ARK Crafting"));
         holder.inventory = inv;
@@ -133,7 +133,7 @@ public final class ArkMenu implements Listener {
                     openEngrams(p);
                 }
             }
-            case "recipes" -> {
+            case "creatures" -> { if (event.getSlot() == 49) openHome(p); }\n            case "recipes" -> {
                 if (event.getSlot() == 49) { openHome(p); return; }
                 String id = name;
                 if (plugin.settings().recipes().containsKey(id)) plugin.crafting().start(p, id);
