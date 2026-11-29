@@ -3,7 +3,7 @@ name: MinecraftARK Build
 on:
   workflow_dispatch:
   push:
-    branches: [main, migration/paper-26.2-java25, feature/ark-style-ui, feature/creature-persistence]
+    branches: [main, migration/paper-26.2-java25, feature/ark-style-ui, feature/creature-persistence, feature/ark-taming-foundation]
 
 permissions:
   contents: read
