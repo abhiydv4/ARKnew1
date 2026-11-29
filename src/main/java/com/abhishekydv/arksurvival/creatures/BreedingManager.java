@@ -6,6 +6,8 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
@@ -33,6 +35,7 @@ public final class BreedingManager implements Listener {
     private final NamespacedKey eggLevelBKey;
     private final NamespacedKey eggOwnerKey;
     private final NamespacedKey eggProgressKey;
+    private final NamespacedKey offspringBornAtKey;
 
     public BreedingManager(MinecraftARK plugin) {
         this.plugin = plugin;
@@ -44,6 +47,7 @@ public final class BreedingManager implements Listener {
         eggLevelBKey = new NamespacedKey(plugin, "egg_parent_level_b");
         eggOwnerKey = new NamespacedKey(plugin, "egg_owner");
         eggProgressKey = new NamespacedKey(plugin, "egg_incubation_seconds");
+        offspringBornAtKey = new NamespacedKey(plugin, "offspring_born_at");
     }
 
     /** Sneak + right-click one owned creature to pair it with a nearby compatible creature. */
@@ -160,9 +164,44 @@ public final class BreedingManager implements Listener {
                     continue;
                 }
                 plugin.taming().setOwner(baby, player.getUniqueId());
+                baby.getPersistentDataContainer().set(offspringBornAtKey, PersistentDataType.LONG, System.currentTimeMillis());
+                if (baby instanceof LivingEntity living) {
+                    var scale = living.getAttribute(Attribute.SCALE);
+                    if (scale != null) scale.setBaseValue(0.60);
+                    living.customName(Component.text("Juvenile " + species + " Lv. " + inheritedLevel));
+                    living.setCustomNameVisible(true);
+                }
                 player.getInventory().setItem(slot, null);
                 player.sendMessage(Component.text("Your " + species + " egg hatched! A level " + inheritedLevel
                         + " offspring has joined your tamed creatures."));
+            }
+        }
+    }
+
+    /** Grows hatched creatures from a smaller scale to adult size; birth timestamps survive restarts. */
+    public void tickGrowth() {
+        long now = System.currentTimeMillis();
+        double durationMillis = Math.max(1.0,
+                plugin.getConfig().getDouble("breeding.growth-seconds", 1800.0) * 1000.0);
+        for (var world : plugin.getServer().getWorlds()) {
+            for (Entity entity : world.getEntities()) {
+                if (!plugin.creatures().isArkCreature(entity) || !(entity instanceof LivingEntity living)) continue;
+                Long bornAt = entity.getPersistentDataContainer().get(offspringBornAtKey, PersistentDataType.LONG);
+                if (bornAt == null) continue;
+                double progress = Math.max(0.0, Math.min(1.0, (now - bornAt) / durationMillis));
+                var scale = living.getAttribute(Attribute.SCALE);
+                if (scale != null) scale.setBaseValue(0.60 + 0.40 * progress);
+                String species = plugin.creatures().creatureId(entity);
+                int level = plugin.creatures().level(entity);
+                var definition = plugin.settings().creatures().get(species.toLowerCase(java.util.Locale.ROOT));
+                String displayName = definition == null ? species : definition.name();
+                living.customName(Component.text((progress >= 1.0 ? displayName : "Juvenile " + displayName)
+                        + " Lv. " + level));
+                living.setCustomNameVisible(true);
+                if (progress >= 1.0) {
+                    entity.getPersistentDataContainer().remove(offspringBornAtKey);
+                    if (scale != null) scale.setBaseValue(1.0);
+                }
             }
         }
     }
