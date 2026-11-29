@@ -89,3 +89,7 @@ All current balance values are MinecraftARK prototype values unless explicitly v
 
 ## Creature encumbrance update
 - Mounted movement now applies a configurable encumbrance penalty based on stored cargo: by default, speed starts falling above 50% capacity and is reduced by up to 40% at full capacity, including configured ground and flying mounts. The Creature Detail menu displays current stored weight versus species capacity. Live Paper and Bedrock testing remains outstanding.
+
+
+## Creature storage safety update
+- Creature storage now prevents simultaneous access sessions for the same creature. The inventory is rechecked at close so over-capacity changes cannot be saved by closing the menu before the next-tick validation. Live Paper testing remains required.
