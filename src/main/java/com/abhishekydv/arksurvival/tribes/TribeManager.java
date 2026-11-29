@@ -136,6 +136,12 @@ public final class TribeManager {
         String leader=Optional.ofNullable(Bukkit.getOfflinePlayer(t.leader).getName()).orElse("Unknown");
         return "Tribe: "+t.name+" | Leader: "+leader+" | Members ("+t.members.size()+"): "+String.join(", ",names);
     }
+    public boolean sameTribe(UUID first, UUID second) {
+        if (first == null || second == null) return false;
+        String firstTribe = membership.get(first);
+        return firstTribe != null && firstTribe.equals(membership.get(second));
+    }
+
     public List<String> onlineMemberNames(Player p) {
         Tribe t=tribe(p.getUniqueId()); if(t==null)return List.of();
         return t.members.stream().map(Bukkit::getPlayer).filter(Objects::nonNull).map(Player::getName).toList();
