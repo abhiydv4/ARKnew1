@@ -10,6 +10,8 @@ items:
   metal_ingot: {name: "Metal Ingot", material: IRON_INGOT, weight: 0.8, stack-size: 64, rarity: uncommon, category: resource, description: "Refined metal"}
   crystal: {name: "Crystal", material: QUARTZ, weight: 0.5, stack-size: 64, rarity: uncommon, category: resource, description: "Clear crystal"}
   obsidian: {name: "ARK Obsidian", material: OBSIDIAN, weight: 1.0, stack-size: 64, rarity: rare, category: resource, description: "Volcanic glass"}
+  chitin: {name: "Chitin", material: PRISMARINE_SHARD, weight: 0.1, stack-size: 100, rarity: common, category: resource, description: "Hard shell material harvested from arthropods"}
+  keratin: {name: "Keratin", material: BONE, weight: 0.1, stack-size: 100, rarity: common, category: resource, description: "Hard structural material harvested from horns and shells"}
   cementing_paste: {name: "Cementing Paste", material: SLIME_BALL, weight: 0.1, stack-size: 99, rarity: uncommon, category: component, description: "Binding paste"}
   polymer: {name: "Polymer", material: PAPER, weight: 0.1, stack-size: 99, rarity: rare, category: component, description: "Synthetic material"}
 
