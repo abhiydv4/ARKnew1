@@ -36,8 +36,12 @@ public final class SurvivalTask implements Runnable, Listener {
             if (d.water <= 0 && cfg.dehydrationDamage() > 0) p.damage(cfg.dehydrationDamage());
 
             double max = plugin.players().value(p, Stat.STAMINA);
-            d.stamina = p.isSprinting() ? Math.max(0, d.stamina - cfg.sprintCost())
-                    : Math.min(max, d.stamina + cfg.staminaRegen());
+            boolean ridingArkCreature = p.getVehicle() != null
+                    && plugin.creatures().isArkCreature(p.getVehicle());
+            if (!ridingArkCreature) {
+                d.stamina = p.isSprinting() ? Math.max(0, d.stamina - cfg.sprintCost())
+                        : Math.min(max, d.stamina + cfg.staminaRegen());
+            }
             if (d.stamina <= 0) p.setSprinting(false);
 
             double weight = WeightRules.speedFactor(plugin.items().carriedWeight(p),
