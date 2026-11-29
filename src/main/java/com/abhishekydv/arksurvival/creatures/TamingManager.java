@@ -62,7 +62,7 @@ public final class TamingManager implements Listener {
     public void onCreatureDamaged(EntityDamageEvent event) {
         Entity entity = event.getEntity();
         if (!plugin.creatures().isArkCreature(entity) || !(entity instanceof LivingEntity living)) return;
-        if (isKnockedOut(entity) || owner(entity) != null) return;
+        if (!isTameable(entity) || isKnockedOut(entity) || owner(entity) != null) return;
 
         double torpor = Math.max(0, get(entity, torporKey) + event.getFinalDamage() * plugin.getConfig().getDouble("taming.torpor-per-damage", 1.5));
         set(entity, torporKey, torpor);
@@ -81,6 +81,7 @@ public final class TamingManager implements Listener {
         if (event.getHand() != EquipmentSlot.HAND) return;
         Entity entity = event.getRightClicked();
         if (!plugin.creatures().isArkCreature(entity)) return;
+        if (!isTameable(entity)) return;
         UUID ownerId = owner(entity);
         if (ownerId == null) return;
         Player player = event.getPlayer();
@@ -131,6 +132,12 @@ public final class TamingManager implements Listener {
         if (!plugin.creatures().isArkCreature(mount) || !(event.getDismounted() instanceof Player rider)) return;
         if (!rider.getUniqueId().equals(owner(mount))) return;
         if (mount instanceof Mob mob) mob.setAI(isFollowing(mount));
+    }
+
+    private boolean isTameable(Entity entity) {
+        String id = plugin.creatures().creatureId(entity);
+        var definition = id == null ? null : plugin.settings().creatures().get(id);
+        return definition != null && definition.tameable();
     }
 
     private String saddleFor(String creatureId) {
@@ -214,6 +221,7 @@ public final class TamingManager implements Listener {
     public String applyNarcotic(Player player, Entity entity) {
         if (!canUseTamingAction(player, entity)) return "You must be alive and within 16 blocks of the creature.";
         if (!plugin.creatures().isArkCreature(entity) || !(entity instanceof LivingEntity living)) return "That is not a MinecraftARK creature.";
+        if (!isTameable(entity)) return "This species cannot be tamed with the current knockout method.";
         if (owner(entity) != null) return "Tamed creatures cannot receive taming Narcotics.";
         if (isKnockedOut(entity)) return "This creature is already unconscious.";
         if (plugin.items().count(player, "narcotic") < 1) return "You need one Narcotic in your inventory.";
