@@ -39,6 +39,10 @@ public final class BreedingManager implements Listener {
     private final NamespacedKey imprintProgressKey;
     private final NamespacedKey imprintCooldownKey;
     private final NamespacedKey imprintBonusKey;
+    private final NamespacedKey mutationCountKey;
+    private final NamespacedKey mutationTraitKey;
+    private final NamespacedKey eggMutationTraitKey;
+    private final NamespacedKey eggMutationCountKey;
 
     public BreedingManager(MinecraftARK plugin) {
         this.plugin = plugin;
@@ -54,6 +58,10 @@ public final class BreedingManager implements Listener {
         imprintProgressKey = new NamespacedKey(plugin, "imprint_progress");
         imprintCooldownKey = new NamespacedKey(plugin, "imprint_cooldown_until");
         imprintBonusKey = new NamespacedKey(plugin, "imprint_bonus_applied");
+        mutationCountKey = new NamespacedKey(plugin, "creature_mutation_count");
+        mutationTraitKey = new NamespacedKey(plugin, "creature_mutation_trait");
+        eggMutationTraitKey = new NamespacedKey(plugin, "egg_mutation_trait");
+        eggMutationCountKey = new NamespacedKey(plugin, "egg_mutation_count");
     }
 
     /** Sneak + right-click one owned creature to pair it with a nearby compatible creature. */
@@ -170,7 +178,27 @@ public final class BreedingManager implements Listener {
                     continue;
                 }
                 plugin.taming().setOwner(baby, player.getUniqueId());
-                baby.getPersistentDataContainer().set(offspringBornAtKey, PersistentDataType.LONG, System.currentTimeMillis());
+                var babyData = baby.getPersistentDataContainer();
+                babyData.set(offspringBornAtKey, PersistentDataType.LONG, System.currentTimeMillis());
+                Integer inheritedMutations = data.get(eggMutationCountKey, PersistentDataType.INTEGER);
+                String mutationTrait = data.get(eggMutationTraitKey, PersistentDataType.STRING);
+                babyData.set(mutationCountKey, PersistentDataType.INTEGER, inheritedMutations == null ? 0 : inheritedMutations);
+                if (mutationTrait != null && !mutationTrait.equals("NONE")) {
+                    babyData.set(mutationTraitKey, PersistentDataType.STRING, mutationTrait);
+                    if (baby instanceof LivingEntity mutated) {
+                        if (mutationTrait.equals("HEALTH")) {
+                            var attribute = mutated.getAttribute(Attribute.MAX_HEALTH);
+                            if (attribute != null) {
+                                attribute.setBaseValue(Math.min(1024.0, attribute.getBaseValue() * 1.10));
+                                mutated.setHealth(attribute.getBaseValue());
+                            }
+                        } else if (mutationTrait.equals("DAMAGE")) {
+                            var attribute = mutated.getAttribute(Attribute.ATTACK_DAMAGE);
+                            if (attribute != null) attribute.setBaseValue(attribute.getBaseValue() * 1.10);
+                        }
+                    }
+                    player.sendMessage(Component.text("A genetic mutation was inherited: " + mutationTrait.toLowerCase(java.util.Locale.ROOT) + "."));
+                }
                 if (baby instanceof LivingEntity living) {
                     var scale = living.getAttribute(Attribute.SCALE);
                     if (scale != null) scale.setBaseValue(0.60);
@@ -287,6 +315,21 @@ public final class BreedingManager implements Listener {
         data.set(eggLevelBKey, PersistentDataType.INTEGER, plugin.creatures().level(b));
         data.set(eggOwnerKey, PersistentDataType.STRING, player.getUniqueId().toString());
         data.set(eggProgressKey, PersistentDataType.DOUBLE, 0.0);
+        int mutationsA = a.getPersistentDataContainer().getOrDefault(mutationCountKey, PersistentDataType.INTEGER, 0);
+        int mutationsB = b.getPersistentDataContainer().getOrDefault(mutationCountKey, PersistentDataType.INTEGER, 0);
+        int inheritedMutations = mutationsA + mutationsB;
+        String mutationTrait = "NONE";
+        double mutationChance = Math.max(0.0, Math.min(100.0,
+                plugin.getConfig().getDouble("breeding.mutation-chance-percent", 2.5)));
+        if (inheritedMutations < Math.max(0, plugin.getConfig().getInt("breeding.max-lineage-mutations", 20))
+                && java.util.concurrent.ThreadLocalRandom.current().nextDouble(100.0) < mutationChance) {
+            inheritedMutations++;
+            mutationTrait = java.util.concurrent.ThreadLocalRandom.current().nextBoolean() ? "HEALTH" : "DAMAGE";
+        }
+        data.set(eggMutationCountKey, PersistentDataType.INTEGER, inheritedMutations);
+        data.set(eggMutationTraitKey, PersistentDataType.STRING, mutationTrait);
+        lore.add(Component.text("Mutation count: " + inheritedMutations + (mutationTrait.equals("NONE") ? "" : " (new " + mutationTrait.toLowerCase(java.util.Locale.ROOT) + " mutation)")));
+        meta.lore(lore);
         egg.setItemMeta(meta);
         return egg;
     }
