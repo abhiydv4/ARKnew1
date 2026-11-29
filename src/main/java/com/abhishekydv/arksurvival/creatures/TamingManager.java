@@ -30,6 +30,7 @@ public final class TamingManager implements Listener {
     private final MinecraftARK plugin;
     private final NamespacedKey torporKey;
     private final NamespacedKey tameProgressKey;
+    private final NamespacedKey tameEffectivenessKey;
     private final NamespacedKey ownerKey;
     private final NamespacedKey followKey;
 
@@ -37,6 +38,7 @@ public final class TamingManager implements Listener {
         this.plugin = plugin;
         this.torporKey = new NamespacedKey(plugin, "torpor");
         this.tameProgressKey = new NamespacedKey(plugin, "tame_progress");
+        this.tameEffectivenessKey = new NamespacedKey(plugin, "tame_effectiveness");
         this.ownerKey = new NamespacedKey(plugin, "tamed_by");
         this.followKey = new NamespacedKey(plugin, "follow_owner");
     }
@@ -113,6 +115,10 @@ public final class TamingManager implements Listener {
 
         double progress = Math.min(100.0, get(entity, tameProgressKey) + plugin.getConfig().getDouble("taming.food-progress", 10.0));
         set(entity, tameProgressKey, progress);
+        double effectiveness = get(entity, tameEffectivenessKey);
+        if (!entity.getPersistentDataContainer().has(tameEffectivenessKey, PersistentDataType.DOUBLE)) effectiveness = 100.0;
+        effectiveness = Math.max(0.0, effectiveness - plugin.getConfig().getDouble("taming.effectiveness-loss-per-feed", 0.5));
+        set(entity, tameEffectivenessKey, effectiveness);
         event.getPlayer().sendMessage(net.kyori.adventure.text.Component.text(
                 "Taming " + plugin.creatures().creatureId(entity) + ": " + (int) progress + "%"));
 
@@ -196,6 +202,12 @@ public final class TamingManager implements Listener {
 
     public double progress(Entity entity) {
         return get(entity, tameProgressKey);
+    }
+
+    /** Prototype quality indicator; food penalties are configurable and are not official ARK balance. */
+    public double effectiveness(Entity entity) {
+        if (!entity.getPersistentDataContainer().has(tameEffectivenessKey, PersistentDataType.DOUBLE)) return 100.0;
+        return Math.max(0.0, Math.min(100.0, get(entity, tameEffectivenessKey)));
     }
 
     public boolean isKnockedOut(Entity entity) {
