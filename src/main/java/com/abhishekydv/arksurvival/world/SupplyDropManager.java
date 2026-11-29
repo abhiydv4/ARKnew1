@@ -99,7 +99,7 @@ public final class SupplyDropManager implements Listener {
         });
         if (changed) save();
         if (!plugin.getConfig().getBoolean("supply-drops.enabled", true) || now < nextSpawnAt) return;
-        if (spawn()) nextSpawnAt = now + intervalMillis();
+        nextSpawnAt = now + (spawn() ? intervalMillis() : 30_000L);
     }
 
     public boolean spawnNow() { return spawn(); }
