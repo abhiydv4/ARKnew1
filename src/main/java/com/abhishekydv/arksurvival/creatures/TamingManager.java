@@ -9,6 +9,10 @@ import org.bukkit.entity.Mob;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
+import org.bukkit.projectiles.ProjectileSource;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.persistence.PersistentDataType;
@@ -36,6 +40,18 @@ public final class TamingManager implements Listener {
     }
 
     @EventHandler(ignoreCancelled = true)
+    public void protectTamedFromOtherPlayers(EntityDamageByEntityEvent event) {
+        UUID ownerId = owner(event.getEntity());
+        if (ownerId == null) return;
+        Player attacker = event.getDamager() instanceof Player p ? p : null;
+        if (event.getDamager() instanceof Projectile projectile) {
+            ProjectileSource shooter = projectile.getShooter();
+            if (shooter instanceof Player p) attacker = p;
+        }
+        if (attacker != null && !ownerId.equals(attacker.getUniqueId())) event.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
     public void onCreatureDamaged(EntityDamageEvent event) {
         Entity entity = event.getEntity();
         if (!plugin.creatures().isArkCreature(entity) || !(entity instanceof LivingEntity living)) return;
@@ -56,7 +72,12 @@ public final class TamingManager implements Listener {
     public void onFeed(PlayerInteractEntityEvent event) {
         if (event.getHand() != EquipmentSlot.HAND) return;
         Entity entity = event.getRightClicked();
-        if (!plugin.creatures().isArkCreature(entity) || owner(entity) != null) return;
+        if (!plugin.creatures().isArkCreature(entity)) return;
+        UUID ownerId = owner(entity);
+        if (ownerId != null) {
+            if (!ownerId.equals(event.getPlayer().getUniqueId())) event.setCancelled(true);
+            return;
+        }
         if (!(entity instanceof LivingEntity living)) return;
 
         var hand = event.getPlayer().getInventory().getItemInMainHand();
