@@ -275,3 +275,10 @@ The plugin uses server-side Paper mechanics and does not require a client-side J
 - Configure diets under `breeding.juvenile-foods`; the default accepts Raw Meat or Narcoberry, with species overrides for selected carnivores and herbivores.
 - If the food timer expires, growth pauses and the juvenile name displays `needs food`. It does not currently starve or die.
 - This is a gameplay foundation. Full ARK baby care, species-specific maturation rates, cuddle requests, and imprint multipliers remain planned.
+
+### ARK-specific juvenile food
+
+- Wyvern-line juveniles (including Crystal Wyverns and Voidwyrm) require the custom `wyvern_milk` item by default.
+- Rock Drake juveniles require `nameless_venom`.
+- Alpha Fire Wyvern and Alpha Blood Crystal Wyvern deaths drop a small prototype amount of Wyvern Milk. Nameless deaths drop Nameless Venom.
+- These are configurable gameplay drops and prototype quantities. The custom items currently use vanilla material stand-ins; custom models and full ARK acquisition rules are part of later balancing and resource-pack work.
