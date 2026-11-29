@@ -77,7 +77,7 @@ creatures:
     entity-type: PHANTOM
     base-health: 850
     max-level: 150
-    tameable: false
+    taming-method: EGG_RAISE
   managarmr:
     name: Managarmr
     entity-type: POLAR_BEAR
@@ -89,185 +89,182 @@ creatures:
     entity-type: PHANTOM
     base-health: 900
     max-level: 150
-    tameable: false
+    taming-method: EGG_RAISE
   lightning_wyvern:
     name: Lightning Wyvern
     entity-type: PHANTOM
     base-health: 900
     max-level: 150
-    tameable: false
+    taming-method: EGG_RAISE
   poison_wyvern:
     name: Poison Wyvern
     entity-type: PHANTOM
     base-health: 900
     max-level: 150
-    tameable: false
+    taming-method: EGG_RAISE
   ice_wyvern:
     name: Ice Wyvern
     entity-type: PHANTOM
     base-health: 900
     max-level: 150
-    tameable: false
+    taming-method: EGG_RAISE
   tropical_crystal_wyvern:
     name: Tropical Crystal Wyvern
     entity-type: PHANTOM
     base-health: 1000
     max-level: 150
-    tameable: false
+    taming-method: EGG_RAISE
   blood_crystal_wyvern:
     name: Blood Crystal Wyvern
     entity-type: PHANTOM
     base-health: 1000
     max-level: 150
-    tameable: false
+    taming-method: EGG_RAISE
   ember_crystal_wyvern:
     name: Ember Crystal Wyvern
     entity-type: PHANTOM
     base-health: 1000
     max-level: 150
-    tameable: false
+    taming-method: EGG_RAISE
   voidwyrm:
     name: Voidwyrm
     entity-type: PHANTOM
     base-health: 1100
     max-level: 150
-    tameable: false
+    taming-method: EGG_RAISE
   water_wyvern:
     name: Water Wyvern
     entity-type: PHANTOM
     base-health: 950
     max-level: 150
-    tameable: false
+    taming-method: EGG_RAISE
   dragon_boss:
     name: Dragon Boss
     entity-type: ENDER_DRAGON
     base-health: 1024
     max-level: 1
-    tameable: false
-
+    taming-method: BOSS
   wyvern:
     name: Wyvern
     entity-type: PHANTOM
     base-health: 900
     max-level: 150
-    tameable: false
+    taming-method: EGG_RAISE
   forest_wyvern:
     name: Forest Wyvern
     entity-type: PHANTOM
     base-health: 950
     max-level: 150
-    tameable: false
+    taming-method: EGG_RAISE
   corrupted_wyvern:
     name: Corrupted Wyvern
     entity-type: PHANTOM
     base-health: 950
     max-level: 150
-    tameable: false
+    taming-method: EGG_RAISE
   brute_fire_wyvern:
     name: Brute Fire Wyvern
     entity-type: PHANTOM
     base-health: 1100
     max-level: 150
-    tameable: false
+    taming-method: EGG_RAISE
   alpha_fire_wyvern:
     name: Alpha Fire Wyvern
     entity-type: PHANTOM
     base-health: 1024
     max-level: 150
-    tameable: false
+    taming-method: EGG_RAISE
   alpha_blood_crystal_wyvern:
     name: Alpha Blood Crystal Wyvern
     entity-type: PHANTOM
     base-health: 1024
     max-level: 150
-    tameable: false
+    taming-method: EGG_RAISE
   lightning_fire_wyvern:
     name: Lightning Fire Wyvern
     entity-type: PHANTOM
     base-health: 950
     max-level: 150
-    tameable: false
+    taming-method: EGG_RAISE
   bone_fire_wyvern:
     name: Bone Fire Wyvern
     entity-type: PHANTOM
     base-health: 950
     max-level: 150
-    tameable: false
+    taming-method: EGG_RAISE
   zombie_fire_wyvern:
     name: Zombie Fire Wyvern
     entity-type: PHANTOM
     base-health: 900
     max-level: 150
-    tameable: false
+    taming-method: EGG_RAISE
   zombie_lightning_wyvern:
     name: Zombie Lightning Wyvern
     entity-type: PHANTOM
     base-health: 900
     max-level: 150
-    tameable: false
+    taming-method: EGG_RAISE
   zombie_poison_wyvern:
     name: Zombie Poison Wyvern
     entity-type: PHANTOM
     base-health: 900
     max-level: 150
-    tameable: false
+    taming-method: EGG_RAISE
   dodo_wyvern:
     name: Dodo Wyvern
     entity-type: ENDER_DRAGON
     base-health: 1024
     max-level: 150
-    tameable: false
+    taming-method: EGG_RAISE
   crystal_wyvern_queen:
     name: Crystal Wyvern Queen
     entity-type: ENDER_DRAGON
     base-health: 1024
     max-level: 150
-    tameable: false
-
+    taming-method: BOSS
   skeletal_fire_wyvern:
     name: Skeletal Fire Wyvern
     entity-type: PHANTOM
     base-health: 950
     max-level: 150
-    tameable: false
+    taming-method: EGG_RAISE
   dragon_boss_gamma:
     name: Dragon Boss Gamma
     entity-type: ENDER_DRAGON
     base-health: 1024
     max-level: 1
-    tameable: false
+    taming-method: BOSS
   dragon_boss_beta:
     name: Dragon Boss Beta
     entity-type: ENDER_DRAGON
     base-health: 1024
     max-level: 1
-    tameable: false
+    taming-method: BOSS
   dragon_boss_alpha:
     name: Dragon Boss Alpha
     entity-type: ENDER_DRAGON
     base-health: 1024
     max-level: 1
-    tameable: false
+    taming-method: BOSS
   crystal_wyvern_queen_gamma:
     name: Crystal Wyvern Queen Gamma
     entity-type: ENDER_DRAGON
     base-health: 1024
     max-level: 1
-    tameable: false
+    taming-method: BOSS
   crystal_wyvern_queen_beta:
     name: Crystal Wyvern Queen Beta
     entity-type: ENDER_DRAGON
     base-health: 1024
     max-level: 1
-    tameable: false
+    taming-method: BOSS
   crystal_wyvern_queen_alpha:
     name: Crystal Wyvern Queen Alpha
     entity-type: ENDER_DRAGON
     base-health: 1024
     max-level: 1
-    tameable: false
-
-  # ARK creature roster expansion batch 1.
+    taming-method: BOSS
+# ARK creature roster expansion batch 1.
   # These entries use temporary vanilla entity stand-ins and prototype health values.
   # They are not custom models, official ARK stat values, or final movement/taming implementations.
   allosaurus:
@@ -360,7 +357,7 @@ creatures:
     entity-type: HORSE
     base-health: 280
     max-level: 150
-    tameable: false
+    taming-method: PASSIVE
   gallimimus:
     name: Gallimimus
     entity-type: HORSE
@@ -401,7 +398,7 @@ creatures:
     entity-type: IRON_GOLEM
     base-health: 1024
     max-level: 1
-    tameable: false
+    taming-method: BOSS
   daeodon:
     name: Daeodon
     entity-type: PIG
@@ -432,7 +429,7 @@ creatures:
     entity-type: VEX
     base-health: 340
     max-level: 150
-    tameable: false
+    taming-method: PASSIVE
   griffin:
     name: Griffin
     entity-type: PHANTOM
@@ -443,19 +440,19 @@ creatures:
     entity-type: RAVAGER
     base-health: 900
     max-level: 150
-    tameable: false
+    taming-method: SPECIAL
   reaper_king:
     name: Reaper King
     entity-type: RAVAGER
     base-health: 1200
     max-level: 150
-    tameable: false
+    taming-method: SPECIAL
   rock_elemental:
     name: Rock Elemental
     entity-type: IRON_GOLEM
     base-health: 1100
     max-level: 150
-    tameable: false
+    taming-method: SPECIAL
   gasbags:
     name: Gasbags
     entity-type: GHAST
