@@ -73,7 +73,7 @@ public final class CreatureAbilityManager implements Listener {
             case "rex" -> rexRoar(player, mount, path);
             case "rock_drake" -> rockDrakeMobility(player, mount, path);
             case "managarmr" -> managarmrFreeze(player, mount, path);
-            case "spino", "stegosaurus", "ankylosaurus", "doedicurus" -> dinosaurAbility(player, mount, path, creatureId);
+            case "spino", "stegosaurus", "ankylosaurus", "doedicurus", "brontosaurus", "giganotosaurus", "therizinosaurus" -> dinosaurAbility(player, mount, path, creatureId);
             case "fire_wyvern", "brute_fire_wyvern", "alpha_fire_wyvern", "lightning_fire_wyvern",
                     "corrupted_wyvern", "forest_wyvern", "bone_fire_wyvern", "zombie_fire_wyvern" ->
                     wyvernBreath(player, mount, path, creatureId);
