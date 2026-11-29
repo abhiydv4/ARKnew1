@@ -405,6 +405,21 @@ public final class TamingManager implements Listener {
             double speed = plugin.getConfig().getDouble(speedPath + (input.isSprint() ? "sprint" : "walk"),
                     input.isSprint() ? 0.42 : 0.30);
 
+            // Stored cargo slows a mount as it approaches its species carry limit.
+            // This is a configurable MinecraftARK prototype mechanic, not official ARK balance.
+            double carriedWeight = plugin.creatureInventories().storedWeight(mount);
+            double carryCapacity = Math.max(1.0, plugin.creatureInventories().capacity(mount));
+            double encumbranceStart = Math.max(0.0, Math.min(0.99,
+                    plugin.getConfig().getDouble("riding.encumbrance.start-ratio", 0.50)));
+            double maximumPenalty = Math.max(0.0, Math.min(0.90,
+                    plugin.getConfig().getDouble("riding.encumbrance.maximum-speed-penalty", 0.40)));
+            double loadRatio = Math.max(0.0, carriedWeight / carryCapacity);
+            if (loadRatio > encumbranceStart) {
+                double encumbrance = Math.min(1.0,
+                        (loadRatio - encumbranceStart) / (1.0 - encumbranceStart));
+                speed *= 1.0 - maximumPenalty * encumbrance;
+            }
+
             // Flyer controls: look up/down while moving to climb or dive; jump adds lift.
             if ("pteranodon".equals(creatureId) || "argentavis".equals(creatureId)) {
                 org.bukkit.util.Vector look = player.getLocation().getDirection();
