@@ -186,6 +186,8 @@ public final class ArkMenu implements Listener {
         UUID owner = plugin.taming().owner(entity);
         boolean ownedByPlayer = plugin.taming().canControl(p, entity);
         boolean wild = owner == null;
+        var definition = plugin.settings().creatures().get(plugin.creatures().creatureId(entity));
+        boolean knockoutTameable = definition != null && "KNOCKOUT".equals(definition.tamingMethod());
         List<String> info = new ArrayList<>();
         info.add("Level: " + plugin.creatures().level(entity));
         info.add("Sex: " + plugin.creatures().sex(entity));
@@ -200,10 +202,12 @@ public final class ArkMenu implements Listener {
             info.add("Carry weight: " + String.format(java.util.Locale.ROOT, "%.1f / %.1f", carried, capacity));
         }
         inv.setItem(4, item(Material.BOOK, "Creature Status", info));
-        inv.setItem(20, item(knockedOut && wild ? Material.GOLDEN_CARROT : Material.BARRIER,
-                "Feed Preferred Food", List.of(knockedOut && wild ? "Click to feed one item from your inventory" : "Requires an unconscious wild creature")));
-        inv.setItem(22, item(!knockedOut && wild ? Material.POTION : Material.BARRIER,
-                "Apply Narcotic", List.of(!knockedOut && wild ? "Uses one Narcotic from your inventory" : "Requires a conscious wild creature")));
+        inv.setItem(20, item(knockedOut && wild && knockoutTameable ? Material.GOLDEN_CARROT : Material.BARRIER,
+                "Feed Preferred Food", List.of(!knockoutTameable ? "This species does not use knockout taming"
+                        : knockedOut && wild ? "Click to feed one item from your inventory" : "Requires an unconscious wild creature")));
+        inv.setItem(22, item(!knockedOut && wild && knockoutTameable ? Material.POTION : Material.BARRIER,
+                "Apply Narcotic", List.of(!knockoutTameable ? "This species does not use knockout taming"
+                        : !knockedOut && wild ? "Uses one Narcotic from your inventory" : "Requires a conscious wild creature")));
         inv.setItem(24, item(ownedByPlayer ? (plugin.taming().isFollowing(entity) ? Material.LEAD : Material.NAME_TAG) : Material.BARRIER,
                 "Toggle Follow / Stay", List.of(ownedByPlayer ? "Click to switch this creature's movement mode" : "Only the creature's owner can use this control")));
         inv.setItem(31, item(Material.CLOCK, "Refresh", List.of("Refresh creature status")));
