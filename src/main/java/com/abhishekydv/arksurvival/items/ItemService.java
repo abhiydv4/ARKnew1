@@ -23,12 +23,14 @@ public final class ItemService implements Listener {
     private final NamespacedKey key;
     private final NamespacedKey incubatorKey;
     private final NamespacedKey wyvernNestKey;
+    private final NamespacedKey rockDrakeNestKey;
 
     public ItemService(MinecraftARK plugin) {
         this.plugin = plugin;
         this.key = new NamespacedKey(plugin, "item_id");
         this.incubatorKey = new NamespacedKey(plugin, "egg_incubator");
         this.wyvernNestKey = new NamespacedKey(plugin, "wyvern_nest");
+        this.rockDrakeNestKey = new NamespacedKey(plugin, "rock_drake_nest");
     }
 
     public String id(ItemStack s) {
@@ -99,7 +101,7 @@ public final class ItemService implements Listener {
     public void place(BlockPlaceEvent e) {
         String itemId = id(e.getItemInHand());
         if (itemId == null) return;
-        if (!itemId.equals("egg_incubator") && !itemId.equals("wyvern_nest")) {
+        if (!itemId.equals("egg_incubator") && !itemId.equals("wyvern_nest") && !itemId.equals("rock_drake_nest")) {
             e.setCancelled(true);
             return;
         }
@@ -108,7 +110,8 @@ public final class ItemService implements Listener {
             e.setCancelled(true);
             return;
         }
-        NamespacedKey structureKey = itemId.equals("egg_incubator") ? incubatorKey : wyvernNestKey;
+        NamespacedKey structureKey = itemId.equals("egg_incubator") ? incubatorKey
+                : itemId.equals("rock_drake_nest") ? rockDrakeNestKey : wyvernNestKey;
         barrel.getPersistentDataContainer().set(structureKey, PersistentDataType.BYTE, (byte) 1);
         barrel.update(true, false);
     }
