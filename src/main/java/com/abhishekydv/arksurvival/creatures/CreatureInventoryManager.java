@@ -30,6 +30,7 @@ public final class CreatureInventoryManager implements Listener {
     private final MinecraftARK plugin;
     private final NamespacedKey storageKey;
     private final Map<UUID, ItemStack[]> acceptedContents = new HashMap<>();
+    private final Map<UUID, UUID> openViewers = new HashMap<>();
 
     private static final class CreatureHolder implements InventoryHolder {
         private final UUID creatureId;
@@ -62,7 +63,13 @@ public final class CreatureInventoryManager implements Listener {
     }
 
     public void open(Player player, Entity creature) {
-        CreatureHolder holder = new CreatureHolder(creature.getUniqueId());
+        UUID creatureId = creature.getUniqueId();
+        if (openViewers.containsKey(creatureId)) {
+            player.sendMessage(Component.text("This creature's storage is already open."));
+            return;
+        }
+        openViewers.put(creatureId, player.getUniqueId());
+        CreatureHolder holder = new CreatureHolder(creatureId);
         String creatureName = plugin.creatures().creatureId(creature);
         Inventory inventory = Bukkit.createInventory(holder, SIZE,
                 Component.text("Creature Storage: " + creatureName));
@@ -147,20 +154,30 @@ public final class CreatureInventoryManager implements Listener {
     @EventHandler
     public void saveOnClose(InventoryCloseEvent event) {
         if (!(event.getInventory().getHolder() instanceof CreatureHolder holder)) return;
-        var world = plugin.getServer().getWorld(event.getPlayer().getWorld().getUID());
-        if (world == null) return;
-        Entity creature = world.getEntity(holder.creatureId);
-        if (creature == null || !creature.isValid()) {
-            event.getPlayer().sendMessage(Component.text("Creature storage could not be saved because the creature is no longer loaded."));
-            return;
+        try {
+            var world = plugin.getServer().getWorld(event.getPlayer().getWorld().getUID());
+            if (world == null) return;
+            Entity creature = world.getEntity(holder.creatureId);
+            if (creature == null || !creature.isValid()) {
+                event.getPlayer().sendMessage(Component.text("Creature storage could not be saved because the creature is no longer loaded."));
+                return;
+            }
+            double limit = capacity(creature);
+            if (inventoryWeight(event.getInventory()) > limit + 1.0E-6) {
+                ItemStack[] previous = acceptedContents.get(holder.creatureId);
+                if (previous != null) event.getInventory().setContents(previous.clone());
+                event.getPlayer().sendMessage(Component.text("Over-capacity changes were discarded before storage was saved."));
+            }
+            YamlConfiguration yaml = new YamlConfiguration();
+            for (int slot = 0; slot < SIZE; slot++) {
+                ItemStack item = event.getInventory().getItem(slot);
+                if (item != null && !item.getType().isAir()) yaml.set("slots." + slot, item);
+            }
+            creature.getPersistentDataContainer().set(storageKey, PersistentDataType.STRING, yaml.saveToString());
+        } finally {
+            acceptedContents.remove(holder.creatureId);
+            openViewers.remove(holder.creatureId, event.getPlayer().getUniqueId());
         }
-        YamlConfiguration yaml = new YamlConfiguration();
-        for (int slot = 0; slot < SIZE; slot++) {
-            ItemStack item = event.getInventory().getItem(slot);
-            if (item != null && !item.getType().isAir()) yaml.set("slots." + slot, item);
-        }
-        creature.getPersistentDataContainer().set(storageKey, PersistentDataType.STRING, yaml.saveToString());
-        acceptedContents.remove(holder.creatureId);
     }
 
     public double storedWeight(Entity creature) {
