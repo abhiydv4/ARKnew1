@@ -71,3 +71,5 @@ breeding:
   enabled: true
   search-radius: 6.0
   cooldown-hours: 24.0
+  # Time spent in the owner's inventory while online; no temperature simulation yet.
+  incubation-seconds: 300.0
