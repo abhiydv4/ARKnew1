@@ -62,6 +62,16 @@ creatures:
     entity-type: HOGLIN
     base-health: 800
     max-level: 150
+  pteranodon:
+    name: Pteranodon
+    entity-type: PHANTOM
+    base-health: 300
+    max-level: 150
+  argentavis:
+    name: Argentavis
+    entity-type: PHANTOM
+    base-health: 450
+    max-level: 150
   rock_drake:
     name: Rock Drake
     entity-type: PHANTOM
