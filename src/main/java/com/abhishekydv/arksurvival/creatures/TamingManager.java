@@ -124,7 +124,7 @@ public final class TamingManager implements Listener {
             player.sendMessage(net.kyori.adventure.text.Component.text("This creature cannot be mounted right now."));
             return;
         }
-        player.sendMessage(net.kyori.adventure.text.Component.text("Mounted " + plugin.creatures().creatureId(entity) + ". Sneak to dismount."));
+        player.sendMessage(net.kyori.adventure.text.Component.text("Mounted " + plugin.creatures().creatureId(entity) + (bareback ? " without a saddle. Sneak to dismount." : ". Sneak to dismount.")));
     }
 
     @EventHandler(ignoreCancelled = true)
