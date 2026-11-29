@@ -28,7 +28,7 @@ This table tracks implemented work, current development tasks, and remaining mil
 | Species saddle items, Engrams and recipes | Implemented on feature branch | Parasaur, Raptor, Trike and Rex saddle definitions are configurable; live testing pending. |
 | Saddle equip and mount prototype | Implemented on feature branch | Owner equips the matching saddle by right-clicking the tamed creature, then empty-hand right-clicks to mount; sneak to dismount. |
 | Hide harvesting | Implemented on feature branch | Survival players receive 1–3 custom Hide when harvesting an animal; live testing pending. |
-| Rider steering and stamina | Implemented prototype on feature branch | Paper player input steers mounted creatures; movement drains survivor stamina and sprinting costs more. Exhaustion stops horizontal movement. Walk and sprint speeds are configurable per species. Live Paper and Bedrock testing pending. |\n| Mounted creature combat and abilities | Implemented prototype on feature branch | Normal swing attacks hostile mobs and animals in front of the mount; sneak + swing activates Parasaur scan, Raptor pounce, Trike charge, or Rex roar. Attacks and abilities consume stamina and use configurable cooldowns. Live testing pending. |
+| Rider steering and stamina | Implemented prototype on feature branch | Paper player input steers mounted creatures; movement drains survivor stamina and sprinting costs more. Exhaustion stops horizontal movement. Walk and sprint speeds are configurable per species. Live Paper and Bedrock testing pending. |\n| Mounted creature combat and abilities | Implemented prototype on feature branch | Normal swing attacks hostile mobs and animals in front of the mount; sneak + swing activates Parasaur scan, Raptor pounce, Trike charge, or Rex roar. Attacks and abilities consume stamina and use configurable cooldowns. Live testing pending. |\n| Mounted animal harvesting | Implemented prototype on feature branch | When the owner kills an animal while riding their own saddled creature, the existing Hide drop is supplemented with 1–3 custom Raw Meat. Live testing pending. |
 | Eggs, incubation, breeding, imprinting and mutations | Not started | Future milestone. |
 | ARK-verified engrams, recipes and progression | Not started | Requires careful source verification before implementation. |
 | Crafting stations, tribes, supply drops, caves, artifacts and bosses | Not started | Later gameplay milestones. |
@@ -153,7 +153,7 @@ The plugin uses server-side Paper mechanics and does not require a client-side J
 - [ ] Live test knockout/taming, torpor, narcotics, food preferences, and Follow / Stay behavior
 - [ ] Live-test saddle crafting, equip, owner checks, mount and dismount
 - [ ] Live-test mounted steering, stamina drain, exhaustion and regeneration after dismount
-- [ ] Live-test basic mounted attacks and Parasaur scan, Raptor pounce, Trike charge, and Rex roar\n- [ ] Add mounted harvesting and expanded creature-specific attacks
+- [ ] Live-test basic mounted attacks and Parasaur scan, Raptor pounce, Trike charge, and Rex roar\n- [ ] Live-test mounted Hide and Raw Meat harvesting\n- [ ] Expand creature-specific resource harvesting and attacks
 - [ ] Eggs, incubation, breeding, imprinting, and mutations
 - [ ] ARK-accurate engram progression and verified recipe data
 - [ ] Crafting stations, tribes, supply drops, caves, artifacts, and bosses
