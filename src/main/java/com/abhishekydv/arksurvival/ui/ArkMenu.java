@@ -112,7 +112,7 @@ public final class ArkMenu implements Listener {
                     "Maximum level: " + creature.maxLevel(),
                     "Taming: " + switch (creature.tamingMethod()) {
                         case "KNOCKOUT" -> "knockout + food (prototype implemented)";
-                        case "PASSIVE" -> "passive feeding (planned, not implemented)";
+                        case "PASSIVE" -> "passive feeding (implemented)";
                         case "EGG_RAISE" -> "egg theft + raising (planned, not implemented)";
                         case "SPECIAL" -> "special mechanic (planned, not implemented)";
                         case "BOSS" -> "boss encounter (not tameable)";
