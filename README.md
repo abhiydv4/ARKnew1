@@ -60,7 +60,7 @@ The `/mark menu` command opens a Minecraft inventory-based menu with:
 - Survivor Stats
 - Engram Unlocks
 - Crafting
-- Creature Catalogue
+- Creature Catalogue, including current saddle and mounted combat controls
 
 The menu uses standard Paper inventory UI. It is an ARK-inspired navigation interface, not ARK's original 3D interface.
 
