@@ -1,0 +1,142 @@
+package com.abhishekydv.arksurvival.creatures;
+
+import com.abhishekydv.arksurvival.core.MinecraftARK;
+import com.abhishekydv.arksurvival.player.PlayerProfile;
+import com.abhishekydv.arksurvival.stats.Stat;
+import net.kyori.adventure.text.Component;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Monster;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerAnimationEvent;
+import org.bukkit.event.player.PlayerAnimationType;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
+import org.bukkit.util.Vector;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * First mounted creature-ability slice. Abilities trigger when the rider swings
+ * their main hand. Values are configurable MinecraftARK prototype balance.
+ */
+public final class CreatureAbilityManager implements Listener {
+    private final MinecraftARK plugin;
+    private final Map<UUID, Long> cooldownUntil = new HashMap<>();
+
+    public CreatureAbilityManager(MinecraftARK plugin) {
+        this.plugin = plugin;
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onRiderAbility(PlayerAnimationEvent event) {
+        if (event.getAnimationType() != PlayerAnimationType.ARM_SWING) return;
+        Player player = event.getPlayer();
+        Entity mount = player.getVehicle();
+        if (mount == null || !plugin.creatures().isArkCreature(mount)
+                || !player.getUniqueId().equals(plugin.taming().owner(mount))
+                || !plugin.taming().isSaddled(mount)) return;
+
+        String creatureId = plugin.creatures().creatureId(mount);
+        String path = "abilities." + creatureId + ".";
+        double staminaCost = Math.max(0, plugin.getConfig().getDouble(path + "stamina-cost", 10.0));
+        PlayerProfile profile = plugin.players().get(player);
+        if (profile == null) return;
+        double maximum = plugin.players().value(player, Stat.STAMINA);
+        profile.stamina = Math.min(profile.stamina, maximum);
+
+        long now = System.currentTimeMillis();
+        long readyAt = cooldownUntil.getOrDefault(mount.getUniqueId(), 0L);
+        if (now < readyAt) {
+            player.sendActionBar(Component.text("Ability cooldown: " + ((readyAt - now + 999) / 1000) + "s"));
+            return;
+        }
+        if (profile.stamina < staminaCost) {
+            player.sendMessage(Component.text("Not enough Stamina. Need " + (int) Math.ceil(staminaCost) + "."));
+            return;
+        }
+
+        boolean used = switch (creatureId == null ? "" : creatureId.toLowerCase(java.util.Locale.ROOT)) {
+            case "parasaur" -> parasaurScan(player, mount, path);
+            case "raptor" -> raptorPounce(player, mount, path);
+            case "trike" -> trikeCharge(player, mount, path);
+            case "rex" -> rexRoar(player, mount, path);
+            default -> false;
+        };
+        if (!used) return;
+
+        profile.stamina = Math.max(0, profile.stamina - staminaCost);
+        long cooldownMillis = Math.max(1, plugin.getConfig().getLong(path + "cooldown-seconds", 10L)) * 1000L;
+        cooldownUntil.put(mount.getUniqueId(), now + cooldownMillis);
+    }
+
+    private boolean parasaurScan(Player player, Entity mount, String path) {
+        double radius = Math.max(1.0, plugin.getConfig().getDouble(path + "radius", 20.0));
+        int count = 0;
+        Monster nearest = null;
+        double nearestDistance = Double.MAX_VALUE;
+        for (Entity nearby : mount.getNearbyEntities(radius, radius, radius)) {
+            if (!(nearby instanceof Monster monster) || monster.isDead()) continue;
+            count++;
+            double distance = mount.getLocation().distance(monster.getLocation());
+            if (distance < nearestDistance) {
+                nearest = monster;
+                nearestDistance = distance;
+            }
+        }
+        if (count == 0) {
+            player.sendMessage(Component.text("Parasaur scan: no hostile creatures detected within " + (int) radius + " blocks."));
+        } else {
+            player.sendMessage(Component.text("Parasaur scan: " + count + " hostile creature(s) detected. Nearest: "
+                    + nearest.getType().name().toLowerCase(java.util.Locale.ROOT) + " (" + String.format(java.util.Locale.ROOT, "%.1f", nearestDistance) + " blocks)."));
+        }
+        return true;
+    }
+
+    private boolean raptorPounce(Player player, Entity mount, String path) {
+        double horizontal = Math.max(0.1, plugin.getConfig().getDouble(path + "horizontal-power", 1.15));
+        double vertical = Math.max(0.0, plugin.getConfig().getDouble(path + "vertical-power", 0.38));
+        Vector direction = player.getLocation().getDirection().setY(0).normalize();
+        if (direction.lengthSquared() < 0.01) return false;
+        mount.setVelocity(direction.multiply(horizontal).setY(vertical));
+        player.sendMessage(Component.text("Raptor Pounce!"));
+        return true;
+    }
+
+    private boolean trikeCharge(Player player, Entity mount, String path) {
+        Vector forward = player.getLocation().getDirection().setY(0).normalize();
+        if (forward.lengthSquared() < 0.01) return false;
+        double radius = Math.max(1.0, plugin.getConfig().getDouble(path + "radius", 4.0));
+        double damage = Math.max(0.0, plugin.getConfig().getDouble(path + "damage", 8.0));
+        int hits = 0;
+        for (Entity nearby : mount.getNearbyEntities(radius, 2.0, radius)) {
+            if (!(nearby instanceof Monster monster) || monster.isDead()) continue;
+            Vector offset = monster.getLocation().toVector().subtract(mount.getLocation().toVector());
+            Vector flat = new Vector(offset.getX(), 0, offset.getZ());
+            if (flat.lengthSquared() > radius * radius || flat.lengthSquared() < 0.01) continue;
+            if (forward.dot(flat.normalize()) < 0.35) continue;
+            monster.damage(damage, player);
+            monster.setVelocity(forward.clone().multiply(0.75).setY(0.18));
+            hits++;
+        }
+        player.sendMessage(Component.text("Trike Charge hit " + hits + " hostile creature(s)."));
+        return true;
+    }
+
+    private boolean rexRoar(Player player, Entity mount, String path) {
+        double radius = Math.max(1.0, plugin.getConfig().getDouble(path + "radius", 8.0));
+        int duration = Math.max(1, plugin.getConfig().getInt(path + "duration-ticks", 60));
+        int affected = 0;
+        for (Entity nearby : mount.getNearbyEntities(radius, radius, radius)) {
+            if (!(nearby instanceof Monster monster) || monster.isDead()) continue;
+            monster.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, duration, 1, false, true, true));
+            monster.addPotionEffect(new PotionEffect(PotionEffectType.WEAKNESS, duration, 0, false, true, true));
+            affected++;
+        }
+        player.sendMessage(Component.text("Rex Roar affected " + affected + " hostile creature(s)."));
+        return true;
+    }
+}
