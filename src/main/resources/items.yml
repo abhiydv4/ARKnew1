@@ -28,3 +28,4 @@ items:
   lightning_wyvern_egg: {name: "Lightning Wyvern Egg", material: TURTLE_EGG, weight: 8.0, stack-size: 1, rarity: epic, category: creature-egg, description: "A wild Lightning Wyvern egg. Incubate near an Egg Incubator."}
   poison_wyvern_egg: {name: "Poison Wyvern Egg", material: TURTLE_EGG, weight: 8.0, stack-size: 1, rarity: epic, category: creature-egg, description: "A wild Poison Wyvern egg. Incubate near an Egg Incubator."}
   ice_wyvern_egg: {name: "Ice Wyvern Egg", material: TURTLE_EGG, weight: 8.0, stack-size: 1, rarity: epic, category: creature-egg, description: "A wild Ice Wyvern egg. Incubate near an Egg Incubator."}
+  wyvern_nest: {name: "Wyvern Nest", material: BARREL, weight: 16.0, stack-size: 1, rarity: rare, category: structure, description: "A nest structure that produces a random Wyvern egg over time"}
