@@ -13,7 +13,8 @@ public final class ArkCommand implements TabExecutor {
     private static final List<String> OPEN = List.of("help", "version", "stats", "upgrade", "engrams",
             "learn", "recipes", "craft", "hud");
     private static final Map<String, String> ADMIN = Map.of("reload", "reload", "give", "give",
-            "level", "level", "xp", "level", "setstat", "admin", "debug", "debug");
+            "level", "level", "xp", "level", "setstat", "admin", "debug", "debug", "spawn", "spawn");
+
 
     private final MinecraftARK plugin;
 
@@ -40,6 +41,7 @@ public final class ArkCommand implements TabExecutor {
             case "debug" -> say(s, "online=" + plugin.getServer().getOnlinePlayers().size()
                     + " items=" + plugin.settings().items().size() + " recipes=" + plugin.settings().recipes().size());
             case "give", "level", "xp", "setstat" -> admin(s, sub, a);
+            case "spawn" -> spawn(s, a);
             case "stats" -> {
                 Player t = a.length > 1 && s.hasPermission("minecraftark.admin") ? target(s, a[1])
                         : self(s);
@@ -109,6 +111,24 @@ public final class ArkCommand implements TabExecutor {
         try { return Long.parseLong(s); } catch (NumberFormatException e) { return null; }
     }
 
+    private void spawn(CommandSender sender, String[] args) {
+        if (!(sender instanceof Player player)) { plugin.tell(sender, "players-only"); return; }
+        if (args.length < 2 || args.length > 3) {
+            plugin.tell(sender, "usage", "/mark spawn <creature> [level]");
+            return;
+        }
+        int level = 1;
+        if (args.length == 3) {
+            try { level = Integer.parseInt(args[2]); }
+            catch (NumberFormatException ex) { plugin.tell(sender, "invalid"); return; }
+        }
+        if (!plugin.creatures().spawn(player, args[1], level)) {
+            plugin.tell(sender, "invalid");
+            return;
+        }
+        say(sender, "Spawned " + args[1] + " at level " + level + ".");
+    }
+
     private void admin(CommandSender s, String sub, String[] a) {
         int need = sub.equals("setstat") ? 4 : 3;
         if (a.length < need) { plugin.tell(s, "usage", "/mark help"); return; }
@@ -157,6 +177,7 @@ public final class ArkCommand implements TabExecutor {
                 case "craft" -> plugin.settings().recipes().keySet();
                 case "give", "level", "xp", "setstat" ->
                         plugin.getServer().getOnlinePlayers().stream().map(Player::getName).toList();
+                case "spawn" -> plugin.settings().creatures().keySet();
                 default -> List.<String>of();
             };
             else if (a.length == 3 && sub.equals("give")) options = plugin.settings().items().keySet();
