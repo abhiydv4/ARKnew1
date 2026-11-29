@@ -56,6 +56,15 @@ public final class GatherListener implements Listener {
                 || plugin.players().get(killer) == null) return;
         int amount = 1 + ThreadLocalRandom.current().nextInt(3);
         plugin.items().give(killer, "hide", amount);
+
+        // A mounted owner harvests additional meat from an animal kill.
+        var mount = killer.getVehicle();
+        if (mount != null && plugin.creatures().isArkCreature(mount)
+                && killer.getUniqueId().equals(plugin.taming().owner(mount))
+                && plugin.taming().isSaddled(mount)) {
+            int meat = 1 + ThreadLocalRandom.current().nextInt(3);
+            plugin.items().give(killer, "raw_meat", meat);
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
