@@ -133,7 +133,22 @@ public final class ItemService implements Listener {
     }
 
     @EventHandler(ignoreCancelled = true)
-    public void eat(PlayerItemConsumeEvent e) { if (id(e.getItem()) != null) e.setCancelled(true); }
+    public void eat(PlayerItemConsumeEvent e) {
+        String itemId = id(e.getItem());
+        if (itemId == null) return;
+        // Custom cooked meats use ARK-style food values rather than their vanilla material behavior.
+        int food = switch (itemId) {
+            case "cooked_meat" -> 4;
+            case "cooked_prime_meat" -> 8;
+            default -> 0;
+        };
+        e.setCancelled(true);
+        if (food <= 0) return;
+        Player player = e.getPlayer();
+        take(player, itemId, 1);
+        player.setFoodLevel(Math.min(20, player.getFoodLevel() + food));
+        player.setSaturation(Math.min(20.0f, player.getSaturation() + food * 0.6f));
+    }
 
     @EventHandler
     public void craft(PrepareItemCraftEvent e) {
