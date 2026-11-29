@@ -133,8 +133,8 @@ public final class BreedingManager implements Listener {
         first.getPersistentDataContainer().set(cooldownKey, PersistentDataType.LONG, readyAt);
         partner.getPersistentDataContainer().set(cooldownKey, PersistentDataType.LONG, readyAt);
         player.sendMessage(Component.text("Breeding successful! A fertilized " + species + " egg was added to your inventory."));
-        player.sendMessage(Component.text("Keep the egg in your inventory to incubate it. Incubation takes "
-                + formatRemaining((long) (incubationSeconds() * 1000L)) + " of online time."));
+        player.sendMessage(Component.text("Keep the egg in your inventory near a placed Egg Incubator and suitable light/weather conditions. Incubation requires "
+                + formatRemaining((long) (incubationSeconds() * 1000L)) + " of suitable online time."));
     }
 
     /** Advances carried eggs once per second. Progress is saved in item metadata and pauses offline. */
@@ -363,7 +363,7 @@ public final class BreedingManager implements Listener {
         lore.add(Component.text("Owner: " + player.getName()));
         lore.add(Component.text("Incubation: 0%"));
         lore.add(Component.text("Keep in your inventory while online."));
-        lore.add(Component.text("Incubation requires suitable biome temperature and light."));
+        lore.add(Component.text("Incubation requires a nearby Egg Incubator and suitable light/weather conditions."));
         meta.lore(lore);
         var data = meta.getPersistentDataContainer();
         data.set(eggSpeciesKey, PersistentDataType.STRING, species);
