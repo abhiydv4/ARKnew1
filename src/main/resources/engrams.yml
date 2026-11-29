@@ -8,3 +8,4 @@ engrams:
   raptor_saddle: {level: 18, cost: 12, requires: [parasaur_saddle]}
   trike_saddle: {level: 16, cost: 12, requires: [parasaur_saddle]}
   rex_saddle: {level: 74, cost: 40, requires: [trike_saddle, raptor_saddle]}
+  egg_incubator: {level: 20, cost: 12, requires: [forge]}
