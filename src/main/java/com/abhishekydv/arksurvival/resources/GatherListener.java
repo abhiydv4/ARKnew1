@@ -44,7 +44,7 @@ public final class GatherListener implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void retract(BlockPistonRetractEvent e) {
-        if (e.getBlocks().stream().anyMatch(b -> plugin.settings().drops().containsKey(b.getType()))) e.setCancelled(true);
+        if (e.getBlocks().stream().anyMatch(b -> plugin.settings().drops().containsKey(b.getType()) || isMountHarvestable(b.getType()))) e.setCancelled(true);
     }
 
     /** Hide is a required saddle ingredient and is awarded for harvesting animal drops. */
