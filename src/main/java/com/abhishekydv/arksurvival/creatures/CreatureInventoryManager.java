@@ -49,7 +49,7 @@ public final class CreatureInventoryManager implements Listener {
         double best = 16.0 * 16.0;
         for (Entity entity : player.getNearbyEntities(16, 16, 16)) {
             if (!plugin.creatures().isArkCreature(entity)
-                    || !player.getUniqueId().equals(plugin.taming().owner(entity))
+                    || !plugin.taming().canControl(player, entity)
                     || !entity.getWorld().equals(player.getWorld())) continue;
             double distance = entity.getLocation().distanceSquared(player.getLocation());
             if (distance <= best) { best = distance; nearest = entity; }
