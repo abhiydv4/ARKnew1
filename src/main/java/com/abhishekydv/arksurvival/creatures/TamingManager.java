@@ -55,7 +55,7 @@ public final class TamingManager implements Listener {
             ProjectileSource shooter = projectile.getShooter();
             if (shooter instanceof Player p) attacker = p;
         }
-        if (attacker != null && !ownerId.equals(attacker.getUniqueId())) event.setCancelled(true);
+        if (attacker != null && !canControl(attacker, event.getEntity())) event.setCancelled(true);
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -86,7 +86,7 @@ public final class TamingManager implements Listener {
         Player player = event.getPlayer();
         // Sneak + right-click is reserved for the breeding interaction.
         if (player.isSneaking()) return;
-        if (!ownerId.equals(player.getUniqueId())) {
+        if (!canControl(player, entity)) {
             event.setCancelled(true);
             return;
         }
@@ -131,7 +131,7 @@ public final class TamingManager implements Listener {
     public void restoreCreatureAfterDismount(EntityDismountEvent event) {
         Entity mount = event.getEntity();
         if (!plugin.creatures().isArkCreature(mount) || !(event.getDismounted() instanceof Player rider)) return;
-        if (!rider.getUniqueId().equals(owner(mount))) return;
+        if (!canControl(rider, mount)) return;
         if (mount instanceof Mob mob) mob.setAI(isFollowing(mount));
     }
 
@@ -182,7 +182,7 @@ public final class TamingManager implements Listener {
         if (!isTameable(entity)) return;
         UUID ownerId = owner(entity);
         if (ownerId != null) {
-            if (!ownerId.equals(event.getPlayer().getUniqueId())) event.setCancelled(true);
+            if (!canControl(event.getPlayer(), entity)) event.setCancelled(true);
             return;
         }
         if (!(entity instanceof LivingEntity living)) return;
@@ -322,8 +322,7 @@ public final class TamingManager implements Listener {
     }
 
     public boolean setFollowMode(Player player, Entity entity, boolean follow) {
-        if (!plugin.creatures().isArkCreature(entity)
-                || !player.getUniqueId().equals(owner(entity))) return false;
+        if (!plugin.creatures().isArkCreature(entity) || !canControl(player, entity)) return false;
         entity.getPersistentDataContainer().set(followKey, PersistentDataType.BYTE, (byte) (follow ? 1 : 0));
         if (entity instanceof Mob mob) mob.setAI(follow);
         entity.customName(net.kyori.adventure.text.Component.text(
@@ -359,8 +358,7 @@ public final class TamingManager implements Listener {
         Entity nearest = null;
         double nearestDistance = 16.0 * 16.0;
         for (Entity entity : player.getNearbyEntities(16, 16, 16)) {
-            if (!plugin.creatures().isArkCreature(entity)
-                    || !player.getUniqueId().equals(owner(entity))) continue;
+            if (!plugin.creatures().isArkCreature(entity) || !canControl(player, entity)) continue;
             double distance = entity.getLocation().distanceSquared(player.getLocation());
             if (distance < nearestDistance) {
                 nearest = entity;
@@ -378,7 +376,7 @@ public final class TamingManager implements Listener {
         for (Player player : plugin.getServer().getOnlinePlayers()) {
             Entity mount = player.getVehicle();
             if (mount == null || !plugin.creatures().isArkCreature(mount)
-                    || !player.getUniqueId().equals(owner(mount)) || !isSaddled(mount)) continue;
+                    || !canControl(player, mount) || !isSaddled(mount)) continue;
             if (!(mount instanceof Mob mob)) continue;
 
             mob.setAI(false);
@@ -493,6 +491,14 @@ public final class TamingManager implements Listener {
     /** Assigns persistent tame ownership to a newly hatched creature. */
     public void setOwner(Entity entity, UUID ownerId) {
         entity.getPersistentDataContainer().set(ownerKey, PersistentDataType.STRING, ownerId.toString());
+    }
+
+    /** Tribe members may use one another's tamed creatures; ownership remains with the original tamer. */
+    public boolean canControl(Player player, Entity entity) {
+        if (player == null || entity == null) return false;
+        UUID ownerId = owner(entity);
+        return ownerId != null && (ownerId.equals(player.getUniqueId())
+                || plugin.tribes().sameTribe(ownerId, player.getUniqueId()));
     }
 
     public UUID owner(Entity entity) {
