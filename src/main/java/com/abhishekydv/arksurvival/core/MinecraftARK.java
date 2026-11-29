@@ -36,6 +36,7 @@ public final class MinecraftARK extends JavaPlugin {
     private TamingManager taming;
     private CreatureInventoryManager creatureInventories;
     private TribeManager tribes;
+    private SupplyDropManager supplyDrops;
     private BukkitTask hudTask;
 
     @Override
@@ -54,7 +55,7 @@ public final class MinecraftARK extends JavaPlugin {
         WyvernNestManager wyvernNests = new WyvernNestManager(this);
         creatureInventories = new CreatureInventoryManager(this);
         tribes = new TribeManager(this);
-        SupplyDropManager supplyDrops = new SupplyDropManager(this);
+        supplyDrops = new SupplyDropManager(this);
         SurvivalTask survival = new SurvivalTask(this);
         for (Listener l : List.of(items, players, crafting, survival, breeding, wyvernNests, taming, abilities, creatureInventories, supplyDrops, new GatherListener(this)))
             getServer().getPluginManager().registerEvents(l, this);
@@ -125,4 +126,5 @@ public final class MinecraftARK extends JavaPlugin {
     public TamingManager taming() { return taming; }
     public CreatureInventoryManager creatureInventories() { return creatureInventories; }
     public TribeManager tribes() { return tribes; }
+    public SupplyDropManager supplyDrops() { return supplyDrops; }
 }
