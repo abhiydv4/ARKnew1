@@ -4,7 +4,9 @@ import com.abhishekydv.arksurvival.core.MinecraftARK;
 import com.abhishekydv.arksurvival.player.PlayerProfile;
 import com.abhishekydv.arksurvival.stats.Stat;
 import net.kyori.adventure.text.Component;
+import org.bukkit.entity.Animals;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Monster;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -26,6 +28,7 @@ import java.util.UUID;
 public final class CreatureAbilityManager implements Listener {
     private final MinecraftARK plugin;
     private final Map<UUID, Long> cooldownUntil = new HashMap<>();
+    private final Map<UUID, Long> attackCooldownUntil = new HashMap<>();
 
     public CreatureAbilityManager(MinecraftARK plugin) {
         this.plugin = plugin;
@@ -41,6 +44,10 @@ public final class CreatureAbilityManager implements Listener {
                 || !plugin.taming().isSaddled(mount)) return;
 
         String creatureId = plugin.creatures().creatureId(mount);
+        if (!player.isSneaking()) {
+            basicAttack(player, mount, creatureId);
+            return;
+        }
         String path = "abilities." + creatureId + ".";
         double staminaCost = Math.max(0, plugin.getConfig().getDouble(path + "stamina-cost", 10.0));
         PlayerProfile profile = plugin.players().get(player);
@@ -71,6 +78,48 @@ public final class CreatureAbilityManager implements Listener {
         profile.stamina = Math.max(0, profile.stamina - staminaCost);
         long cooldownMillis = Math.max(1, plugin.getConfig().getLong(path + "cooldown-seconds", 10L)) * 1000L;
         cooldownUntil.put(mount.getUniqueId(), now + cooldownMillis);
+    }
+
+    /** Normal mounted attack. Sneak + swing is reserved for the species ability. */
+    private void basicAttack(Player player, Entity mount, String creatureId) {
+        String path = "combat." + creatureId + ".";
+        long now = System.currentTimeMillis();
+        long readyAt = attackCooldownUntil.getOrDefault(mount.getUniqueId(), 0L);
+        if (now < readyAt) return;
+
+        PlayerProfile profile = plugin.players().get(player);
+        if (profile == null) return;
+        double cost = Math.max(0.0, plugin.getConfig().getDouble(path + "stamina-cost", 4.0));
+        double maximum = plugin.players().value(player, Stat.STAMINA);
+        profile.stamina = Math.min(profile.stamina, maximum);
+        if (profile.stamina < cost) {
+            player.sendActionBar(Component.text("Not enough Stamina to attack."));
+            return;
+        }
+
+        double reach = Math.max(1.0, plugin.getConfig().getDouble(path + "reach", 3.5));
+        double damage = Math.max(0.0, plugin.getConfig().getDouble(path + "damage", 4.0));
+        Vector forward = player.getLocation().getDirection().setY(0).normalize();
+        if (forward.lengthSquared() < 0.01) return;
+        int hits = 0;
+        for (Entity nearby : mount.getNearbyEntities(reach, 2.0, reach)) {
+            if (!(nearby instanceof LivingEntity target) || target.isDead()
+                    || target.equals(mount) || target instanceof Player
+                    || (!(target instanceof Monster) && !(target instanceof Animals))) continue;
+            Vector offset = target.getLocation().toVector().subtract(mount.getLocation().toVector());
+            Vector flat = new Vector(offset.getX(), 0, offset.getZ());
+            double distanceSquared = flat.lengthSquared();
+            if (distanceSquared < 0.01 || distanceSquared > reach * reach) continue;
+            if (forward.dot(flat.normalize()) < 0.25) continue;
+            target.damage(damage, player);
+            target.setVelocity(forward.clone().multiply(0.45).setY(0.12));
+            hits++;
+        }
+        if (hits == 0) return;
+        profile.stamina = Math.max(0.0, profile.stamina - cost);
+        long cooldown = Math.max(1, plugin.getConfig().getLong(path + "cooldown-ms", 900L));
+        attackCooldownUntil.put(mount.getUniqueId(), now + cooldown);
+        player.sendActionBar(Component.text(creatureId + " attack hit " + hits + " target(s)."));
     }
 
     private boolean parasaurScan(Player player, Entity mount, String path) {
