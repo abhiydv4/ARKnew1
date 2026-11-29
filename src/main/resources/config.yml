@@ -129,6 +129,14 @@ breeding:
   temperature-max: 1.0
   light-min: 8
   light-max: 15
+  # Species-specific incubation ranges override the global light/thermal gate.
+  # The thermal index is a Minecraft environment proxy, not real ARK temperature.
+  species-conditions:
+    fire_wyvern: {temperature-min: 0.70, temperature-max: 1.0, light-min: 11, light-max: 15}
+    lightning_wyvern: {temperature-min: 0.70, temperature-max: 1.0, light-min: 11, light-max: 15}
+    poison_wyvern: {temperature-min: 0.70, temperature-max: 1.0, light-min: 11, light-max: 15}
+    ice_wyvern: {temperature-min: 0.60, temperature-max: 1.0, light-min: 9, light-max: 15}
+    rock_drake: {temperature-min: 0.0, temperature-max: 0.25, light-min: 0, light-max: 5}
   # Player must stay within this radius of a placed, tagged Egg Incubator barrel.
   incubator-radius: 8
   # Time for a hatched creature to grow from juvenile scale to adult scale.
