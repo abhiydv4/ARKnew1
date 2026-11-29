@@ -25,6 +25,9 @@ taming:
     stegosaurus: [narcoberry]
     ankylosaurus: [narcoberry]
     doedicurus: [narcoberry]
+    brontosaurus: [narcoberry]
+    giganotosaurus: [raw_meat]
+    therizinosaurus: [raw_meat]
 
 # Prototype rider stamina balance. Values are MinecraftARK defaults, not official ARK values.
 riding:
@@ -42,6 +45,9 @@ riding:
     stegosaurus: {walk: 0.22, sprint: 0.30}
     ankylosaurus: {walk: 0.24, sprint: 0.32}
     doedicurus: {walk: 0.26, sprint: 0.34}
+    brontosaurus: {walk: 0.18, sprint: 0.24}
+    giganotosaurus: {walk: 0.30, sprint: 0.42}
+    therizinosaurus: {walk: 0.32, sprint: 0.44}
     fire_wyvern: {walk: 0.42, sprint: 0.62}
     lightning_wyvern: {walk: 0.44, sprint: 0.66}
     poison_wyvern: {walk: 0.40, sprint: 0.60}
@@ -74,6 +80,9 @@ abilities:
   stegosaurus: {stamina-cost: 18.0, cooldown-seconds: 10, radius: 4.5, damage: 9.0}
   ankylosaurus: {stamina-cost: 20.0, cooldown-seconds: 12, radius: 4.0, damage: 10.0}
   doedicurus: {stamina-cost: 16.0, cooldown-seconds: 10, radius: 4.0, damage: 8.0}
+  brontosaurus: {stamina-cost: 28.0, cooldown-seconds: 16, radius: 7.0, damage: 14.0}
+  giganotosaurus: {stamina-cost: 30.0, cooldown-seconds: 18, radius: 5.0, damage: 18.0}
+  therizinosaurus: {stamina-cost: 20.0, cooldown-seconds: 9, radius: 4.5, damage: 12.0}
 
 
 # Basic mounted attack balance. Sneak + swing activates the special ability above.
@@ -87,6 +96,9 @@ combat:
   stegosaurus: {damage: 7.0, reach: 3.8, stamina-cost: 5.0, cooldown-ms: 1300}
   ankylosaurus: {damage: 8.0, reach: 3.6, stamina-cost: 5.0, cooldown-ms: 1200}
   doedicurus: {damage: 7.0, reach: 3.5, stamina-cost: 4.0, cooldown-ms: 1200}
+  brontosaurus: {damage: 14.0, reach: 5.0, stamina-cost: 8.0, cooldown-ms: 1600}
+  giganotosaurus: {damage: 16.0, reach: 4.5, stamina-cost: 9.0, cooldown-ms: 1500}
+  therizinosaurus: {damage: 11.0, reach: 4.0, stamina-cost: 6.0, cooldown-ms: 1000}
 
 
 # Initial breeding prototype. Cooldowns persist on parent creatures.
