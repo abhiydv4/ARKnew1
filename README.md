@@ -266,3 +266,12 @@ The plugin uses server-side Paper mechanics and does not require a client-side J
 - These are first-pass MinecraftARK interactions, not official ARK food effectiveness or timing values. The items currently use carrot and bone stand-ins; natural harvesting and custom models are not implemented.
 - Test on a disposable Paper server: `/mark spawn equus 1`, then `/mark give <player> rockarrot 10`; hold Rockarrot and right-click the Equus, waiting for the configured cooldown between feeds. Repeat with `mantis` and `deathworm_horn`.
 - Live Paper and Geyser/Bedrock verification is still required.
+
+### Juvenile raising
+
+- Hatched creatures begin at 60% scale and grow over the configured `breeding.growth-seconds`.
+- Juveniles only accumulate growth while their food timer is active. They receive a short initial food reserve at hatch.
+- Their owner can right-click a juvenile while holding a configured custom food item. The default food timer extension is five minutes per feed.
+- Configure diets under `breeding.juvenile-foods`; the default accepts Raw Meat or Narcoberry, with species overrides for selected carnivores and herbivores.
+- If the food timer expires, growth pauses and the juvenile name displays `needs food`. It does not currently starve or die.
+- This is a gameplay foundation. Full ARK baby care, species-specific maturation rates, cuddle requests, and imprint multipliers remain planned.
