@@ -257,3 +257,12 @@ The plugin uses server-side Paper mechanics and does not require a client-side J
 - Configure `cave-artifacts` and `bosses.tiers` in `config.yml`. Values are MinecraftARK prototype balance, not official ARK requirements or rewards.
 
 - Natural cache spawning now periodically checks for online players underground in dark Overworld caves, then attempts to place a cache on a natural stone floor nearby. Spawn interval, player Y limit, radius, and vertical search range are configurable. This is runtime cave placement, not a custom cave generator or guaranteed spawn.
+
+### Passive taming prototype (feature branch)
+
+- Equus uses the custom `rockarrot` item; Mantis uses `deathworm_horn`.
+- Feed the configured custom item by right-clicking a wild, conscious creature. A per-creature cooldown prevents rapid feeding; progress and ownership are saved on the entity.
+- The Nearby Taming detail page can also feed one preferred item from the player's inventory.
+- These are first-pass MinecraftARK interactions, not official ARK food effectiveness or timing values. The items currently use carrot and bone stand-ins; natural harvesting and custom models are not implemented.
+- Test on a disposable Paper server: `/mark spawn equus 1`, then `/mark give <player> rockarrot 10`; hold Rockarrot and right-click the Equus, waiting for the configured cooldown between feeds. Repeat with `mantis` and `deathworm_horn`.
+- Live Paper and Geyser/Bedrock verification is still required.
