@@ -464,3 +464,155 @@ creatures:
     base-health: 420
     max-level: 150
     taming-method: SPECIAL
+
+  # Additional ASE creature coverage batch. These still use vanilla entity stand-ins.
+  carbonemys:
+    name: Carbonemys
+    entity-type: TURTLE
+    base-health: 260
+    max-level: 150
+  phiomia:
+    name: Phiomia
+    entity-type: PIG
+    base-health: 240
+    max-level: 150
+  lystrosaurus:
+    name: Lystrosaurus
+    entity-type: FOX
+    base-health: 90
+    max-level: 150
+  mesopithecus:
+    name: Mesopithecus
+    entity-type: OCELOT
+    base-health: 100
+    max-level: 150
+  procoptodon:
+    name: Procoptodon
+    entity-type: RABBIT
+    base-health: 420
+    max-level: 150
+  megatherium:
+    name: Megatherium
+    entity-type: POLAR_BEAR
+    base-health: 850
+    max-level: 150
+  yutyrannus:
+    name: Yutyrannus
+    entity-type: RAVAGER
+    base-health: 780
+    max-level: 150
+  troodon:
+    name: Troodon
+    entity-type: SILVERFISH
+    base-health: 120
+    max-level: 150
+  dimorphodon:
+    name: Dimorphodon
+    entity-type: BAT
+    base-health: 130
+    max-level: 150
+  tapejara:
+    name: Tapejara
+    entity-type: PHANTOM
+    base-health: 360
+    max-level: 150
+  quetzal:
+    name: Quetzal
+    entity-type: PHANTOM
+    base-health: 900
+    max-level: 150
+  pelagornis:
+    name: Pelagornis
+    entity-type: PHANTOM
+    base-health: 260
+    max-level: 150
+  purlovia:
+    name: Purlovia
+    entity-type: RAVAGER
+    base-health: 360
+    max-level: 150
+  hyaenodon:
+    name: Hyaenodon
+    entity-type: WOLF
+    base-health: 280
+    max-level: 150
+  thylacoleo:
+    name: Thylacoleo
+    entity-type: OCELOT
+    base-health: 500
+    max-level: 150
+  megalania:
+    name: Megalania
+    entity-type: SPIDER
+    base-health: 420
+    max-level: 150
+  onyc:
+    name: Onyc
+    entity-type: BAT
+    base-health: 220
+    max-level: 150
+  arthropleura:
+    name: Arthropluera
+    entity-type: SILVERFISH
+    base-health: 300
+    max-level: 150
+  kairuku:
+    name: Kairuku
+    entity-type: PENGUIN
+    base-health: 140
+    max-level: 150
+  jerboa:
+    name: Jerboa
+    entity-type: RABBIT
+    base-health: 80
+    max-level: 150
+  vulture:
+    name: Vulture
+    entity-type: PARROT
+    base-health: 120
+    max-level: 150
+  morellatops:
+    name: Morellatops
+    entity-type: CAMEL
+    base-health: 520
+    max-level: 150
+  thorny_dragon:
+    name: Thorny Dragon
+    entity-type: RAVAGER
+    base-health: 480
+    max-level: 150
+  lymantria:
+    name: Lymantria
+    entity-type: BEE
+    base-health: 300
+    max-level: 150
+  manta:
+    name: Manta
+    entity-type: PHANTOM
+    base-health: 300
+    max-level: 150
+  tusoteuthis:
+    name: Tusoteuthis
+    entity-type: SQUID
+    base-health: 1200
+    max-level: 150
+  liopleurodon:
+    name: Liopleurodon
+    entity-type: DOLPHIN
+    base-health: 600
+    max-level: 150
+  tropeognathus:
+    name: Tropeognathus
+    entity-type: PHANTOM
+    base-health: 480
+    max-level: 150
+  ferox:
+    name: Ferox
+    entity-type: GOAT
+    base-health: 220
+    max-level: 150
+  magmasaur:
+    name: Magmasaur
+    entity-type: HOGLIN
+    base-health: 900
+    max-level: 150
