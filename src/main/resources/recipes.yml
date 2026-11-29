@@ -49,3 +49,9 @@ recipes:
     ingredients: {fiber: 320, wood: 60, hide: 120}
     station: CRAFTING_TABLE
     seconds: 30
+  egg_incubator:
+    engram: egg_incubator
+    output: egg_incubator
+    ingredients: {wood: 80, stone: 60, metal_ingot: 20, crystal: 10}
+    station: CRAFTING_TABLE
+    seconds: 30
