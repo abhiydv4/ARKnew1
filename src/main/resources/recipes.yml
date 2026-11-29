@@ -19,3 +19,9 @@ recipes:
     ingredients: {obsidian: 2, cementing_paste: 2}
     station: BLAST_FURNACE
     seconds: 20
+  narcotic:
+    engram: narcotics
+    output: narcotic
+    ingredients: {narcoberry: 5, spoiled_meat: 1}
+    station: CAULDRON
+    seconds: 8
