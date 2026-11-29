@@ -22,7 +22,7 @@ public record Settings(Map<Stat, StatRule> stats, LevelCurve curve, Survival sur
     public record Drop(String item, int amount, double chance) {}
     public record Recipe(String id, String engram, String output, int amount,
                          Map<String, Integer> ingredients, Material station, int seconds) {}
-    public record Creature(String id, String name, EntityType entityType, double baseHealth, int maxLevel, boolean tameable) {}
+    public record Creature(String id, String name, EntityType entityType, double baseHealth, int maxLevel, String tamingMethod) {}
     public record Survival(double waterDrain, double dehydrationDamage, double drinkAmount,
                            double sprintCost, double staminaRegen, double slowFrom,
                            boolean vanillaHunger) {}
@@ -137,7 +137,10 @@ public record Settings(Map<Stat, StatRule> stats, LevelCurve curve, Survival sur
             int maxLevel = c.getInt("max-level", 150);
             require(health >= 1 && health <= 1024 && maxLevel >= 1 && maxLevel <= 150,
                     "creature " + id + ": base-health 1-1024 and max-level 1-150 required");
-            creatures.put(id, new Creature(id, c.getString("name", id), type, health, maxLevel, c.getBoolean("tameable", true)));
+            String method = c.getString("taming-method", c.getBoolean("tameable", true) ? "KNOCKOUT" : "SPECIAL").toUpperCase(Locale.ROOT);
+            require(Set.of("KNOCKOUT", "PASSIVE", "EGG_RAISE", "SPECIAL", "BOSS").contains(method),
+                    "creature " + id + ": taming-method must be KNOCKOUT, PASSIVE, EGG_RAISE, SPECIAL or BOSS");
+            creatures.put(id, new Creature(id, c.getString("name", id), type, health, maxLevel, method));
         }
 
         long gatherXp = y.get("config.yml").getLong("gather-xp", 2);
