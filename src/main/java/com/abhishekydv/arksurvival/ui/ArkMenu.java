@@ -135,6 +135,7 @@ public final class ArkMenu implements Listener {
             String state = owner != null ? "Tamed" : knockedOut ? "Unconscious" : "Wild";
             List<String> lore = new ArrayList<>();
             lore.add("Level: " + plugin.creatures().level(entity));
+            lore.add("Sex: " + plugin.creatures().sex(entity));
             lore.add("State: " + state);
             lore.add("Torpor: " + String.format(java.util.Locale.ROOT, "%.1f", torpor));
             lore.add("Taming progress: " + String.format(java.util.Locale.ROOT, "%.1f", progress) + "%");
@@ -178,6 +179,7 @@ public final class ArkMenu implements Listener {
         boolean wild = owner == null;
         List<String> info = new ArrayList<>();
         info.add("Level: " + plugin.creatures().level(entity));
+        info.add("Sex: " + plugin.creatures().sex(entity));
         info.add("State: " + (owner != null ? "Tamed" : knockedOut ? "Unconscious" : "Wild"));
         info.add("Torpor: " + String.format(java.util.Locale.ROOT, "%.1f", plugin.taming().torpor(entity)));
         info.add("Taming: " + String.format(java.util.Locale.ROOT, "%.1f", plugin.taming().progress(entity)) + "%");
