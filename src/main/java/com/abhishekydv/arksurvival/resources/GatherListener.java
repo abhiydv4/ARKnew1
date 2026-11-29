@@ -62,12 +62,20 @@ public final class GatherListener implements Listener {
                 plugin.items().give(hunter, "keratin", 2 + ThreadLocalRandom.current().nextInt(4));
         }
     }
-    if (!(event.getEntity() instanceof Animals)) return;
+    if (!(event.getEntity() instanceof Animals) && !plugin.creatures().isArkCreature(event.getEntity())) return;
         var killer = event.getEntity().getKiller();
         if (killer == null || killer.getGameMode() != GameMode.SURVIVAL
                 || plugin.players().get(killer) == null) return;
         int amount = 1 + ThreadLocalRandom.current().nextInt(3);
         plugin.items().give(killer, "hide", amount);
+        plugin.items().give(killer, "raw_meat", 2 + ThreadLocalRandom.current().nextInt(3));
+        String huntedSpecies = plugin.creatures().isArkCreature(event.getEntity())
+                ? plugin.creatures().creatureId(event.getEntity()) : "";
+        if (java.util.Set.of("rex", "spino", "brontosaurus", "giganotosaurus", "therizinosaurus",
+                "mammoth", "megalosaurus", "wyvern", "fire_wyvern", "lightning_wyvern",
+                "poison_wyvern", "ice_wyvern").contains(huntedSpecies)) {
+            plugin.items().give(killer, "prime_meat", 1 + ThreadLocalRandom.current().nextInt(3));
+        }
 
         // A mounted owner harvests additional meat from an animal kill.
         var mount = killer.getVehicle();
