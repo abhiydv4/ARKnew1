@@ -163,6 +163,8 @@ public final class TamingManager implements Listener {
             case "brontosaurus" -> "bronto_saddle";
             case "giganotosaurus" -> "giga_saddle";
             case "therizinosaurus" -> "therizino_saddle";
+            case "pteranodon" -> "pteranodon_saddle";
+            case "argentavis" -> "argentavis_saddle";
             default -> null;
         };
     }
