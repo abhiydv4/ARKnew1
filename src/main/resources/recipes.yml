@@ -55,6 +55,30 @@ recipes:
     ingredients: {wood: 80, stone: 60, metal_ingot: 20, crystal: 10}
     station: CRAFTING_TABLE
     seconds: 30
+  spino_saddle:
+    engram: spino_saddle
+    output: spino_saddle
+    ingredients: {fiber: 260, hide: 180, metal_ingot: 35}
+    station: CRAFTING_TABLE
+    seconds: 32
+  stego_saddle:
+    engram: stego_saddle
+    output: stego_saddle
+    ingredients: {fiber: 150, hide: 80, wood: 35}
+    station: CRAFTING_TABLE
+    seconds: 20
+  ankylosaurus_saddle:
+    engram: ankylosaurus_saddle
+    output: ankylosaurus_saddle
+    ingredients: {fiber: 180, hide: 100, metal_ingot: 12}
+    station: CRAFTING_TABLE
+    seconds: 24
+  doedicurus_saddle:
+    engram: doedicurus_saddle
+    output: doedicurus_saddle
+    ingredients: {fiber: 160, hide: 90, stone: 30}
+    station: CRAFTING_TABLE
+    seconds: 22
   rock_drake_saddle:
     engram: rock_drake_saddle
     output: rock_drake_saddle
