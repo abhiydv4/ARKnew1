@@ -73,6 +73,7 @@ public final class CreatureAbilityManager implements Listener {
             case "rex" -> rexRoar(player, mount, path);
             case "rock_drake" -> rockDrakeMobility(player, mount, path);
             case "managarmr" -> managarmrFreeze(player, mount, path);
+            case "spino", "stegosaurus", "ankylosaurus", "doedicurus" -> dinosaurAbility(player, mount, path, creatureId);
             case "fire_wyvern", "brute_fire_wyvern", "alpha_fire_wyvern", "lightning_fire_wyvern",
                     "corrupted_wyvern", "forest_wyvern", "bone_fire_wyvern", "zombie_fire_wyvern" ->
                     wyvernBreath(player, mount, path, creatureId);
@@ -140,6 +141,39 @@ public final class CreatureAbilityManager implements Listener {
         if (creatureId == null) return false;
         String id = creatureId.toLowerCase(java.util.Locale.ROOT);
         return id.contains("wyvern") || id.equals("voidwyrm");
+    }
+
+    /** Distinct mounted area attacks for the first expanded dinosaur roster. */
+    private boolean dinosaurAbility(Player player, Entity mount, String path, String creatureId) {
+        String id = creatureId.toLowerCase(java.util.Locale.ROOT);
+        double radius = Math.max(1.5, plugin.getConfig().getDouble(path + "radius", 4.0));
+        double damage = Math.max(0.0, plugin.getConfig().getDouble(path + "damage", 8.0));
+        Vector forward = player.getLocation().getDirection().setY(0).normalize();
+        int hits = 0;
+        for (Entity nearby : mount.getNearbyEntities(radius, 2.5, radius)) {
+            if (!(nearby instanceof LivingEntity target) || target.isDead()
+                    || target.equals(mount) || target instanceof Player) continue;
+            boolean wildArkCreature = plugin.creatures().isArkCreature(target)
+                    && plugin.taming().owner(target) == null;
+            if (plugin.creatures().isArkCreature(target) && !wildArkCreature) continue;
+            if (!(target instanceof Monster) && !(target instanceof Animals) && !wildArkCreature) continue;
+            Vector offset = target.getLocation().toVector().subtract(mount.getLocation().toVector());
+            Vector flat = new Vector(offset.getX(), 0, offset.getZ());
+            if (flat.lengthSquared() < 0.01 || flat.lengthSquared() > radius * radius) continue;
+            if (id.equals("spino") && forward.dot(flat.clone().normalize()) < 0.25) continue;
+            target.damage(damage, player);
+            Vector knockback = id.equals("spino") ? forward.clone() : flat.normalize();
+            target.setVelocity(knockback.multiply(id.equals("doedicurus") ? 0.95 : 0.55).setY(0.22));
+            hits++;
+        }
+        String abilityName = switch (id) {
+            case "spino" -> "Spinosaurus Water Surge";
+            case "stegosaurus" -> "Stegosaurus Tail Sweep";
+            case "ankylosaurus" -> "Ankylosaurus Ground Slam";
+            default -> "Doedicurus Rolling Bash";
+        };
+        player.sendMessage(Component.text(abilityName + " hit " + hits + " target(s)."));
+        return true;
     }
 
     /** Rock Drake mobility prototype: a forward launch plus a short camouflage window. */
