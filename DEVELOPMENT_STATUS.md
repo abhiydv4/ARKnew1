@@ -31,7 +31,7 @@
 - Geyser/Floodgate compatibility has not been confirmed on the target crossplay server.
 - Species saddle item definitions, saddle Engrams and recipes, Hide harvesting, saddle equip, and basic passenger mounting are now implemented on the feature branch. Builds #72–#75 are checking integration; final outcomes must be confirmed.
 - Mounted directional steering is implemented using Paper player input. Survivor stamina drains while moving a mounted creature, sprinting applies a configurable multiplier, and exhaustion stops horizontal movement and jumping. Passive stamina regeneration is paused while mounted. Walk and sprint speeds can be configured separately for Parasaur, Raptor, Trike, and Rex.
-- Mounted basic attacks and species abilities are implemented as an initial prototype but need live Paper testing. Mounted harvesting and expanded attack mechanics remain future work.
+- Mounted basic attacks and species abilities are implemented as an initial prototype but need live Paper testing. Mounted animal harvesting now awards the existing Hide drop plus 1–3 custom Raw Meat when the owner kills an animal while riding their own saddled creature. Broader resource harvesting and expanded attack mechanics remain future work.
 - Eggs, incubation, breeding, imprinting, mutations, tribes, supply drops, caves, artifacts, and bosses remain future work.
 
 ## Next milestones
@@ -40,7 +40,7 @@
 3. Verify saddle item/Engram/recipe loading and animal Hide harvesting in CI.
 4. Live-test saddle crafting, owner-only equip, mounting, and dismounting on Paper 26.2 / Java 25.
 5. Live-test mounted steering, stamina drain, exhaustion, and post-dismount regeneration on Paper 26.2 / Java 25.
-6. Live-test mounted basic attacks and the Parasaur, Raptor, Trike, and Rex abilities; then implement mounted harvesting and expanded attack mechanics.
+6. Live-test mounted basic attacks, animal Hide/Raw Meat drops, and the Parasaur, Raptor, Trike, and Rex abilities; then expand resource harvesting and attack mechanics.
 7. Continue breeding, eggs, incubation, imprinting, and mutations.
 8. Verify ARK-specific recipes, engram costs, progression, and creature data against reliable references before calling them ARK-accurate.
 
