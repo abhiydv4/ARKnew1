@@ -1,38 +1,41 @@
 # MinecraftARK development status
 
-## Verified build state
-- Pull Request #3 was merged into `main` on 2026-11-29.
-- GitHub Actions Build #24 on `main` completed successfully after the merge.
-- Build #22 and Build #23 also completed successfully on `feature/ark-style-ui`.
-- A successful CI build confirms compilation and artifact packaging. It does not confirm live-server behavior.
-- Live Paper server testing has not yet been reported.
+## Verified branch and CI state
+- Active development branch: `feature/ark-taming-foundation`.
+- Pull Request #5 was merged into `main`; the later taming and creature-control work described below remains on the feature branch.
+- Builds #56, #57, #58, and #59 all completed successfully on the feature branch.
+- Each of Builds #56–#59 passed Java 25 setup, Gradle compilation, and MinecraftARK JAR artifact upload.
+- Build #46 failed because the first Nearby Taming inventory page used an invalid material constant. Build #47 corrected the material and passed. Later UI updates, including Build #57, also passed.
+- CI success verifies compilation and artifact packaging only. No live Paper server test has yet been confirmed.
 
 ## Implemented in source
-- Player profiles stored as YAML, XP and leveling, nine survivor stats, water, stamina, weight effects, and action-bar HUD.
+- YAML-backed player profiles, XP and leveling, nine survivor stats, survival values, weight effects, and action-bar HUD.
 - Custom items, resource gathering, configurable recipes, and engram unlock rules.
-- Inventory-based ARK-inspired menu: Survivor Stats, Engrams, Crafting, and Creature Catalogue.
-- Creature definitions loaded from `creatures.yml`.
-- Admin creature spawning using configured vanilla entity stand-ins, with custom name, level, and health scaling.
-- Creature spawn metadata stored in entity PersistentDataContainer. Spawned creatures are marked persistent and configured not to despawn from distance where the entity type supports that behavior.
+- Inventory-based menu with Survivor Stats, Engrams, Crafting, Creature Catalogue, and Nearby Taming pages.
+- Configured creature stand-ins for Dodo, Parasaur, Raptor, Trike, and Rex, using vanilla Minecraft entity types.
+- Creature ID, level, and spawn attribution stored in entity persistent data. Spawned entities are marked persistent; actual chunk unload and restart behavior still needs live testing.
+- Experimental taming foundation: damage adds torpor, torpor drains over time, knockout immobilizes a creature, configured food increases taming progress, and the tamer UUID is stored when progress reaches 100%.
+- Custom Narcotic item and prototype recipe, plus configurable species-specific food preferences.
+- Nearby Taming page displays creature level, state, torpor, taming progress, taming-effectiveness indicator, and health. This page is currently read-only.
+- Taming-effectiveness prototype starts at 100% and decreases by the configured amount after each accepted feed. It is not the official ARK formula and does not yet calculate bonus levels.
+- Tamed-creature protection against direct damage and interaction by non-owners.
+- Owner-controlled `/mark follow` and `/mark stay` commands for the nearest owned creature within 16 blocks.
 
-## Creature limitations
-- Dodo, Parasaur, Raptor, Trike, and Rex are currently vanilla Minecraft entity stand-ins.
-- There are no custom dinosaur models or ARK-specific creature AI yet.
-- Experimental knockout/taming foundation exists on `feature/ark-taming-foundation`: damage builds torpor, torpor drains, knockout immobilizes the creature, sweet berries add taming progress, and the tamer UUID is stored at 100%.\n- The taming prototype uses temporary project balance and sweet berries as a placeholder. Narcotics, species food preferences, taming effectiveness, dedicated taming UI, follow/command behavior, saddles, riding, breeding, eggs, imprinting, and mutations remain unimplemented.
-- Persistence metadata is written to the entity. World-save/restart behavior still needs live Paper testing.
-
-## Other known partial systems
-- Food currently interacts with vanilla hunger rather than a complete ARK food system.
-- Oxygen, stamina, and overweight effects are simplified.
-- Crafting station checks happen when a craft starts.
-- The inventory menu is a Minecraft GUI, not ARK's original 3D interface.
-- Geyser/Floodgate compatibility has not been confirmed on a live crossplay server.
+## Known limitations and testing still required
+- Creatures are vanilla entity stand-ins, not custom dinosaur models or full ARK creature AI.
+- Knockout, torpor, taming food, narcotic strength, progress, and effectiveness are project prototype values, not verified official ARK balance.
+- Nearby Taming is a read-only status page; interactive inventory controls are not implemented yet.
+- Follow movement and Stay behavior have compiled but have not been verified in live gameplay.
+- Entity metadata persistence across chunk unload, server restart, and plugin reload has not been verified on a live Paper server.
+- Geyser/Floodgate compatibility has not been confirmed on the target crossplay server.
+- Saddles, riding, eggs, incubation, breeding, imprinting, mutations, tribes, supply drops, caves, artifacts, and bosses remain future work.
 
 ## Next milestones
-1. Verify creature persistence, metadata, spawn permissions, and despawn behavior on a disposable Paper 26.2 server.
-2. Implement knockout taming with torpor, food preferences, and taming progress.
-3. Add saddles and riding after taming is stable.
-4. Continue breeding, eggs, imprinting, and mutations.
+1. Add interactive, owner-checked taming controls to the Nearby Taming inventory UI.
+2. Verify taming, torpor, narcotics, food consumption, Follow/Stay, and creature persistence on a disposable Paper 26.2 server with Java 25.
+3. Implement saddles and riding after the taming and creature-control loop is stable.
+4. Continue breeding, eggs, incubation, imprinting, and mutations.
+5. Verify ARK-specific recipes, engram costs, progression, and creature data against reliable ARK references before describing them as accurate.
 
-## Research note
-Do not label recipes, engram costs, levels, or creature statistics as ARK-accurate until verified against reliable ARK: Survival Evolved references. Project balance values must be identified as MinecraftARK values.
+## Accuracy note
+All current balance values are MinecraftARK prototype values unless a feature is explicitly identified as verified against ARK: Survival Evolved.
