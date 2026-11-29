@@ -3,7 +3,7 @@
 ## Verified branch and CI state
 - Active development branch: `feature/ark-taming-foundation`.
 - Pull Request #5 was merged into `main`; subsequent taming and creature-control work remains on this feature branch.
-- Builds #56–#71 completed successfully. Java 25 setup, Gradle build, and MinecraftARK JAR artifact upload passed in each run. Saddle/mount code build #71 passed.
+- Builds #56–#79 completed successfully. Java 25 setup, Gradle build, and MinecraftARK JAR artifact upload passed. Build #78 passed for rider input steering; Build #79 passed for scheduling the steering task.
 - Build #46 failed because the first Nearby Taming page used an invalid material constant. Build #47 corrected it and passed. Build #57 also passed after the effectiveness indicator was added.
 - Interactive taming detail UI and inventory actions are committed. Edge-case hardening in Builds #66 and #67 passed CI. Build #68 checks the true 16-block Nearby Taming radius; Build #69 checks this status-document update.
 - CI success verifies compilation and artifact packaging only. No live Paper server test has yet been confirmed.
@@ -30,7 +30,8 @@
 - Entity persistence across chunk unload, restart, and plugin reload needs live testing.
 - Geyser/Floodgate compatibility has not been confirmed on the target crossplay server.
 - Species saddle item definitions, saddle Engrams and recipes, Hide harvesting, saddle equip, and basic passenger mounting are now implemented on the feature branch. Builds #72–#75 are checking integration; final outcomes must be confirmed.
-- Mount steering, riding stamina, mounted attacks/harvesting, and species-specific mount abilities remain future work.
+- Mounted directional steering is implemented using Paper player input. Survivor stamina drains while moving a mounted creature, sprinting applies a configurable multiplier, and exhaustion stops horizontal movement and jumping. Passive stamina regeneration is paused while mounted.
+- Mounted attacks/harvesting and species-specific mount abilities remain future work.
 - Eggs, incubation, breeding, imprinting, mutations, tribes, supply drops, caves, artifacts, and bosses remain future work.
 
 ## Next milestones
@@ -38,15 +39,17 @@
 2. Live-test knockout, torpor, Narcotics, preferred food, taming completion, owner controls, and Follow / Stay on a disposable Paper 26.2 server with Java 25.
 3. Verify saddle item/Engram/recipe loading and animal Hide harvesting in CI.
 4. Live-test saddle crafting, owner-only equip, mounting, and dismounting on Paper 26.2 / Java 25.
-5. Implement steering and riding-specific creature controls after the basic mount loop is stable.
-6. Continue breeding, eggs, incubation, imprinting, and mutations.
-7. Verify ARK-specific recipes, engram costs, progression, and creature data against reliable references before calling them ARK-accurate.
+5. Live-test mounted steering, stamina drain, exhaustion, and post-dismount regeneration on Paper 26.2 / Java 25.
+6. Implement mounted attacks, harvesting, and creature-specific mount abilities.
+7. Continue breeding, eggs, incubation, imprinting, and mutations.
+8. Verify ARK-specific recipes, engram costs, progression, and creature data against reliable references before calling them ARK-accurate.
 
 ## Saddle and riding prototype
 - Custom saddles exist for Parasaur, Raptor, Trike, and Rex; Dodo is intentionally not saddled in this milestone.
 - The matching saddle must be in the owner's hand to equip it on their tamed creature. Empty-hand right-click mounts; sneak dismounts.
 - Hide is awarded in small amounts when a player harvests an animal in Survival mode, making the current saddle recipes craftable through normal play.
-- This is a basic passenger mount only. Steering, stamina, attacks, harvesting, and special abilities are not implemented. Bedrock inventory/interact behavior still needs Geyser/Floodgate testing.
+- Mounted input steering now supports forward/back/strafe, sprint speed, and jump for the vanilla entity stand-ins. Riding drains the player's survivor Stamina; sprinting costs more, and exhaustion stops horizontal movement and jumping. Normal stamina regeneration is paused while mounted.
+- This is still a prototype. Mounted attacks, harvesting, and species-specific abilities are not implemented. Bedrock input, inventory, and interaction behavior still need Geyser/Floodgate testing.
 
 ## Accuracy note
 All current balance values are MinecraftARK prototype values unless explicitly verified against ARK: Survival Evolved.
