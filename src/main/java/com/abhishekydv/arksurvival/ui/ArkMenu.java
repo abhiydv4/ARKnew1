@@ -48,13 +48,14 @@ public final class ArkMenu implements Listener {
 
     public void openHome(Player player) {
         MenuHolder holder = new MenuHolder("home");
-        Inventory inv = Bukkit.createInventory(holder, 27, Component.text("MinecraftARK"));
+        Inventory inv = Bukkit.createInventory(holder, 36, Component.text("ARK | Survivor Menu"));
         holder.inventory = inv;
         inv.setItem(10, item(Material.PLAYER_HEAD, "Survivor Stats", List.of("View your level and attributes")));
         inv.setItem(12, item(Material.BOOK, "Engrams", List.of("Unlock survival knowledge")));
         inv.setItem(14, item(Material.CRAFTING_TABLE, "Crafting", List.of("Browse and start recipes")));
         inv.setItem(16, item(Material.BONE, "Creatures", List.of("Browse configured creatures")));
         inv.setItem(22, item(Material.LEAD, "Nearby Taming", List.of("View nearby creature torpor and taming progress")));
+        inv.setItem(8, item(Material.CHEST, "Survivor Inventory", List.of("View backpack, hotbar, equipment and carry weight")));
         player.openInventory(inv);
     }
 
@@ -270,7 +271,7 @@ public final class ArkMenu implements Listener {
                     case 12 -> openEngrams(p);
                     case 14 -> openRecipes(p);
                     case 16 -> openCreatures(p);
-                    case 22 -> openTaming(p);
+                    case 22 -> openTaming(p);\n                    case 8 -> openPlayerInventory(p);
                     default -> { }
                 }
             }
