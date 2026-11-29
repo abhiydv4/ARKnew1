@@ -558,7 +558,7 @@ creatures:
     max-level: 150
   kairuku:
     name: Kairuku
-    entity-type: PENGUIN
+    entity-type: TURTLE
     base-health: 140
     max-level: 150
   jerboa:
