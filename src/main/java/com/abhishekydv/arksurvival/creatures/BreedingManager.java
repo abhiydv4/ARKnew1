@@ -134,7 +134,7 @@ public final class BreedingManager implements Listener {
         partner.getPersistentDataContainer().set(cooldownKey, PersistentDataType.LONG, readyAt);
         player.sendMessage(Component.text("Breeding successful! A fertilized " + species + " egg was added to your inventory."));
         player.sendMessage(Component.text("Keep the egg in your inventory near a placed Egg Incubator and suitable light/weather conditions. Incubation requires "
-                + formatRemaining((long) (incubationSeconds() * 1000L)) + " of suitable online time."));
+                + formatRemaining((long) (incubationSeconds(species) * 1000L)) + " of suitable online time."));
     }
 
     /** Advances carried eggs once per second. Progress is saved in item metadata and pauses offline. */
@@ -194,7 +194,7 @@ public final class BreedingManager implements Listener {
                         && lightLevel >= minLight && lightLevel <= maxLight;
                 boolean nearIncubator = hasNearbyIncubator(player);
                 double progress = data.getOrDefault(eggProgressKey, PersistentDataType.DOUBLE, 0.0);
-                double required = incubationSeconds();
+                double required = incubationSeconds(species);
                 if (!temperatureSuitable || !nearIncubator) {
                     meta.lore(eggThermalLore(meta, environmentTemperature, lightLevel, temperatureSuitable, nearIncubator));
                     stack.setItemMeta(meta);
@@ -421,8 +421,10 @@ public final class BreedingManager implements Listener {
         return egg;
     }
 
-    private double incubationSeconds() {
-        return Math.max(1.0, plugin.getConfig().getDouble("breeding.incubation-seconds", 300.0));
+    private double incubationSeconds(String species) {
+        double fallback = plugin.getConfig().getDouble("breeding.incubation-seconds", 300.0);
+        return Math.max(1.0, plugin.getConfig().getDouble(
+                "breeding.species-incubation-seconds." + species.toLowerCase(java.util.Locale.ROOT), fallback));
     }
 
     private long cooldownUntil(Entity entity) {
