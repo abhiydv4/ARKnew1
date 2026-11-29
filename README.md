@@ -200,3 +200,8 @@ The plugin uses server-side Paper mechanics and does not require a client-side J
 
 - Mounted owners receive additional species-specific resources when breaking natural blocks: Ankylosaurus specializes in metal-bearing and stone blocks, Doedicurus in stone, Stegosaurus in plant fiber, Therizinosaurus in wood and fiber, and Brontosaurus in thatch.
 - Player-placed gatherable blocks do not receive these bonuses. The bonus system supplements normal MinecraftARK resource drops and is an initial ARK-inspired harvesting pass.
+
+### Flyer prototype
+
+- Added Pteranodon and Argentavis with saddles, Engrams, recipes, and configurable taming preferences.
+- Mounted flight uses forward/back movement and the rider's look direction to climb or dive; jump adds lift. Pteranodon has a barrel-roll dash prototype and Argentavis has a dive attack. Both currently use PHANTOM stand-ins and need live server and Bedrock input testing.
