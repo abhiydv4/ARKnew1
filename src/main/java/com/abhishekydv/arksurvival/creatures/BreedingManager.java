@@ -164,6 +164,14 @@ public final class BreedingManager implements Listener {
         if (!plugin.getConfig().getBoolean("breeding.enabled", true)) return;
         for (Player player : plugin.getServer().getOnlinePlayers()) {
             ItemStack[] contents = player.getInventory().getStorageContents();
+            // Scan the nearby incubator area once per player, not once per egg.
+            boolean nearIncubator = hasNearbyIncubator(player);
+            int lightLevel = player.getLocation().getBlock().getLightLevel();
+            double environmentTemperature = lightLevel / 15.0;
+            if (player.getWorld().hasStorm()) environmentTemperature -= 0.15;
+            long worldTime = player.getWorld().getTime();
+            if (worldTime >= 12500L && worldTime <= 23500L) environmentTemperature -= 0.10;
+            environmentTemperature = Math.max(0.0, Math.min(1.0, environmentTemperature));
             for (int slot = 0; slot < contents.length; slot++) {
                 ItemStack stack = contents[slot];
                 if (stack == null || stack.getType() != Material.TURTLE_EGG || !stack.hasItemMeta()) continue;
@@ -203,14 +211,7 @@ public final class BreedingManager implements Listener {
                 catch (IllegalArgumentException ignored) { continue; }
                 if (!eggOwner.equals(player.getUniqueId())) continue;
 
-                // Biome temperature and local light are a first-pass thermal model.
-                // Eggs pause outside the configured environment instead of progressing everywhere.
-                int lightLevel = player.getLocation().getBlock().getLightLevel();
-                double environmentTemperature = lightLevel / 15.0;
-                if (player.getWorld().hasStorm()) environmentTemperature -= 0.15;
-                long worldTime = player.getWorld().getTime();
-                if (worldTime >= 12500L && worldTime <= 23500L) environmentTemperature -= 0.10;
-                environmentTemperature = Math.max(0.0, Math.min(1.0, environmentTemperature));
+                // Thermal conditions are calculated once per player inventory tick.
                 String conditionPath = "breeding.species-conditions." + species.toLowerCase(java.util.Locale.ROOT) + ".";
                 double minTemperature = plugin.getConfig().getDouble(conditionPath + "temperature-min",
                         plugin.getConfig().getDouble("breeding.temperature-min", 0.25));
@@ -222,7 +223,6 @@ public final class BreedingManager implements Listener {
                         plugin.getConfig().getInt("breeding.light-max", 15));
                 boolean temperatureSuitable = environmentTemperature >= minTemperature && environmentTemperature <= maxTemperature
                         && lightLevel >= minLight && lightLevel <= maxLight;
-                boolean nearIncubator = hasNearbyIncubator(player);
                 double progress = data.getOrDefault(eggProgressKey, PersistentDataType.DOUBLE, 0.0);
                 double required = incubationSeconds(species);
                 if (!temperatureSuitable || !nearIncubator) {
@@ -432,7 +432,7 @@ public final class BreedingManager implements Listener {
         List<Component> lore = meta.lore() == null ? new ArrayList<>() : new ArrayList<>(meta.lore());
         lore.removeIf(line -> {
             String plain = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(line);
-            return plain.startsWith("Environment:");
+            return plain.startsWith("Environment:") || plain.startsWith("Incubator:");
         });
         lore.add(Component.text("Environment: " + (suitable ? "Suitable" : "Unsuitable")
                 + " | thermal index " + String.format(java.util.Locale.ROOT, "%.2f", temperature)
@@ -474,7 +474,8 @@ public final class BreedingManager implements Listener {
         data.set(eggProgressKey, PersistentDataType.DOUBLE, 0.0);
         int mutationsA = a.getPersistentDataContainer().getOrDefault(mutationCountKey, PersistentDataType.INTEGER, 0);
         int mutationsB = b.getPersistentDataContainer().getOrDefault(mutationCountKey, PersistentDataType.INTEGER, 0);
-        int inheritedMutations = mutationsA + mutationsB;
+        int mutationCap = Math.max(0, plugin.getConfig().getInt("breeding.max-lineage-mutations", 20));
+        int inheritedMutations = Math.min(mutationCap, Math.max(0, mutationsA) + Math.max(0, mutationsB));
         String traitA = a.getPersistentDataContainer().getOrDefault(mutationTraitKey, PersistentDataType.STRING, "NONE");
         String traitB = b.getPersistentDataContainer().getOrDefault(mutationTraitKey, PersistentDataType.STRING, "NONE");
         List<String> inheritedTraits = new ArrayList<>();
@@ -484,7 +485,7 @@ public final class BreedingManager implements Listener {
                 : inheritedTraits.get(java.util.concurrent.ThreadLocalRandom.current().nextInt(inheritedTraits.size()));
         double mutationChance = Math.max(0.0, Math.min(100.0,
                 plugin.getConfig().getDouble("breeding.mutation-chance-percent", 2.5)));
-        if (inheritedMutations < Math.max(0, plugin.getConfig().getInt("breeding.max-lineage-mutations", 20))
+        if (inheritedMutations < mutationCap
                 && java.util.concurrent.ThreadLocalRandom.current().nextDouble(100.0) < mutationChance) {
             inheritedMutations++;
             mutationTrait = java.util.concurrent.ThreadLocalRandom.current().nextBoolean() ? "HEALTH" : "DAMAGE";
