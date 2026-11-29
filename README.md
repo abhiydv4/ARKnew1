@@ -38,7 +38,7 @@ This table tracks implemented work, current development tasks, and remaining mil
 - Build #40 passed for the initial configurable taming and food-preference code.
 - Build #47 passed after adding the Nearby Taming inventory page. Build #46 failed during the first UI iteration because of an invalid material constant and was corrected in Build #47.
 - Earlier failed runs (#3, #4, #9–#11, #14–#21) belong to earlier development commits and were superseded by later successful builds. The only recent failure, Build #46, was fixed by Build #47.
-- Builds #49 and #50 passed for owner protection and progress documentation. Builds #51–#53 passed for Follow / Stay code and scheduler changes; Build #54 passed for the progress-table update. Build #55 passed for the command reference update. Builds #56–#61 all passed for taming effectiveness, its UI, configuration, and documentation. Each run completed Java 25 setup, Gradle build, and MinecraftARK JAR artifact upload successfully.
+- Builds #49 and #50 passed for owner protection and progress documentation. Builds #51–#53 passed for Follow / Stay code and scheduler changes; Build #54 passed for the progress-table update. Build #55 passed for the command reference update. Builds #56–#65 passed for taming effectiveness, interactive taming actions, creature detail UI, and documentation. Build #66 passed Java 25 setup and Gradle compilation, with JAR upload completing; Builds #67 and #68 are running for the 16-block range checks.
 - Live Paper testing remains outstanding.
 
 ## Current implementation
@@ -79,7 +79,7 @@ The `feature/ark-taming-foundation` branch adds an initial knockout/taming slice
 - At 100%, the tamer UUID is stored on the creature as a prototype ownership marker.
 - If torpor drains below the threshold before taming completes, the creature wakes up.
 
-These are temporary MinecraftARK prototype rules, not official ARK balance. Sweet berries remain a fallback only when no species food preference is configured. Narcotics and configurable species-specific food preferences are now present on the feature branch. The effectiveness value is a configurable prototype indicator only; bonus levels and official ARK effectiveness calculations are not implemented. Interactive detail controls now support preferred food, Narcotic, status refresh, and owner-only Follow / Stay. Live Paper testing remains outstanding. Owner-controlled Follow / Stay commands are implemented on this branch. The current branch has passed CI, but must still be tested on a disposable Paper server before production use.
+These are temporary MinecraftARK prototype rules, not official ARK balance. Sweet berries remain a fallback only when no species food preference is configured. Narcotics and configurable species-specific food preferences are now present on the feature branch. The effectiveness value is a configurable prototype indicator only; bonus levels and official ARK effectiveness calculations are not implemented. Interactive detail controls support preferred food, Narcotic, status refresh, and owner-only Follow / Stay. Edge-case hardening now enforces a true 16-block radius in both the list and action methods, and checks that the player is online and alive. Live Paper testing remains outstanding. Owner-controlled Follow / Stay commands are implemented on this branch. The current branch has passed CI, but must still be tested on a disposable Paper server before production use.
 
 ## Commands
 
@@ -150,4 +150,4 @@ The plugin uses server-side Paper mechanics and does not require a client-side J
 - A custom Narcotic item can be crafted at a Cauldron after unlocking the Narcotics engram (prototype recipe: five Narcoberries and one Spoiled Meat).
 - Right-click a wild configured creature with Narcotic to add torpor; the prototype currently adds 20 torpor per item.
 - Creatures accept the custom food item IDs configured for their species in `config.yml`; each accepted item adds the configured taming progress. Sweet Berries are only the fallback when a creature has no food preference configured.
-- These values and recipes are temporary MinecraftARK balance, not official ARK values. The effectiveness indicator is a configurable prototype, not an official ARK calculation. Interactive taming controls, full ownership rules, and live-server validation remain future work.
+- These values and recipes are temporary MinecraftARK balance, not official ARK values. The effectiveness indicator is a configurable prototype, not an official ARK calculation. Interactive taming controls and owner-only movement controls are now implemented as a feature-branch prototype. Full live-server validation remains outstanding.
