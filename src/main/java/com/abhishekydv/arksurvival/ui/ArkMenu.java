@@ -49,6 +49,7 @@ public final class ArkMenu implements Listener {
         inv.setItem(12, item(Material.BOOK, "Engrams", List.of("Unlock survival knowledge")));
         inv.setItem(14, item(Material.CRAFTING_TABLE, "Crafting", List.of("Browse and start recipes")));
         inv.setItem(16, item(Material.BONE, "Creatures", List.of("Browse configured creatures")));
+        inv.setItem(22, item(Material.LEAD, "Nearby Taming", List.of("View nearby creature torpor and taming progress")));
         player.openInventory(inv);
     }
 
@@ -111,6 +112,35 @@ public final class ArkMenu implements Listener {
         p.openInventory(inv);
     }
 
+    private void openTaming(Player p) {
+        MenuHolder holder = new MenuHolder("taming");
+        Inventory inv = Bukkit.createInventory(holder, 54, Component.text("Nearby Taming"));
+        holder.inventory = inv;
+        int slot = 0;
+        for (var entity : p.getNearbyEntities(16, 16, 16)) {
+            if (!plugin.creatures().isArkCreature(entity) || !(entity instanceof org.bukkit.entity.LivingEntity living)) continue;
+            double torpor = plugin.taming().torpor(entity);
+            double progress = plugin.taming().progress(entity);
+            boolean knockedOut = plugin.taming().isKnockedOut(entity);
+            java.util.UUID owner = plugin.taming().owner(entity);
+            String state = owner != null ? "Tamed" : knockedOut ? "Unconscious" : "Wild";
+            List<String> lore = new ArrayList<>();
+            lore.add("Level: " + plugin.creatures().level(entity));
+            lore.add("State: " + state);
+            lore.add("Torpor: " + String.format(java.util.Locale.ROOT, "%.1f", torpor));
+            lore.add("Taming progress: " + String.format(java.util.Locale.ROOT, "%.1f", progress) + "%");
+            lore.add("Health: " + String.format(java.util.Locale.ROOT, "%.1f", living.getHealth()));
+            if (owner != null) lore.add("Owner UUID: " + owner);
+            inv.setItem(slot++, item(knockedOut ? Material.SLEEPING_BAG : Material.LEAD,
+                    plugin.creatures().creatureId(entity), lore));
+            if (slot >= 45) break;
+        }
+        if (slot == 0) inv.setItem(22, item(Material.BARRIER, "No nearby ARK creatures",
+                List.of("Move within 16 blocks of a configured creature")));
+        inv.setItem(49, item(Material.ARROW, "Back", List.of("Return to the main menu")));
+        p.openInventory(inv);
+    }
+
     private void openRecipes(Player p) {
         MenuHolder holder = new MenuHolder("recipes");
         Inventory inv = Bukkit.createInventory(holder, 54, Component.text("ARK Crafting"));
@@ -147,6 +177,7 @@ public final class ArkMenu implements Listener {
                     case 12 -> openEngrams(p);
                     case 14 -> openRecipes(p);
                     case 16 -> openCreatures(p);
+                    case 22 -> openTaming(p);
                     default -> { }
                 }
             }
@@ -166,6 +197,9 @@ public final class ArkMenu implements Listener {
                 }
             }
             case "creatures" -> {
+                if (event.getSlot() == 49) openHome(p);
+            }
+            case "taming" -> {
                 if (event.getSlot() == 49) openHome(p);
             }
             case "recipes" -> {
