@@ -11,7 +11,7 @@ import java.util.stream.Stream;
 
 public final class ArkCommand implements TabExecutor {
     private static final List<String> OPEN = List.of("help", "version", "menu", "stats", "upgrade", "engrams",
-            "learn", "recipes", "craft", "hud", "follow", "stay", "inventory");
+            "learn", "recipes", "craft", "hud", "follow", "stay", "inventory", "tribe");
     private static final Map<String, String> ADMIN = Map.of("reload", "reload", "give", "give",
             "level", "level", "xp", "level", "setstat", "admin", "debug", "debug", "spawn", "spawn");
 
@@ -37,7 +37,8 @@ public final class ArkCommand implements TabExecutor {
             case "help" -> say(s, "/mark " + String.join(" | ", commands(s))
                     + "\\nupgrade <stat>, learn <engram>, craft <recipe>, give <player> <item> [amount]"
                     + "\\nlevel <player> <level>, xp <player> <amount>, setstat <player> <stat> <points>"
-                    + "\\nfollow / stay - control your nearest tamed creature");
+                    + "\\nfollow / stay - control your nearest tamed creature"
+                    + "\\ntribe create <name> | invite <player> | accept | leave | info | kick <player>");
             case "version" -> say(s, "MinecraftARK " + plugin.getPluginMeta().getVersion());
             case "menu" -> { Player p = self(s); if (p != null) menu.openHome(p); }
             case "reload" -> plugin.tell(s, plugin.reload() ? "reloaded" : "reload-failed");
@@ -85,6 +86,7 @@ public final class ArkCommand implements TabExecutor {
         switch (sub) {
             case "hud" -> { d.hud = !d.hud; plugin.tell(p, d.hud ? "hud-on" : "hud-off"); }
             case "inventory" -> plugin.creatureInventories().openNearest(p);
+            case "tribe" -> tribe(p, a);
             case "follow", "stay" -> {
                 boolean follow = sub.equals("follow");
                 if (plugin.taming().setFollowMode(p, follow))
@@ -116,6 +118,36 @@ public final class ArkCommand implements TabExecutor {
             }
             default -> { }
         }
+    }
+
+    private void tribe(Player player, String[] args) {
+        if (args.length < 2) {
+            say(player, "Usage: /mark tribe create <name> | invite <player> | accept | leave | info | kick <player>");
+            return;
+        }
+        String action = args[1].toLowerCase(Locale.ROOT);
+        String result;
+        switch (action) {
+            case "create" -> {
+                if (args.length < 3) { say(player, "Usage: /mark tribe create <name>"); return; }
+                result = plugin.tribes().create(player, args[2]);
+            }
+            case "invite" -> {
+                if (args.length < 3) { say(player, "Usage: /mark tribe invite <player>"); return; }
+                Player target = plugin.getServer().getPlayerExact(args[2]);
+                if (target == null) { say(player, "That player must be online to receive an invitation."); return; }
+                result = plugin.tribes().invite(player, target);
+            }
+            case "accept" -> result = plugin.tribes().accept(player);
+            case "leave" -> result = plugin.tribes().leave(player);
+            case "info" -> result = plugin.tribes().info(player);
+            case "kick" -> {
+                if (args.length < 3) { say(player, "Usage: /mark tribe kick <player>"); return; }
+                result = plugin.tribes().kick(player, args[2]);
+            }
+            default -> { say(player, "Unknown tribe action. Use /mark tribe for help."); return; }
+        }
+        say(player, result);
     }
 
     private static Long number(String s) {
@@ -189,6 +221,7 @@ public final class ArkCommand implements TabExecutor {
                 case "give", "level", "xp", "setstat" ->
                         plugin.getServer().getOnlinePlayers().stream().map(Player::getName).toList();
                 case "spawn" -> plugin.settings().creatures().keySet();
+                case "tribe" -> List.of("create", "invite", "accept", "leave", "info", "kick");
                 default -> List.<String>of();
             };
             else if (a.length == 3 && sub.equals("give")) options = plugin.settings().items().keySet();
