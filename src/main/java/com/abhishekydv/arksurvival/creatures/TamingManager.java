@@ -359,15 +359,31 @@ public final class TamingManager implements Listener {
             double yaw = Math.toRadians(player.getLocation().getYaw());
             double x = (-Math.sin(yaw) * forward) + (Math.cos(yaw) * sideways);
             double z = (Math.cos(yaw) * forward) + (Math.sin(yaw) * sideways);
+            var profile = plugin.players().get(player);
+            if (profile == null) continue;
+
+            double maxStamina = plugin.players().value(player, com.abhishekydv.arksurvival.stats.Stat.STAMINA);
+            profile.stamina = Math.min(profile.stamina, maxStamina);
+            if (player.getTicksLived() % 20 == 0 && (forward != 0 || sideways != 0 || input.isJump())) {
+                double drain = plugin.getConfig().getDouble("riding.stamina-per-second", 2.0);
+                if (input.isSprint()) drain *= plugin.getConfig().getDouble("riding.sprint-stamina-multiplier", 1.5);
+                profile.stamina = Math.max(0.0, profile.stamina - drain);
+            }
+
             double length = Math.sqrt(x * x + z * z);
             double speed = input.isSprint() ? 0.42 : 0.30;
             if (length > 1.0) {
                 x /= length;
                 z /= length;
             }
+            if (profile.stamina <= 0.0) {
+                x = 0.0;
+                z = 0.0;
+                speed = 0.0;
+            }
             org.bukkit.util.Vector current = mount.getVelocity();
             double vertical = current.getY();
-            if (input.isJump() && mount.isOnGround()) vertical = 0.48;
+            if (input.isJump() && mount.isOnGround() && profile.stamina > 0.0) vertical = 0.48;
             mount.setVelocity(new org.bukkit.util.Vector(x * speed, vertical, z * speed));
         }
     }
