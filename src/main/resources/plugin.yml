@@ -1,7 +1,7 @@
 name: MinecraftARK
 version: '${version}'
 main: com.abhishekydv.arksurvival.core.MinecraftARK
-api-version: '1.21.4'
+api-version: '26.2'
 author: Abhishekydv
 description: ARK-inspired survival for Paper
 commands:
