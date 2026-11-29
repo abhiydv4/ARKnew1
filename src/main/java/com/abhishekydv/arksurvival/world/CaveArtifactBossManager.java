@@ -112,7 +112,7 @@ public final class CaveArtifactBossManager implements Listener {
 
     /** Periodically places a relic cache in a dark, naturally enclosed Overworld cave near an underground player. */
     private boolean spawnNaturalCache() {
-        List<Player> candidates=Bukkit.getOnlinePlayers().stream()
+        var candidates=Bukkit.getOnlinePlayers().stream()
                 .filter(p->p.getWorld().getEnvironment()==World.Environment.NORMAL)
                 .filter(p->p.getLocation().getBlockY()<=plugin.getConfig().getInt("cave-artifacts.natural-spawn-max-player-y",48))
                 .filter(p->p.getLocation().getBlock().getLightLevel()<=7).toList();
