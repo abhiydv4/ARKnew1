@@ -295,10 +295,11 @@ public final class BreedingManager implements Listener {
             return;
         }
         event.setCancelled(true);
-        if (!plugin.items().take(player, foodId, 1)) {
+        if (plugin.items().count(player, foodId) < 1) {
             player.sendMessage(Component.text("You need one " + foodId + "."));
             return;
         }
+        plugin.items().take(player, foodId, 1);
         long extension = (long) (Math.max(1.0,
                 plugin.getConfig().getDouble("breeding.juvenile-food-seconds-per-feed", 300.0)) * 1000.0);
         long current = entity.getPersistentDataContainer().getOrDefault(
