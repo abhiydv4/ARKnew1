@@ -341,7 +341,8 @@ public final class ArkMenu implements Listener {
                     case 12 -> openEngrams(p);
                     case 14 -> openRecipes(p);
                     case 16 -> openCreatures(p);
-                    case 22 -> openTaming(p);\n                    case 8 -> openPlayerInventory(p);
+                    case 22 -> openTaming(p);
+                    case 8 -> openPlayerInventory(p);
                     default -> { }
                 }
             }
