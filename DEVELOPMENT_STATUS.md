@@ -1,42 +1,38 @@
-# Status
+# MinecraftARK development status
 
-## Build and test
-- Pure game rules (leveling, stat allocation, engram unlocks, weight): 19 checks passed.
-- The same tests ran through build.gradle with Paper code and dependency removed.
-- Bundled YAML files parse.
-- Full plugin build: NOT DONE (Paper repository and Gradle download unreachable).
-  Server code is not compile-checked, so compile errors are possible. No JAR exists.
-- GitHub Actions workflow: NOT RUN. Checked locally for YAML syntax and matching paths only.
-- Live server test: NOT DONE.
+## Verified build state
+- Pull Request #3 was merged into `main` on 2026-11-29.
+- GitHub Actions Build #24 on `main` completed successfully after the merge.
+- Build #22 and Build #23 also completed successfully on `feature/ark-style-ui`.
+- A successful CI build confirms compilation and artifact packaging. It does not confirm live-server behavior.
+- Live Paper server testing has not yet been reported.
 
-## Implemented in source, unverified on Paper
-Saved player profiles, XP/levels (cap 105), 9 stats, water, stamina, weight slowdown,
-action-bar HUD, 12 custom items, gathering, 3 engrams and 3 timed recipes, /mark commands.
+## Implemented in source
+- Player profiles stored as YAML, XP and leveling, nine survivor stats, water, stamina, weight effects, and action-bar HUD.
+- Custom items, resource gathering, configurable recipes, and engram unlock rules.
+- Inventory-based ARK-inspired menu: Survivor Stats, Engrams, Crafting, and Creature Catalogue.
+- Creature definitions loaded from `creatures.yml`.
+- Admin creature spawning using configured vanilla entity stand-ins, with custom name, level, and health scaling.
+- Creature spawn metadata stored in entity PersistentDataContainer. Spawned creatures are marked persistent and configured not to despawn from distance where the entity type supports that behavior.
 
-## Partial
-- Food only slows vanilla hunger; starvation and regeneration are vanilla.
-- Oxygen sets maximum air. Stamina affects sprinting and speed only.
-- Overload stops walking, not jumping or vehicles.
-- Station checks happen when a craft starts. Jobs are cancelled and refunded on quit or reload.
-- HUD supports on/off per player only.
+## Creature limitations
+- Dodo, Parasaur, Raptor, Trike, and Rex are currently vanilla Minecraft entity stand-ins.
+- There are no custom dinosaur models or ARK-specific creature AI yet.
+- Taming, torpor, narcotics, food preferences, saddles, riding, breeding, eggs, imprinting, and mutations are not implemented.
+- Persistence metadata is written to the entity. World-save/restart behavior still needs live Paper testing.
 
-## Not implemented
-Creatures, spawning, AI, taming, torpor, breeding, eggs, mutations, imprinting, structures,
-bosses, artifacts, caves, Ascension, SQLite, Smithy/Fabricator/Cooking Pot/Industrial Forge,
-/mark creature and /mark spawn, creatures.yml and taming.yml. No ARK research was done.
+## Other known partial systems
+- Food currently interacts with vanilla hunger rather than a complete ARK food system.
+- Oxygen, stamina, and overweight effects are simplified.
+- Crafting station checks happen when a craft starts.
+- The inventory menu is a Minecraft GUI, not ARK's original 3D interface.
+- Geyser/Floodgate compatibility has not been confirmed on a live crossplay server.
 
-## Known risks
-- Custom items are blocked in common vanilla uses (crafting, smelting, anvil, smithing,
-  placing, eating), not every one (e.g. trading, brewing, composting, Crafter block).
-- Crash can lose up to 5 minutes of ARK progress, which may differ from vanilla inventory saves.
-- Removing the plugin leaves players' raised maximum health in vanilla data.
-- Hide has no gathering source yet.
+## Next milestones
+1. Verify creature persistence, metadata, spawn permissions, and despawn behavior on a disposable Paper 26.2 server.
+2. Implement knockout taming with torpor, food preferences, and taming progress.
+3. Add saddles and riding after taming is stable.
+4. Continue breeding, eggs, imprinting, and mutations.
 
-## Fixed during review
-Restart no longer resets maximum health; reload refunds active crafts first.
-
-## Next
-1. Run the full build and fix any errors. 2. Test on a Paper 1.21.4 server. 3. Creatures and taming.
-
-## Changelog
-0.1.0: first source release (see Implemented).
+## Research note
+Do not label recipes, engram costs, levels, or creature statistics as ARK-accurate until verified against reliable ARK: Survival Evolved references. Project balance values must be identified as MinecraftARK values.
