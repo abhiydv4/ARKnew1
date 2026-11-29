@@ -2,6 +2,7 @@ package com.abhishekydv.arksurvival.core;
 
 import com.abhishekydv.arksurvival.commands.ArkCommand;
 import com.abhishekydv.arksurvival.creatures.CreatureManager;
+import com.abhishekydv.arksurvival.creatures.TamingManager;
 import com.abhishekydv.arksurvival.crafting.CraftingManager;
 import com.abhishekydv.arksurvival.database.ProfileStore;
 import com.abhishekydv.arksurvival.hud.HudTask;
@@ -26,6 +27,7 @@ public final class MinecraftARK extends JavaPlugin {
     private ItemService items;
     private CraftingManager crafting;
     private CreatureManager creatures;
+    private TamingManager taming;
     private BukkitTask hudTask;
 
     @Override
@@ -38,8 +40,9 @@ public final class MinecraftARK extends JavaPlugin {
         players = new PlayerManager(this, new ProfileStore(getDataFolder().toPath().resolve("players"), getLogger()));
         crafting = new CraftingManager(this);
         creatures = new CreatureManager(this);
+        taming = new TamingManager(this);
         SurvivalTask survival = new SurvivalTask(this);
-        for (Listener l : List.of(items, players, crafting, survival, new GatherListener(this)))
+        for (Listener l : List.of(items, players, crafting, survival, taming, new GatherListener(this)))
             getServer().getPluginManager().registerEvents(l, this);
         ArkMenu menu = new ArkMenu(this);
         getServer().getPluginManager().registerEvents(menu, this);
@@ -49,6 +52,7 @@ public final class MinecraftARK extends JavaPlugin {
         mark.setTabCompleter(command);
         getServer().getOnlinePlayers().forEach(players::loadOnline);
         getServer().getScheduler().runTaskTimer(this, survival, 20, 20);
+        getServer().getScheduler().runTaskTimer(this, taming::tick, 20, 20);
         getServer().getScheduler().runTaskTimer(this, players::saveAll, 6000, 6000);
         startHud();
     }
@@ -97,4 +101,5 @@ public final class MinecraftARK extends JavaPlugin {
     public ItemService items() { return items; }
     public CraftingManager crafting() { return crafting; }
     public CreatureManager creatures() { return creatures; }
+    public TamingManager taming() { return taming; }
 }
