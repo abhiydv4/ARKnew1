@@ -27,6 +27,18 @@ creatures:
     base-health: 250
     max-level: 150
 
+  rock_drake:
+    name: Rock Drake
+    entity-type: PHANTOM
+    base-health: 850
+    max-level: 150
+    tameable: false
+  managarmr:
+    name: Managarmr
+    entity-type: POLAR_BEAR
+    base-health: 700
+    max-level: 150
+
   fire_wyvern:
     name: Fire Wyvern
     entity-type: PHANTOM
