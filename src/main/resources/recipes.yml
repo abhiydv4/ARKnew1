@@ -1,5 +1,5 @@
-# All values are custom MinecraftARK balance, not official ARK values.
-# station is a vanilla block that must be within 4 blocks. Hide has no gathering source yet.
+# All values are custom MinecraftARK prototype balance, not official ARK values.
+# station is a vanilla block that must be within 4 blocks.
 recipes:
   cementing_paste:
     engram: mortar_and_pestle
@@ -25,3 +25,27 @@ recipes:
     ingredients: {narcoberry: 5, spoiled_meat: 1}
     station: CAULDRON
     seconds: 8
+  parasaur_saddle:
+    engram: parasaur_saddle
+    output: parasaur_saddle
+    ingredients: {fiber: 80, wood: 20, hide: 30}
+    station: CRAFTING_TABLE
+    seconds: 12
+  raptor_saddle:
+    engram: raptor_saddle
+    output: raptor_saddle
+    ingredients: {fiber: 110, wood: 25, hide: 45}
+    station: CRAFTING_TABLE
+    seconds: 15
+  trike_saddle:
+    engram: trike_saddle
+    output: trike_saddle
+    ingredients: {fiber: 120, wood: 25, hide: 50}
+    station: CRAFTING_TABLE
+    seconds: 18
+  rex_saddle:
+    engram: rex_saddle
+    output: rex_saddle
+    ingredients: {fiber: 320, wood: 60, hide: 120}
+    station: CRAFTING_TABLE
+    seconds: 30
