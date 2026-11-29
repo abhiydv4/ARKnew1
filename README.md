@@ -240,3 +240,8 @@ The plugin uses server-side Paper mechanics and does not require a client-side J
 - Added `/mark tribe transfer <player>` to transfer leadership to an existing online tribe member and `/mark tribe disband` for the current leader to disband the tribe and clear its invitations.
 
 - Added `/mark tribe chat <message>` for private chat delivered only to online members of the sender's tribe.
+
+
+## Supply drop prototype
+- Added timed supply crates that spawn on safe surface locations 48-96 blocks from a randomly selected online player by default. Each crate contains 4-7 rolls of configurable custom-item loot, broadcasts its coordinates, and expires after 30 minutes by default.
+- Active crate locations and expiry timestamps are saved in `supply-drops.yml`. Spawn interval, search radius, lifetime, enable switch, and loot IDs are configurable under `supply-drops` in `config.yml`. This is a first-pass chest-based prototype, not the official ARK beacon/loot-tier system.
