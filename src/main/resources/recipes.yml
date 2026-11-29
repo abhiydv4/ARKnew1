@@ -3,17 +3,16 @@
 recipes:
   cementing_paste:
     engram: mortar_and_pestle
+    output: cementing_paste
+    ingredients: {chitin: 8, stone: 8}
+    station: STONECUTTER
+    seconds: 8
   cementing_paste_keratin:
     engram: mortar_and_pestle
     output: cementing_paste
     ingredients: {keratin: 8, stone: 8}
-    station: CAULDRON
+    station: STONECUTTER
     seconds: 8
-
-    output: cementing_paste
-    ingredients: {chitin: 8, stone: 8}
-    station: CAULDRON
-    seconds: 5
   metal_ingot:
     engram: forge
     output: metal_ingot
@@ -30,7 +29,7 @@ recipes:
     engram: narcotics
     output: narcotic
     ingredients: {narcoberry: 5, spoiled_meat: 1}
-    station: CAULDRON
+    station: STONECUTTER
     seconds: 8
   parasaur_saddle:
     engram: parasaur_saddle
