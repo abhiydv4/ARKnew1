@@ -69,3 +69,7 @@ All current balance values are MinecraftARK prototype values unless explicitly v
 ## Large and utility dinosaur additions
 - Added Brontosaurus, Giganotosaurus, and Therizinosaurus definitions, taming food preferences, saddles, Engrams, and crafting recipes.
 - Added mounted attack prototypes for Brontosaurus, Giganotosaurus, and Therizinosaurus. These use vanilla stand-ins and MinecraftARK balance values; live server testing remains required.
+
+## Mounted resource harvesting
+- Added owner-only, saddle-mounted harvesting bonuses for natural blocks: Ankylosaurus yields extra metal/flint/crystal from suitable ore/stone blocks; Doedicurus yields stone; Stegosaurus yields fiber from plants; Therizinosaurus yields wood/fiber; Brontosaurus yields thatch.
+- Player-placed gatherable blocks are excluded. This is an initial prototype and needs live Paper gameplay testing.
