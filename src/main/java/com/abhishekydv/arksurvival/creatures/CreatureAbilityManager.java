@@ -71,6 +71,8 @@ public final class CreatureAbilityManager implements Listener {
             case "raptor" -> raptorPounce(player, mount, path);
             case "trike" -> trikeCharge(player, mount, path);
             case "rex" -> rexRoar(player, mount, path);
+            case "rock_drake" -> rockDrakeMobility(player, mount, path);
+            case "managarmr" -> managarmrFreeze(player, mount, path);
             case "fire_wyvern", "brute_fire_wyvern", "alpha_fire_wyvern", "lightning_fire_wyvern",
                     "corrupted_wyvern", "forest_wyvern", "bone_fire_wyvern", "zombie_fire_wyvern" ->
                     wyvernBreath(player, mount, path, creatureId);
@@ -138,6 +140,51 @@ public final class CreatureAbilityManager implements Listener {
         if (creatureId == null) return false;
         String id = creatureId.toLowerCase(java.util.Locale.ROOT);
         return id.contains("wyvern") || id.equals("voidwyrm");
+    }
+
+    /** Rock Drake mobility prototype: a forward launch plus a short camouflage window. */
+    private boolean rockDrakeMobility(Player player, Entity mount, String path) {
+        Vector direction = player.getLocation().getDirection().normalize();
+        double dash = Math.max(0.1, plugin.getConfig().getDouble(path + "dash-power", 1.25));
+        double lift = Math.max(0.0, plugin.getConfig().getDouble(path + "dash-upward-power", 0.42));
+        mount.setVelocity(direction.multiply(dash).setY(Math.max(direction.getY() * dash, lift)));
+        int duration = Math.max(1, plugin.getConfig().getInt(path + "camouflage-seconds", 8)) * 20;
+        if (mount instanceof LivingEntity living) {
+            living.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, duration, 0, false, false, true));
+        }
+        player.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, duration, 0, false, false, true));
+        player.sendMessage(Component.text("Rock Drake: glide dash and camouflage activated."));
+        return true;
+    }
+
+    /** Managarmr freeze breath prototype: a forward cone that slows and damages wild targets. */
+    private boolean managarmrFreeze(Player player, Entity mount, String path) {
+        Vector forward = player.getLocation().getDirection().setY(0).normalize();
+        if (forward.lengthSquared() < 0.01) return false;
+        double radius = Math.max(2.0, plugin.getConfig().getDouble(path + "freeze-radius", 9.0));
+        double damage = Math.max(0.0, plugin.getConfig().getDouble(path + "freeze-damage", 8.0));
+        int duration = Math.max(1, plugin.getConfig().getInt(path + "freeze-duration-ticks", 100));
+        int hits = 0;
+        for (Entity nearby : mount.getNearbyEntities(radius, radius * 0.6, radius)) {
+            if (!(nearby instanceof LivingEntity target) || target.isDead()
+                    || target.equals(mount) || target instanceof Player) continue;
+            boolean wildArkCreature = plugin.creatures().isArkCreature(target)
+                    && plugin.taming().owner(target) == null;
+            if (plugin.creatures().isArkCreature(target) && !wildArkCreature) continue;
+            if (!(target instanceof Monster) && !(target instanceof Animals) && !wildArkCreature) continue;
+            Vector offset = target.getLocation().toVector().subtract(mount.getLocation().toVector());
+            Vector flat = new Vector(offset.getX(), 0, offset.getZ());
+            if (flat.lengthSquared() < 0.01 || flat.lengthSquared() > radius * radius
+                    || forward.dot(flat.normalize()) < 0.35) continue;
+            target.damage(damage, player);
+            target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, duration, 4, false, true, true));
+            hits++;
+        }
+        Vector dash = forward.multiply(Math.max(0.1, plugin.getConfig().getDouble(path + "dash-power", 1.35)));
+        dash.setY(Math.max(0.15, plugin.getConfig().getDouble(path + "dash-upward-power", 0.35)));
+        mount.setVelocity(dash);
+        player.sendMessage(Component.text("Managarmr frost breath hit " + hits + " target(s)."));
+        return true;
     }
 
     /** Elemental breath prototype shared by the Wyvern family. */
