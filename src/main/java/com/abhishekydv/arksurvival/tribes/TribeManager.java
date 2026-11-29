@@ -152,6 +152,16 @@ public final class TribeManager {
         save(); return "Tribe "+t.name+" has been disbanded.";
     }
 
+    public String chat(Player sender, String message) {
+        Tribe t=tribe(sender.getUniqueId());
+        if(t==null) return "You are not in a tribe.";
+        String clean=message==null?"":message.trim();
+        if(clean.isEmpty()) return "Usage: /mark tribe chat <message>";
+        String formatted="[Tribe Chat] "+sender.getName()+": "+clean;
+        for(UUID id:t.members) { Player member=Bukkit.getPlayer(id); if(member!=null) member.sendMessage(Component.text(formatted)); }
+        return null;
+    }
+
     public String info(Player p) {
         Tribe t=tribe(p.getUniqueId()); if(t==null) return "You are not in a tribe.";
         List<String> names=t.members.stream().map(Bukkit::getOfflinePlayer).map(OfflinePlayer::getName)
