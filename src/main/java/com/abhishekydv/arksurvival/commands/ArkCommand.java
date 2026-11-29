@@ -17,8 +17,9 @@ public final class ArkCommand implements TabExecutor {
 
 
     private final MinecraftARK plugin;
+    private final com.abhishekydv.arksurvival.ui.ArkMenu menu;
 
-    public ArkCommand(MinecraftARK plugin) { this.plugin = plugin; }
+    public ArkCommand(MinecraftARK plugin, com.abhishekydv.arksurvival.ui.ArkMenu menu) { this.plugin = plugin; this.menu = menu; }
 
     private boolean allowed(CommandSender s, String sub) {
         return OPEN.contains(sub) || s.hasPermission("minecraftark.admin")
@@ -34,9 +35,12 @@ public final class ArkCommand implements TabExecutor {
         if (!allowed(s, sub)) { plugin.tell(s, "no-permission"); return true; }
         switch (sub) {
             case "help" -> say(s, "/mark " + String.join(" | ", commands(s))
-                    + "\nupgrade <stat>, learn <engram>, craft <recipe>, give <player> <item> [amount]"
-                    + "\nlevel <player> <level>, xp <player> <amount>, setstat <player> <stat> <points>");
-            case "version" -> say(s, "MinecraftARK " + plugin.getPluginMeta().getVersion());\n            case "menu" -> { Player p = self(s); if (p != null) menu.openHome(p); }
+                    + "
+upgrade <stat>, learn <engram>, craft <recipe>, give <player> <item> [amount]"
+                    + "
+level <player> <level>, xp <player> <amount>, setstat <player> <stat> <points>");
+            case "version" -> say(s, "MinecraftARK " + plugin.getPluginMeta().getVersion());
+            case "menu" -> { Player p = self(s); if (p != null) menu.openHome(p); }
             case "reload" -> plugin.tell(s, plugin.reload() ? "reloaded" : "reload-failed");
             case "debug" -> say(s, "online=" + plugin.getServer().getOnlinePlayers().size()
                     + " items=" + plugin.settings().items().size() + " recipes=" + plugin.settings().recipes().size());
@@ -72,7 +76,8 @@ public final class ArkCommand implements TabExecutor {
         StringBuilder b = new StringBuilder(t.getName() + ": level " + d.level + ", stat points "
                 + d.statPoints + ", engram points " + d.engramPoints);
         for (Stat st : Stat.values())
-            b.append("\n ").append(st.key()).append(": ").append(plugin.players().value(t, st))
+            b.append("
+ ").append(st.key()).append(": ").append(plugin.players().value(t, st))
                     .append(" (").append(d.points(st)).append(" pts)");
         say(s, b.toString());
     }
