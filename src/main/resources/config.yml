@@ -149,6 +149,33 @@ breeding:
   incubator-radius: 8
   # Time for a hatched creature to grow from juvenile scale to adult scale.
   growth-seconds: 1800.0
+  # Juveniles only grow while this food timer is active. Owners right-click babies while holding a configured food item.
+  juvenile-initial-food-seconds: 300.0
+  juvenile-food-seconds-per-feed: 300.0
+  juvenile-foods:
+    default: [raw_meat, narcoberry]
+    dodo: [narcoberry]
+    parasaur: [narcoberry]
+    trike: [narcoberry]
+    stegosaurus: [narcoberry]
+    ankylosaurus: [narcoberry]
+    brontosaurus: [narcoberry]
+    equus: [narcoberry]
+    ovis: [narcoberry]
+    mammoth: [narcoberry]
+    direbear: [raw_meat]
+    raptor: [raw_meat]
+    rex: [raw_meat]
+    spino: [raw_meat]
+    giganotosaurus: [raw_meat]
+    therizinosaurus: [raw_meat]
+    pteranodon: [raw_meat]
+    argentavis: [raw_meat]
+    rock_drake: [raw_meat]
+    fire_wyvern: [raw_meat]
+    lightning_wyvern: [raw_meat]
+    poison_wyvern: [raw_meat]
+    ice_wyvern: [raw_meat]
   # Owner interaction increases imprint by this amount, subject to a per-creature cooldown.
   imprint-increase: 20.0
   imprint-cooldown-seconds: 300.0
