@@ -137,6 +137,7 @@ public record Settings(Map<Stat, StatRule> stats, LevelCurve curve, Survival sur
             int maxLevel = c.getInt("max-level", 150);
             require(health >= 1 && health <= 1024 && maxLevel >= 1 && maxLevel <= 150,
                     "creature " + id + ": base-health 1-1024 and max-level 1-150 required");
+            // Validate species taming metadata while preserving legacy tameable: true/false configs.
             String method = c.getString("taming-method", c.getBoolean("tameable", true) ? "KNOCKOUT" : "SPECIAL").toUpperCase(Locale.ROOT);
             require(Set.of("KNOCKOUT", "PASSIVE", "EGG_RAISE", "SPECIAL", "BOSS").contains(method),
                     "creature " + id + ": taming-method must be KNOCKOUT, PASSIVE, EGG_RAISE, SPECIAL or BOSS");
