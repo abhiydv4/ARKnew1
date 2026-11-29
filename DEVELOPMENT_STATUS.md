@@ -104,3 +104,5 @@ All current balance values are MinecraftARK prototype values unless explicitly v
 
 ### Tribe leadership and capacity update
 - Added a configurable member limit (`tribes.max-members`, default 8), leadership transfer to an online member, and leader-only disbanding that clears pending invitations. Live Paper testing remains outstanding.
+
+- Added `/mark tribe chat <message>` for private messaging to online members of the same tribe.
