@@ -187,6 +187,7 @@ public final class BreedingManager implements Listener {
     /** Owner right-clicks a juvenile with an empty hand to complete one imprint interaction. */
     @EventHandler(ignoreCancelled = true)
     public void tryImprint(PlayerInteractEntityEvent event) {
+        if (!plugin.getConfig().getBoolean("breeding.enabled", true)) return;
         if (event.getHand() != EquipmentSlot.HAND || event.getPlayer().isSneaking()) return;
         Player player = event.getPlayer();
         if (!player.getInventory().getItemInMainHand().getType().isAir()) return;
