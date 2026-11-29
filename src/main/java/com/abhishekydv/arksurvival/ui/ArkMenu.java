@@ -179,7 +179,7 @@ public final class ArkMenu implements Listener {
         holder.inventory = inv;
         boolean knockedOut = plugin.taming().isKnockedOut(entity);
         UUID owner = plugin.taming().owner(entity);
-        boolean ownedByPlayer = owner != null && owner.equals(p.getUniqueId());
+        boolean ownedByPlayer = plugin.taming().canControl(p, entity);
         boolean wild = owner == null;
         List<String> info = new ArrayList<>();
         info.add("Level: " + plugin.creatures().level(entity));
@@ -323,7 +323,7 @@ public final class ArkMenu implements Listener {
                             result = follow ? "This creature is now following you." : "This creature will stay here.";
                     } else result = "Only the owner can change this creature's movement mode.";
                 } else if (event.getSlot() == 26) {
-                    if (p.getUniqueId().equals(plugin.taming().owner(target))) {
+                    if (plugin.taming().canControl(p, target)) {
                         plugin.creatureInventories().open(p, target);
                         return;
                     }
