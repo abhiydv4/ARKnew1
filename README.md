@@ -20,6 +20,7 @@ This table tracks implemented work, current development tasks, and remaining mil
 | Knockout and torpor prototype | Implemented on feature branch | Torpor gain, drain, and knockout threshold are configurable. |
 | Narcotics and species food preferences | Implemented on feature branch | Custom Narcotic and Raw Meat items; per-species food IDs are configurable. |
 | Taming progress and ownership marker | Prototype | Taming progress is recorded and the tamer UUID is stored at completion; full ownership rules are not complete. |
+| Nearby Taming inventory page | Implemented on feature branch | `/mark menu` now shows nearby creature level, state, torpor, taming progress, and health. Read-only status view for now. |
 | Taming effectiveness and dedicated taming UI | Not started | Planned next improvements. |
 | Creature Follow / Stay behavior | Not started | Planned after taming ownership and interaction rules. |
 | Saddles and riding | Not started | Future milestone. |
@@ -33,7 +34,7 @@ This table tracks implemented work, current development tasks, and remaining mil
 - Pull Request #5 has been merged into `main`.
 - The subsequent taming configuration and documentation updates are being developed on `feature/ark-taming-foundation`.
 - Build #40 passed for the initial configurable taming and food-preference code.
-- New README and configuration-reload commits have their own CI runs in progress; their results are not yet confirmed.
+- Build #47 passed after adding the Nearby Taming inventory page. Build #46 failed during the first UI iteration and was superseded by the corrected Build #47.
 - Live Paper testing remains outstanding.
 
 ## Current implementation
