@@ -9,10 +9,20 @@ repositories {
 }
 
 dependencies {
-    compileOnly 'io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT'
+    // Paper 26.2 API. Keep this as a compile-only server dependency.
+    compileOnly 'io.papermc.paper:paper-api:26.2.build.+'
 }
 
-java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+    options.encoding = 'UTF-8'
+}
 
 processResources {
     def v = project.version
@@ -23,7 +33,9 @@ processResources {
 // Rules are checked by ruleTests, not by a test framework.
 tasks.named('test') { enabled = false }
 
-jar { archiveFileName = 'MinecraftARK.jar' }
+jar {
+    archiveFileName = 'MinecraftARK.jar'
+}
 
 // Dependency-free tests for the pure game rules.
 tasks.register('ruleTests', JavaExec) {
