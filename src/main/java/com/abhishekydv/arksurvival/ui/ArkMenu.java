@@ -157,7 +157,13 @@ public final class ArkMenu implements Listener {
         for (int i = 45; i < 54; i++) inv.setItem(i, frame);
         int slot = 0;
         for (var definition : plugin.settings().items().values()) {
-            if (!definition.category().equalsIgnoreCase(category)) continue;
+            boolean matches = switch (category) {
+                case "armor" -> List.of("armor", "saddle", "tool", "ammunition").contains(definition.category().toLowerCase(java.util.Locale.ROOT));
+                case "consumable" -> List.of("food", "taming", "creature-care").contains(definition.category().toLowerCase(java.util.Locale.ROOT));
+                case "resource" -> List.of("resource", "component", "fuel").contains(definition.category().toLowerCase(java.util.Locale.ROOT));
+                default -> definition.category().equalsIgnoreCase(category);
+            };
+            if (!matches) continue;
             inv.setItem(slot++, item(definition.material(), definition.name(), List.of(
                     definition.description(), "Rarity: " + definition.rarity(),
                     "Weight: " + definition.weight(), "Stack size: " + definition.stackSize(),
