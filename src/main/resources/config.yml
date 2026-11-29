@@ -35,6 +35,11 @@ taming:
 riding:
   stamina-per-second: 2.0
   sprint-stamina-multiplier: 1.5
+  # Creature cargo begins slowing movement above 50% of its species carry capacity.
+  # At 100% capacity, movement speed is reduced by up to 40%.
+  encumbrance:
+    start-ratio: 0.50
+    maximum-speed-penalty: 0.40
   # Per-species movement speeds for the vanilla entity mount prototype.
   creature-speeds:
     parasaur: {walk: 0.30, sprint: 0.42}
