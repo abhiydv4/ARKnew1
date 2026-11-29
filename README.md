@@ -23,7 +23,7 @@ This table tracks implemented work, current development tasks, and remaining mil
 | Tamed creature player protection | Implemented on feature branch | Other players cannot directly damage or interact with another player's tamed creature; owner-only follow/stay controls are still pending. |
 | Nearby Taming inventory page | Implemented on feature branch | `/mark menu` now shows nearby creature level, state, torpor, taming progress, and health. Read-only status view for now. |
 | Taming effectiveness and dedicated taming UI | Not started | Planned next improvements. |
-| Creature Follow / Stay behavior | Not started | Planned after taming ownership and interaction rules. |
+| Creature Follow / Stay behavior | Implemented on feature branch, needs live test | `/mark follow` and `/mark stay` control the nearest owned creature within 16 blocks. Follow movement runs every five ticks; Stay disables mob AI. |
 | Saddles and riding | Not started | Future milestone. |
 | Eggs, incubation, breeding, imprinting and mutations | Not started | Future milestone. |
 | ARK-verified engrams, recipes and progression | Not started | Requires careful source verification before implementation. |
@@ -35,7 +35,9 @@ This table tracks implemented work, current development tasks, and remaining mil
 - Pull Request #5 has been merged into `main`.
 - The subsequent taming configuration and documentation updates are being developed on `feature/ark-taming-foundation`.
 - Build #40 passed for the initial configurable taming and food-preference code.
-- Build #47 passed after adding the Nearby Taming inventory page. Build #46 failed during the first UI iteration and was superseded by the corrected Build #47.
+- Build #47 passed after adding the Nearby Taming inventory page. Build #46 failed during the first UI iteration because of an invalid material constant and was corrected in Build #47.
+- Earlier failed runs (#3, #4, #9–#11, #14–#21) belong to earlier development commits and were superseded by later successful builds. The only recent failure, Build #46, was fixed by Build #47.
+- Builds #49 and #50 passed for owner protection and progress documentation. The new Follow / Stay commits are awaiting CI confirmation.
 - Live Paper testing remains outstanding.
 
 ## Current implementation
