@@ -99,7 +99,7 @@ All current balance values are MinecraftARK prototype values unless explicitly v
 - Implemented persistent tribe storage in `tribes.yml` with tribe names, leader UUIDs, member UUIDs, and pending invitations.
 - Added `/mark tribe create <name>`, `invite <player>`, `accept`, `leave`, `info`, and `kick <player>` commands.
 - Tribe names must be 3-16 characters (letters, numbers, underscores). Invitations persist across restarts and expire after 24 hours. Invite targets and kick targets must be online.
-- Leader-only invitation/removal permissions are enforced. A leader may disband an empty tribe by leaving. Tribe members can now mount, control, and open storage for one another's tamed creatures; the original owner UUID remains unchanged. Leadership transfer, ranks, alliances, and live server validation remain outstanding.
+- Leader-only invitation/removal permissions are enforced. A leader may disband an empty tribe by leaving. Tribe members can now mount, use mounted attacks/abilities, control follow mode, and open storage for one another's tamed creatures; the original owner UUID remains unchanged. Leadership transfer, ranks, alliances, and live server validation remain outstanding.
 
 
 ### Tribe leadership and capacity update
