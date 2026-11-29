@@ -233,3 +233,8 @@ The plugin uses server-side Paper mechanics and does not require a client-side J
 - Players can use `/mark tribe create <name>`, `/mark tribe invite <player>`, `/mark tribe accept`, `/mark tribe leave`, `/mark tribe info`, and `/mark tribe kick <player>`.
 - Tribe names are limited to 3-16 letters, numbers, or underscores. Invitations are stored across restarts and expire after 24 hours. Invitations and removals currently require the target player to be online.
 - Only the tribe leader can invite or remove members. A leader can disband the tribe by leaving when they are its only member. Members of the same tribe can use one another's tamed creatures, including mounting, follow/stay controls, and creature storage; the original tamer remains the recorded owner.
+
+
+### Tribe leadership and capacity
+- Tribe size defaults to eight members and can be changed with `tribes.max-members` in `config.yml`.
+- Added `/mark tribe transfer <player>` to transfer leadership to an existing online tribe member and `/mark tribe disband` for the current leader to disband the tribe and clear its invitations.
