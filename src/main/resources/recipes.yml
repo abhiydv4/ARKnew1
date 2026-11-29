@@ -146,7 +146,7 @@ recipes:
     ingredients: {obsidian: 80, metal_ingot: 60, crystal: 40, polymer: 30}
     station: CRAFTING_TABLE
     seconds: 90
-campfire: {engram: campfire, output: campfire, ingredients: {stone: 12, thatch: 16, wood: 2, flint: 1}, station: CRAFTING_TABLE, seconds: 8}
+  campfire: {engram: campfire, output: campfire, ingredients: {stone: 12, thatch: 16, wood: 2, flint: 1}, station: CRAFTING_TABLE, seconds: 8}
   cooking_pot: {engram: cooking_pot, output: cooking_pot, ingredients: {stone: 75, wood: 15, thatch: 10, flint: 5}, station: CRAFTING_TABLE, seconds: 20}
   preserving_bin: {engram: preserving_bin, output: preserving_bin, ingredients: {wood: 30, thatch: 30, fiber: 10, stone: 20}, station: CRAFTING_TABLE, seconds: 20}
   refining_forge: {engram: refining_forge, output: refining_forge, ingredients: {stone: 125, flint: 5, thatch: 65, wood: 20, hide: 40}, station: CRAFTING_TABLE, seconds: 35}
@@ -162,5 +162,5 @@ campfire: {engram: campfire, output: campfire, ingredients: {stone: 12, thatch: 
   stone_arrow: {engram: stone_arrow, output: stone_arrow, amount: 5, ingredients: {flint: 2, fiber: 2, thatch: 1}, station: CRAFTING_TABLE, seconds: 4}
   bola: {engram: bola, output: bola, ingredients: {fiber: 15, stone: 3, hide: 3}, station: CRAFTING_TABLE, seconds: 8}
   sparkpowder: {engram: sparkpowder, output: sparkpowder, amount: 2, ingredients: {flint: 1, stone: 1}, station: CAULDRON, seconds: 5}
-  gasoline: {engram: gasoline, output: gasoline, amount: 5, ingredients: {metal: 6, spoiled_meat: 2}, station: BLAST_FURNACE, seconds: 20}
+  gasoline: {engram: gasoline, output: gasoline, amount: 5, ingredients: {oil: 6, hide: 5}, station: BLAST_FURNACE, seconds: 20}
   electronics: {engram: electronics, output: electronics, ingredients: {metal_ingot: 2, crystal: 2, polymer: 1}, station: SMITHING_TABLE, seconds: 12}
