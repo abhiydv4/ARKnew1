@@ -154,6 +154,8 @@ public final class TamingManager implements Listener {
             case "raptor" -> "raptor_saddle";
             case "trike" -> "trike_saddle";
             case "rex" -> "rex_saddle";
+            case "rock_drake" -> "rock_drake_saddle";
+            case "managarmr" -> "managarmr_saddle";
             default -> null;
         };
     }
