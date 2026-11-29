@@ -1,6 +1,12 @@
 # All values are custom MinecraftARK prototype balance, not official ARK values.
 # station is a vanilla block that must be within 4 blocks.
 recipes:
+  mortar_and_pestle:
+    engram: mortar_and_pestle
+    output: mortar_and_pestle
+    ingredients: {stone: 65, hide: 15}
+    station: CRAFTING_TABLE
+    seconds: 12
   cementing_paste:
     engram: mortar_and_pestle
     output: cementing_paste
