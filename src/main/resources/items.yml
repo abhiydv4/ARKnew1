@@ -22,3 +22,4 @@ items:
   raptor_saddle: {name: "Raptor Saddle", material: SADDLE, weight: 8.0, stack-size: 1, rarity: uncommon, category: saddle, description: "A saddle for a tamed Raptor"}
   trike_saddle: {name: "Trike Saddle", material: SADDLE, weight: 10.0, stack-size: 1, rarity: rare, category: saddle, description: "A saddle for a tamed Trike"}
   rex_saddle: {name: "Rex Saddle", material: SADDLE, weight: 12.0, stack-size: 1, rarity: rare, category: saddle, description: "A saddle for a tamed Rex"}
+  egg_incubator: {name: "Egg Incubator", material: BARREL, weight: 12.0, stack-size: 1, rarity: uncommon, category: structure, description: "A thermal station required for fertilized egg incubation"}
