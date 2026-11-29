@@ -104,8 +104,11 @@ public final class CreatureAbilityManager implements Listener {
         int hits = 0;
         for (Entity nearby : mount.getNearbyEntities(reach, 2.0, reach)) {
             if (!(nearby instanceof LivingEntity target) || target.isDead()
-                    || target.equals(mount) || target instanceof Player
-                    || (!(target instanceof Monster) && !(target instanceof Animals))) continue;
+                    || target.equals(mount) || target instanceof Player) continue;
+            boolean wildArkCreature = plugin.creatures().isArkCreature(target)
+                    && plugin.taming().owner(target) == null;
+            if (plugin.creatures().isArkCreature(target) && !wildArkCreature) continue;
+            if (!(target instanceof Monster) && !(target instanceof Animals) && !wildArkCreature) continue;
             Vector offset = target.getLocation().toVector().subtract(mount.getLocation().toVector());
             Vector flat = new Vector(offset.getX(), 0, offset.getZ());
             double distanceSquared = flat.lengthSquared();
