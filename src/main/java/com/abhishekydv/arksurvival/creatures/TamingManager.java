@@ -123,6 +123,14 @@ public final class TamingManager implements Listener {
         }
     }
 
+    public double torpor(Entity entity) {
+        return get(entity, torporKey);
+    }
+
+    public double progress(Entity entity) {
+        return get(entity, tameProgressKey);
+    }
+
     public boolean isKnockedOut(Entity entity) {
         return get(entity, torporKey) >= knockoutTorpor();
     }
