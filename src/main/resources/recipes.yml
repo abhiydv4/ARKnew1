@@ -55,6 +55,18 @@ recipes:
     ingredients: {wood: 80, stone: 60, metal_ingot: 20, crystal: 10}
     station: CRAFTING_TABLE
     seconds: 30
+  rock_drake_saddle:
+    engram: rock_drake_saddle
+    output: rock_drake_saddle
+    ingredients: {fiber: 250, hide: 180, metal_ingot: 35, crystal: 20}
+    station: CRAFTING_TABLE
+    seconds: 35
+  managarmr_saddle:
+    engram: managarmr_saddle
+    output: managarmr_saddle
+    ingredients: {fiber: 220, hide: 150, metal_ingot: 30, crystal: 15}
+    station: CRAFTING_TABLE
+    seconds: 30
   wyvern_nest:
     engram: wyvern_nest
     output: wyvern_nest
