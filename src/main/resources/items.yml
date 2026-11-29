@@ -63,6 +63,7 @@ items:
   boss_altar: {name: "Boss Summoning Altar", material: BARREL, weight: 30.0, stack-size: 1, rarity: epic, category: structure, description: "A placeable altar that consumes artifact sets to summon a boss"}
   dragon_trophy: {name: "Dragon Trophy", material: NETHER_STAR, weight: 5.0, stack-size: 1, rarity: legendary, category: trophy, description: "Proof that a powerful boss was defeated"}
 # Core ASE crafting stations. Physical blocks are vanilla stand-ins until custom models are installed.
+  mortar_and_pestle: {name: "Mortar and Pestle", material: STONECUTTER, weight: 8.0, stack-size: 1, rarity: common, category: station, description: "Grind narcotics, sparkpowder and cementing paste"}
   campfire: {name: "ARK Campfire", material: CAMPFIRE, weight: 4.0, stack-size: 1, rarity: common, category: station, description: "Cooking and basic fuel station"}
   cooking_pot: {name: "Cooking Pot", material: CAULDRON, weight: 12.0, stack-size: 1, rarity: uncommon, category: station, description: "Cook recipes, kibble and brews"}
   preserving_bin: {name: "Preserving Bin", material: BARREL, weight: 10.0, stack-size: 1, rarity: uncommon, category: station, description: "Preserve food and ingredients"}
