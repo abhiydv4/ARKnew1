@@ -1,0 +1,28 @@
+# These are vanilla Minecraft entity stand-ins, not custom ARK models.
+# Entity types can be changed here without recompiling the plugin.
+creatures:
+  dodo:
+    name: Dodo
+    entity-type: CHICKEN
+    base-health: 10
+    max-level: 150
+  parasaur:
+    name: Parasaur
+    entity-type: HORSE
+    base-health: 120
+    max-level: 150
+  raptor:
+    name: Raptor
+    entity-type: WOLF
+    base-health: 50
+    max-level: 150
+  trike:
+    name: Trike
+    entity-type: RAVAGER
+    base-health: 180
+    max-level: 150
+  rex:
+    name: Rex
+    entity-type: RAVAGER
+    base-health: 250
+    max-level: 150
