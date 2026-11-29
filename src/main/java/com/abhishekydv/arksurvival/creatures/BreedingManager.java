@@ -154,18 +154,22 @@ public final class BreedingManager implements Listener {
 
                 // Biome temperature and local light are a first-pass thermal model.
                 // Eggs pause outside the configured environment instead of progressing everywhere.
-                double biomeTemperature = player.getWorld().getBiome(player.getLocation()).getTemperature();
                 int lightLevel = player.getLocation().getBlock().getLightLevel();
+                double environmentTemperature = lightLevel / 15.0;
+                if (player.getWorld().hasStorm()) environmentTemperature -= 0.15;
+                long worldTime = player.getWorld().getTime();
+                if (worldTime >= 12500L && worldTime <= 23500L) environmentTemperature -= 0.10;
+                environmentTemperature = Math.max(0.0, Math.min(1.0, environmentTemperature));
                 double minTemperature = plugin.getConfig().getDouble("breeding.temperature-min", 0.25);
-                double maxTemperature = plugin.getConfig().getDouble("breeding.temperature-max", 1.25);
+                double maxTemperature = plugin.getConfig().getDouble("breeding.temperature-max", 1.0);
                 int minLight = plugin.getConfig().getInt("breeding.light-min", 8);
                 int maxLight = plugin.getConfig().getInt("breeding.light-max", 15);
-                boolean temperatureSuitable = biomeTemperature >= minTemperature && biomeTemperature <= maxTemperature
+                boolean temperatureSuitable = environmentTemperature >= minTemperature && environmentTemperature <= maxTemperature
                         && lightLevel >= minLight && lightLevel <= maxLight;
                 double progress = data.getOrDefault(eggProgressKey, PersistentDataType.DOUBLE, 0.0);
                 double required = incubationSeconds();
                 if (!temperatureSuitable) {
-                    meta.lore(eggThermalLore(meta, biomeTemperature, lightLevel, false));
+                    meta.lore(eggThermalLore(meta, environmentTemperature, lightLevel, false));
                     stack.setItemMeta(meta);
                     player.getInventory().setItem(slot, stack);
                     continue;
@@ -309,7 +313,7 @@ public final class BreedingManager implements Listener {
             return plain.startsWith("Environment:");
         });
         lore.add(Component.text("Environment: " + (suitable ? "Suitable" : "Unsuitable")
-                + " | biome temp " + String.format(java.util.Locale.ROOT, "%.2f", temperature)
+                + " | thermal index " + String.format(java.util.Locale.ROOT, "%.2f", temperature)
                 + " | light " + light));
         return lore;
     }
