@@ -1,7 +1,7 @@
 # MinecraftARK 0.1.0
 
 ARK-inspired survival plugin for **Paper 26.2** and **Java 25**.
-Developer: Abhishekydv.
+🧑‍💻Developer: Abhishekydv.
 
 > **Development status:** early playable foundation. This is not a complete ARK: Survival Evolved recreation. A successful GitHub Actions build confirms compilation and artifact packaging only; it does not replace live-server testing.
 
