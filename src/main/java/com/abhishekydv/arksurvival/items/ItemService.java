@@ -51,6 +51,8 @@ public final class ItemService implements Listener {
         ItemMeta m = s.getItemMeta();
         m.getPersistentDataContainer().set(key, PersistentDataType.STRING, def.id());
         m.displayName(Component.text(def.name(), NamedTextColor.GOLD));
+        // The resource pack maps this stable item model key to the item's ARK-inspired icon.
+        m.setItemModel(new NamespacedKey("minecraftark", def.id()));
         m.lore(List.of(Component.text(def.description(), NamedTextColor.GRAY),
                 Component.text(def.rarity() + " " + def.category() + " | weight " + def.weight(), NamedTextColor.DARK_GRAY)));
         m.setMaxStackSize(def.stackSize());
