@@ -188,6 +188,8 @@ public final class ArkMenu implements Listener {
         boolean wild = owner == null;
         var definition = plugin.settings().creatures().get(plugin.creatures().creatureId(entity));
         boolean knockoutTameable = definition != null && "KNOCKOUT".equals(definition.tamingMethod());
+        boolean passiveTameable = definition != null && "PASSIVE".equals(definition.tamingMethod());
+        boolean canFeed = wild && ((knockoutTameable && knockedOut) || (passiveTameable && !knockedOut));
         List<String> info = new ArrayList<>();
         info.add("Level: " + plugin.creatures().level(entity));
         info.add("Sex: " + plugin.creatures().sex(entity));
@@ -202,11 +204,13 @@ public final class ArkMenu implements Listener {
             info.add("Carry weight: " + String.format(java.util.Locale.ROOT, "%.1f / %.1f", carried, capacity));
         }
         inv.setItem(4, item(Material.BOOK, "Creature Status", info));
-        inv.setItem(20, item(knockedOut && wild && knockoutTameable ? Material.GOLDEN_CARROT : Material.BARRIER,
-                "Feed Preferred Food", List.of(!knockoutTameable ? "This species does not use knockout taming"
-                        : knockedOut && wild ? "Click to feed one item from your inventory" : "Requires an unconscious wild creature")));
+        inv.setItem(20, item(canFeed ? Material.GOLDEN_CARROT : Material.BARRIER,
+                "Feed Preferred Food", List.of(canFeed ? (passiveTameable
+                        ? "Passive taming: feed one preferred item from your inventory"
+                        : "Knockout taming: feed one preferred item from your inventory")
+                        : "Not available for this creature's current state or taming method")));
         inv.setItem(22, item(!knockedOut && wild && knockoutTameable ? Material.POTION : Material.BARRIER,
-                "Apply Narcotic", List.of(!knockoutTameable ? "This species does not use knockout taming"
+                "Apply Narcotic", List.of(!knockoutTameable ? "Only knockout-tameable species accept Narcotics"
                         : !knockedOut && wild ? "Uses one Narcotic from your inventory" : "Requires a conscious wild creature")));
         inv.setItem(24, item(ownedByPlayer ? (plugin.taming().isFollowing(entity) ? Material.LEAD : Material.NAME_TAG) : Material.BARRIER,
                 "Toggle Follow / Stay", List.of(ownedByPlayer ? "Click to switch this creature's movement mode" : "Only the creature's owner can use this control")));
