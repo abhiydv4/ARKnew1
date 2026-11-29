@@ -75,3 +75,6 @@ breeding:
   incubation-seconds: 300.0
   # Time for a hatched creature to grow from juvenile scale to adult scale.
   growth-seconds: 1800.0
+  # Owner interaction increases imprint by this amount, subject to a per-creature cooldown.
+  imprint-increase: 20.0
+  imprint-cooldown-seconds: 300.0
