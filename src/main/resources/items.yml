@@ -16,6 +16,9 @@ items:
   polymer: {name: "Polymer", material: PAPER, weight: 0.1, stack-size: 99, rarity: rare, category: component, description: "Synthetic material"}
 
   raw_meat: {name: "Raw Meat", material: RAW_BEEF, weight: 0.1, stack-size: 99, rarity: common, category: taming, description: "Raw meat for carnivore taming"}
+  cooked_meat: {name: "Cooked Meat", material: COOKED_BEEF, weight: 0.1, stack-size: 99, rarity: common, category: food, description: "Cooked meat that restores hunger"}
+  prime_meat: {name: "Raw Prime Meat", material: RAW_PORKCHOP, weight: 0.2, stack-size: 20, rarity: rare, category: taming, description: "Premium raw meat from large creatures"}
+  cooked_prime_meat: {name: "Cooked Prime Meat", material: COOKED_PORKCHOP, weight: 0.2, stack-size: 20, rarity: rare, category: food, description: "Cooked premium meat"}
   narcoberry: {name: "Narcoberry", material: SWEET_BERRIES, weight: 0.05, stack-size: 99, rarity: common, category: taming, description: "A bitter berry used in taming supplies"}
   spoiled_meat: {name: "Spoiled Meat", material: ROTTEN_FLESH, weight: 0.1, stack-size: 99, rarity: common, category: taming, description: "Spoiled organic material"}
   narcotic: {name: "Narcotic", material: GUNPOWDER, weight: 0.1, stack-size: 99, rarity: uncommon, category: taming, description: "Prototype torpor-raising taming aid"}
