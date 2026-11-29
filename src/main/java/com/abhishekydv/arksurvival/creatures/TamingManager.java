@@ -34,6 +34,7 @@ public final class TamingManager implements Listener {
     private final NamespacedKey tameEffectivenessKey;
     private final NamespacedKey ownerKey;
     private final NamespacedKey followKey;
+    private final NamespacedKey followTargetKey;
     private final NamespacedKey saddleKey;
 
     public TamingManager(MinecraftARK plugin) {
@@ -43,6 +44,7 @@ public final class TamingManager implements Listener {
         this.tameEffectivenessKey = new NamespacedKey(plugin, "tame_effectiveness");
         this.ownerKey = new NamespacedKey(plugin, "tamed_by");
         this.followKey = new NamespacedKey(plugin, "follow_owner");
+        this.followTargetKey = new NamespacedKey(plugin, "follow_target");
         this.saddleKey = new NamespacedKey(plugin, "saddle_equipped");
     }
 
@@ -324,6 +326,8 @@ public final class TamingManager implements Listener {
     public boolean setFollowMode(Player player, Entity entity, boolean follow) {
         if (!plugin.creatures().isArkCreature(entity) || !canControl(player, entity)) return false;
         entity.getPersistentDataContainer().set(followKey, PersistentDataType.BYTE, (byte) (follow ? 1 : 0));
+        if (follow) entity.getPersistentDataContainer().set(followTargetKey, PersistentDataType.STRING, player.getUniqueId().toString());
+        else entity.getPersistentDataContainer().remove(followTargetKey);
         if (entity instanceof Mob mob) mob.setAI(follow);
         entity.customName(net.kyori.adventure.text.Component.text(
                 plugin.creatures().creatureId(entity) + (follow ? " - Following" : " - Staying")));
@@ -458,7 +462,13 @@ public final class TamingManager implements Listener {
                 if (!plugin.creatures().isArkCreature(entity) || owner(entity) == null) continue;
                 Byte mode = entity.getPersistentDataContainer().get(followKey, PersistentDataType.BYTE);
                 if (mode == null || mode != (byte) 1) continue;
-                Player ownerPlayer = plugin.getServer().getPlayer(owner(entity));
+                String targetRaw = entity.getPersistentDataContainer().get(followTargetKey, PersistentDataType.STRING);
+                UUID targetId = owner(entity);
+                if (targetRaw != null) {
+                    try { targetId = UUID.fromString(targetRaw); }
+                    catch (IllegalArgumentException ignored) { }
+                }
+                Player ownerPlayer = targetId == null ? null : plugin.getServer().getPlayer(targetId);
                 if (ownerPlayer == null || !ownerPlayer.getWorld().equals(world)) continue;
                 double distanceSquared = entity.getLocation().distanceSquared(ownerPlayer.getLocation());
                 if (distanceSquared <= 9.0 || distanceSquared > 256.0) continue;
