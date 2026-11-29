@@ -11,6 +11,7 @@ taming:
   torpor-drain-per-second: 0.25
   narcotic-torpor: 20.0
   food-progress: 10.0
+  effectiveness-loss-per-feed: 0.5
   # Empty/missing list falls back to vanilla sweet berries.
   # Values are custom item IDs from items.yml.
   food-preferences:
