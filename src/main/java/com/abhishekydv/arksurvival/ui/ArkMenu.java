@@ -83,6 +83,71 @@ public final class ArkMenu implements Listener {
         p.openInventory(inv);
     }
 
+    /**
+     * ARK-inspired survivor inventory. The lower 36 slots are the real Bukkit player
+     * inventory, so players can move items normally. The upper panel is a safe UI layer.
+     */
+    private void openPlayerInventory(Player p) {
+        MenuHolder holder = new MenuHolder("player-inventory");
+        Inventory inv = Bukkit.createInventory(holder, 54, Component.text("SURVIVOR  |  INVENTORY"));
+        holder.inventory = inv;
+        ItemStack panel = item(Material.GRAY_STAINED_GLASS_PANE, " ", List.of());
+        ItemStack accent = item(Material.CYAN_STAINED_GLASS_PANE, " ", List.of());
+        for (int slot = 0; slot < 54; slot++) {
+            int row = slot / 9, col = slot % 9;
+            if (row == 0 || row == 5 || col == 0 || col == 8) inv.setItem(slot, panel);
+            else inv.setItem(slot, accent);
+        }
+
+        double weight = plugin.items().carriedWeight(p);
+        double capacity = Math.max(1.0, plugin.players().value(p, Stat.WEIGHT));
+        PlayerProfile profile = plugin.players().get(p);
+
+        // Left column: survivor inventory categories, as in ARK's inventory tabs.
+        inv.setItem(10, item(Material.CHEST, "INVENTORY", List.of("Your carried items are shown below",
+                "Drag items between slots in your real inventory")));
+        inv.setItem(19, item(Material.IRON_CHESTPLATE, "ARMOR", List.of("Manage armor in your player equipment slots")));
+        inv.setItem(28, item(Material.POTION, "CONSUMABLES", List.of("Food, water, medical brews and buffs")));
+        inv.setItem(37, item(Material.COMPASS, "RESOURCES", List.of("Crafting materials and gathered resources")));
+
+        // Center: survivor preview and equipment summary.
+        inv.setItem(13, item(Material.PLAYER_HEAD, p.getName(), List.of(
+                "SURVIVOR  |  LEVEL " + profile.level,
+                "XP: " + profile.xp,
+                "Stat points: " + profile.statPoints,
+                "Engram points: " + profile.engramPoints)));
+        ItemStack[] armor = p.getInventory().getArmorContents();
+        Material[] armorIcons = {Material.LEATHER_BOOTS, Material.LEATHER_LEGGINGS,
+                Material.LEATHER_CHESTPLATE, Material.LEATHER_HELMET};
+        String[] armorNames = {"BOOTS", "LEGGINGS", "CHESTPLATE", "HELMET"};
+        for (int i = 0; i < armor.length; i++) {
+            ItemStack equipped = armor[i];
+            String detail = equipped == null || equipped.getType().isAir()
+                    ? "Empty equipment slot" : equipped.getAmount() + " x " + equipped.getType().name();
+            inv.setItem(20 + i, item(armorIcons[i], armorNames[i], List.of(detail,
+                    "Equip or remove using your normal player equipment controls")));
+        }
+        ItemStack offhand = p.getInventory().getItemInOffHand();
+        inv.setItem(24, item(Material.SHIELD, "OFF-HAND", List.of(offhand.getType().isAir()
+                ? "Empty" : offhand.getType().name())));
+        inv.setItem(22, item(Material.GOLDEN_APPLE, "SURVIVOR STATUS", List.of(
+                "Health: " + Math.round(p.getHealth()) + " / " + Math.round(p.getMaxHealth()),
+                "Food: " + p.getFoodLevel() + " / 20",
+                "Water: " + Math.round(profile.water) + " / 100",
+                "Stamina: " + Math.round(profile.stamina))));
+
+        // Right column: carry weight and quick access to core ARK screens.
+        int percent = (int) Math.min(100, Math.round(weight / capacity * 100));
+        inv.setItem(16, item(weight > capacity ? Material.RED_DYE : Material.FEATHER,
+                "CARRY WEIGHT", List.of(String.format(java.util.Locale.ROOT, "%.1f / %.1f", weight, capacity),
+                        percent + "% capacity", weight > capacity ? "OVERWEIGHT" : "Within weight limit")));
+        inv.setItem(25, item(Material.BOOK, "ENGRAMS", List.of("Unlock recipes and technology")));
+        inv.setItem(34, item(Material.CRAFTING_TABLE, "CRAFTING", List.of("Open the ARK crafting catalogue")));
+        inv.setItem(43, item(Material.BARRIER, "CLOSE", List.of("Close survivor inventory")));
+        inv.setItem(49, item(Material.ARROW, "BACK", List.of("Return to survivor menu")));
+        p.openInventory(inv);
+    }
+
     private void openEngrams(Player p) {
         PlayerProfile profile = plugin.players().get(p);
         MenuHolder holder = new MenuHolder("engrams");
@@ -259,8 +324,13 @@ public final class ArkMenu implements Listener {
     public void click(InventoryClickEvent event) {
         if (!(event.getWhoClicked() instanceof Player p)
                 || !(event.getView().getTopInventory().getHolder() instanceof MenuHolder holder)) return;
+        // The lower inventory is the player's real inventory, not a decorative copy.
+        // Permit normal clicks there, but block shift-click transfers into the ARK panel.
+        if (event.getClickedInventory() != event.getView().getTopInventory()) {
+            if (event.isShiftClick()) event.setCancelled(true);
+            return;
+        }
         event.setCancelled(true);
-        if (event.getClickedInventory() != event.getView().getTopInventory()) return;
         ItemStack clicked = event.getCurrentItem();
         if (clicked == null || !clicked.hasItemMeta()) return;
         String name = clicked.getItemMeta().getDisplayName();
@@ -276,7 +346,26 @@ public final class ArkMenu implements Listener {
                 }
             }
             case "stats" -> {
-                if (event.getSlot() == 31) openHome(p);
+                if (event.getSlot() == 31) { openHome(p); return; }
+                int statIndex = event.getSlot() - 10;
+                if (statIndex >= 0 && statIndex < Stat.values().length) {
+                    Stat stat = Stat.values()[statIndex];
+                    PlayerProfile profile = plugin.players().get(p);
+                    if (profile != null && profile.allocate(stat, plugin.settings().stats().get(stat))) {
+                        plugin.players().apply(p);
+                        p.sendMessage(Component.text("Increased " + stat.key() + "."));
+                    } else p.sendMessage(Component.text("No stat points available or attribute is maxed."));
+                    openStats(p);
+                }
+            }
+            case "player-inventory" -> {
+                switch (event.getSlot()) {
+                    case 25 -> openEngrams(p);
+                    case 34 -> openRecipes(p);
+                    case 43 -> p.closeInventory();
+                    case 49 -> openHome(p);
+                    default -> { }
+                }
             }
             case "engrams" -> {
                 if (event.getSlot() == 49) {
