@@ -41,7 +41,7 @@ public final class CreatureAbilityManager implements Listener {
         Entity mount = player.getVehicle();
         if (mount == null || !plugin.creatures().isArkCreature(mount)
                 || !player.getUniqueId().equals(plugin.taming().owner(mount))
-                || !plugin.taming().isSaddled(mount)) return;
+                || (!plugin.taming().isSaddled(mount) && !isBarebackCreature(plugin.creatures().creatureId(mount)))) return;
 
         String creatureId = plugin.creatures().creatureId(mount);
         if (!player.isSneaking()) {
@@ -71,6 +71,15 @@ public final class CreatureAbilityManager implements Listener {
             case "raptor" -> raptorPounce(player, mount, path);
             case "trike" -> trikeCharge(player, mount, path);
             case "rex" -> rexRoar(player, mount, path);
+            case "fire_wyvern", "brute_fire_wyvern", "alpha_fire_wyvern", "lightning_fire_wyvern",
+                    "corrupted_wyvern", "forest_wyvern", "bone_fire_wyvern", "zombie_fire_wyvern" ->
+                    wyvernBreath(player, mount, path, creatureId);
+            case "lightning_wyvern", "zombie_lightning_wyvern" -> wyvernBreath(player, mount, path, creatureId);
+            case "poison_wyvern", "zombie_poison_wyvern" -> wyvernBreath(player, mount, path, creatureId);
+            case "ice_wyvern" -> wyvernBreath(player, mount, path, creatureId);
+            case "tropical_crystal_wyvern", "blood_crystal_wyvern", "ember_crystal_wyvern",
+                    "alpha_blood_crystal_wyvern" -> wyvernBreath(player, mount, path, creatureId);
+            case "voidwyrm", "water_wyvern" -> wyvernBreath(player, mount, path, creatureId);
             default -> false;
         };
         if (!used) return;
@@ -123,6 +132,50 @@ public final class CreatureAbilityManager implements Listener {
         long cooldown = Math.max(1, plugin.getConfig().getLong(path + "cooldown-ms", 900L));
         attackCooldownUntil.put(mount.getUniqueId(), now + cooldown);
         player.sendActionBar(Component.text(creatureId + " attack hit " + hits + " target(s)."));
+    }
+
+    private boolean isBarebackCreature(String creatureId) {
+        if (creatureId == null) return false;
+        String id = creatureId.toLowerCase(java.util.Locale.ROOT);
+        return id.contains("wyvern") || id.equals("voidwyrm");
+    }
+
+    /** Elemental breath prototype shared by the Wyvern family. */
+    private boolean wyvernBreath(Player player, Entity mount, String path, String creatureId) {
+        Vector forward = player.getLocation().getDirection().setY(0).normalize();
+        if (forward.lengthSquared() < 0.01) return false;
+        double radius = Math.max(2.0, plugin.getConfig().getDouble(path + "radius", 9.0));
+        double damage = Math.max(0.0, plugin.getConfig().getDouble(path + "damage", 12.0));
+        int hits = 0;
+        String id = creatureId.toLowerCase(java.util.Locale.ROOT);
+        for (Entity nearby : mount.getNearbyEntities(radius, radius * 0.6, radius)) {
+            if (!(nearby instanceof LivingEntity target) || target.isDead()
+                    || target.equals(mount) || target instanceof Player) continue;
+            boolean wildArkCreature = plugin.creatures().isArkCreature(target)
+                    && plugin.taming().owner(target) == null;
+            if (plugin.creatures().isArkCreature(target) && !wildArkCreature) continue;
+            if (!(target instanceof Monster) && !(target instanceof Animals) && !wildArkCreature) continue;
+            Vector offset = target.getLocation().toVector().subtract(mount.getLocation().toVector());
+            Vector flat = new Vector(offset.getX(), 0, offset.getZ());
+            if (flat.lengthSquared() < 0.01 || flat.lengthSquared() > radius * radius
+                    || forward.dot(flat.normalize()) < 0.35) continue;
+            target.damage(damage, player);
+            if (id.contains("fire") || id.contains("ember") || id.contains("corrupt")
+                    || id.contains("bone") || id.contains("forest")) target.setFireTicks(100);
+            else if (id.contains("lightning")) {
+                target.addPotionEffect(new PotionEffect(PotionEffectType.WEAKNESS, 100, 1, false, true, true));
+                target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 60, 0, false, true, true));
+            } else if (id.contains("poison") || id.contains("blood")) {
+                target.addPotionEffect(new PotionEffect(PotionEffectType.POISON, 100, 1, false, true, true));
+            } else if (id.contains("ice") || id.contains("water")) {
+                target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 100, 2, false, true, true));
+            } else if (id.contains("void")) {
+                target.addPotionEffect(new PotionEffect(PotionEffectType.LEVITATION, 40, 0, false, true, true));
+            }
+            hits++;
+        }
+        player.sendMessage(Component.text(creatureId.replace('_', ' ') + " breath hit " + hits + " target(s)."));
+        return true;
     }
 
     private boolean parasaurScan(Player player, Entity mount, String path) {
