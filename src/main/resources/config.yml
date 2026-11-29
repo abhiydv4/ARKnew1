@@ -70,6 +70,10 @@ abilities:
     cooldown-seconds: 20
     radius: 8.0
     duration-ticks: 60
+  spino: {stamina-cost: 22.0, cooldown-seconds: 12, radius: 5.0, damage: 12.0}
+  stegosaurus: {stamina-cost: 18.0, cooldown-seconds: 10, radius: 4.5, damage: 9.0}
+  ankylosaurus: {stamina-cost: 20.0, cooldown-seconds: 12, radius: 4.0, damage: 10.0}
+  doedicurus: {stamina-cost: 16.0, cooldown-seconds: 10, radius: 4.0, damage: 8.0}
 
 
 # Basic mounted attack balance. Sneak + swing activates the special ability above.
@@ -126,10 +130,3 @@ rock-drake-nest:
 wyvern-nest:
   cooldown-seconds: 3600
   egg-types: [fire_wyvern_egg, lightning_wyvern_egg, poison_wyvern_egg, ice_wyvern_egg]
-
-# Mounted dinosaur ability prototype values.
-abilities:
-  spino: {stamina-cost: 22.0, cooldown-seconds: 12, radius: 5.0, damage: 12.0}
-  stegosaurus: {stamina-cost: 18.0, cooldown-seconds: 10, radius: 4.5, damage: 9.0}
-  ankylosaurus: {stamina-cost: 20.0, cooldown-seconds: 12, radius: 4.0, damage: 10.0}
-  doedicurus: {stamina-cost: 16.0, cooldown-seconds: 10, radius: 4.0, damage: 8.0}
