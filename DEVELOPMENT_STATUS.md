@@ -106,3 +106,8 @@ All current balance values are MinecraftARK prototype values unless explicitly v
 - Added a configurable member limit (`tribes.max-members`, default 8), leadership transfer to an online member, and leader-only disbanding that clears pending invitations. Live Paper testing remains outstanding.
 
 - Added `/mark tribe chat <message>` for private messaging to online members of the same tribe.
+
+
+## Supply drop milestone
+- Added a scheduled supply-drop manager. It chooses a random online player, searches for a safe surface location within configured distance, and places a tagged chest containing configurable MinecraftARK custom-item loot.
+- Active drop coordinates and expiry times persist in `supply-drops.yml`; expired tagged chests are removed. Default interval is 15 minutes, radius 48-96 blocks, lifetime 30 minutes, and 4-7 loot rolls. Live Paper testing is still required. This does not yet reproduce ARK's beacon colors, beams, drop tiers, or supply-crate structures.
