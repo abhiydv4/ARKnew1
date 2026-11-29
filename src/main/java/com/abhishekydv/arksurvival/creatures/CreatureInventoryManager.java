@@ -9,6 +9,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
@@ -16,6 +18,8 @@ import org.bukkit.persistence.PersistentDataType;
 import net.kyori.adventure.text.Component;
 
 import java.util.UUID;
+import java.util.Map;
+import java.util.HashMap;
 
 /**
  * Persistent 27-slot inventory prototype for owned MinecraftARK creatures.
@@ -25,6 +29,7 @@ public final class CreatureInventoryManager implements Listener {
     private static final int SIZE = 27;
     private final MinecraftARK plugin;
     private final NamespacedKey storageKey;
+    private final Map<UUID, ItemStack[]> acceptedContents = new HashMap<>();
 
     private static final class CreatureHolder implements InventoryHolder {
         private final UUID creatureId;
@@ -76,8 +81,67 @@ public final class CreatureInventoryManager implements Listener {
                         + ": " + exception.getMessage());
             }
         }
+        acceptedContents.put(creature.getUniqueId(), inventory.getContents().clone());
         player.openInventory(inventory);
         player.sendMessage(Component.text("Opened " + creatureName + " storage. Contents save when you close it."));
+    }
+
+    @EventHandler
+    public void limitInventoryWeight(InventoryClickEvent event) {
+        if (!(event.getView().getTopInventory().getHolder() instanceof CreatureHolder holder)) return;
+        checkWeightNextTick(event.getWhoClicked().getUniqueId(), holder, event.getView().getTopInventory(),
+                event.getWhoClicked());
+    }
+
+    @EventHandler
+    public void limitInventoryDrag(InventoryDragEvent event) {
+        if (!(event.getView().getTopInventory().getHolder() instanceof CreatureHolder holder)) return;
+        checkWeightNextTick(event.getWhoClicked().getUniqueId(), holder, event.getView().getTopInventory(),
+                event.getWhoClicked());
+    }
+
+    private void checkWeightNextTick(UUID viewer, CreatureHolder holder, Inventory inventory,
+                                     org.bukkit.entity.HumanEntity human) {
+        plugin.getServer().getScheduler().runTask(plugin, () -> {
+            double weight = inventoryWeight(inventory);
+            Entity creature = plugin.getServer().getWorld(human.getWorld().getUID()) == null ? null
+                    : plugin.getServer().getWorld(human.getWorld().getUID()).getEntity(holder.creatureId);
+            double limit = creature == null ? capacityById("dodo") : capacity(creature);
+            if (weight > limit + 1.0E-6) {
+                ItemStack[] previous = acceptedContents.get(holder.creatureId);
+                if (previous != null) inventory.setContents(previous.clone());
+                human.sendMessage(Component.text("Creature carry limit exceeded. Storage restored to "
+                        + String.format(java.util.Locale.ROOT, "%.1f / %.1f", previousWeight(previous), limit) + "."));
+            } else {
+                acceptedContents.put(holder.creatureId, inventory.getContents().clone());
+            }
+        });
+    }
+
+    private double previousWeight(ItemStack[] contents) {
+        if (contents == null) return 0.0;
+        Inventory snapshot = Bukkit.createInventory(null, SIZE);
+        snapshot.setContents(contents.clone());
+        return inventoryWeight(snapshot);
+    }
+
+    private double inventoryWeight(Inventory inventory) {
+        double total = 0.0;
+        for (ItemStack item : inventory.getContents()) {
+            if (item == null || item.getType().isAir()) continue;
+            String customId = plugin.items().id(item);
+            var definition = customId == null ? null : plugin.settings().items().get(customId);
+            double unitWeight = definition == null
+                    ? plugin.getConfig().getDouble("vanilla-item-weight", 0.1)
+                    : definition.weight();
+            total += unitWeight * item.getAmount();
+        }
+        return total;
+    }
+
+    private double capacityById(String id) {
+        return plugin.getConfig().getDouble("creature-inventory.species-capacity." + id,
+                plugin.getConfig().getDouble("creature-inventory.default-capacity", 100.0));
     }
 
     @EventHandler
@@ -96,6 +160,7 @@ public final class CreatureInventoryManager implements Listener {
             if (item != null && !item.getType().isAir()) yaml.set("slots." + slot, item);
         }
         creature.getPersistentDataContainer().set(storageKey, PersistentDataType.STRING, yaml.saveToString());
+        acceptedContents.remove(holder.creatureId);
     }
 
     public double storedWeight(Entity creature) {
@@ -123,7 +188,6 @@ public final class CreatureInventoryManager implements Listener {
 
     public double capacity(Entity creature) {
         String id = plugin.creatures().creatureId(creature);
-        double fallback = plugin.getConfig().getDouble("creature-inventory.default-capacity", 100.0);
-        return plugin.getConfig().getDouble("creature-inventory.species-capacity." + id, fallback);
+        return capacityById(id == null ? "dodo" : id);
     }
 }
