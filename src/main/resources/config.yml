@@ -21,6 +21,10 @@ taming:
     trike: [narcoberry]
     rex: [raw_meat]
     managarmr: [raw_meat]
+    spino: [raw_meat]
+    stegosaurus: [narcoberry]
+    ankylosaurus: [narcoberry]
+    doedicurus: [narcoberry]
 
 # Prototype rider stamina balance. Values are MinecraftARK defaults, not official ARK values.
 riding:
@@ -34,6 +38,10 @@ riding:
     rex: {walk: 0.28, sprint: 0.38}
     rock_drake: {walk: 0.38, sprint: 0.62}
     managarmr: {walk: 0.40, sprint: 0.68}
+    spino: {walk: 0.30, sprint: 0.46}
+    stegosaurus: {walk: 0.22, sprint: 0.30}
+    ankylosaurus: {walk: 0.24, sprint: 0.32}
+    doedicurus: {walk: 0.26, sprint: 0.34}
     fire_wyvern: {walk: 0.42, sprint: 0.62}
     lightning_wyvern: {walk: 0.44, sprint: 0.66}
     poison_wyvern: {walk: 0.40, sprint: 0.60}
@@ -71,6 +79,10 @@ combat:
   raptor: {damage: 6.0, reach: 3.6, stamina-cost: 4.0, cooldown-ms: 800}
   trike: {damage: 7.0, reach: 3.8, stamina-cost: 5.0, cooldown-ms: 1100}
   rex: {damage: 12.0, reach: 4.2, stamina-cost: 7.0, cooldown-ms: 1400}
+  spino: {damage: 10.0, reach: 4.0, stamina-cost: 6.0, cooldown-ms: 1100}
+  stegosaurus: {damage: 7.0, reach: 3.8, stamina-cost: 5.0, cooldown-ms: 1300}
+  ankylosaurus: {damage: 8.0, reach: 3.6, stamina-cost: 5.0, cooldown-ms: 1200}
+  doedicurus: {damage: 7.0, reach: 3.5, stamina-cost: 4.0, cooldown-ms: 1200}
 
 
 # Initial breeding prototype. Cooldowns persist on parent creatures.
@@ -114,3 +126,10 @@ rock-drake-nest:
 wyvern-nest:
   cooldown-seconds: 3600
   egg-types: [fire_wyvern_egg, lightning_wyvern_egg, poison_wyvern_egg, ice_wyvern_egg]
+
+# Mounted dinosaur ability prototype values.
+abilities:
+  spino: {stamina-cost: 22.0, cooldown-seconds: 12, radius: 5.0, damage: 12.0}
+  stegosaurus: {stamina-cost: 18.0, cooldown-seconds: 10, radius: 4.5, damage: 9.0}
+  ankylosaurus: {stamina-cost: 20.0, cooldown-seconds: 12, radius: 4.0, damage: 10.0}
+  doedicurus: {stamina-cost: 16.0, cooldown-seconds: 10, radius: 4.0, damage: 8.0}
