@@ -6,7 +6,6 @@ import org.bukkit.Material;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
-import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
@@ -49,10 +48,9 @@ public final class TamingManager implements Listener {
         if (torpor >= KNOCKOUT_TORPOR) {
             living.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, Integer.MAX_VALUE, 10, false, true, true));
             if (living instanceof Mob mob) mob.setAI(false);
-            living.setVelocity(living.getVelocity().zero());
+            living.setVelocity(new org.bukkit.util.Vector(0, 0, 0));
             living.customName(net.kyori.adventure.text.Component.text("Unconscious " + plugin.creatures().creatureId(entity)));
             living.setCustomNameVisible(true);
-            event.getEntity().sendMessage(net.kyori.adventure.text.Component.text("")); // no-op for non-player entities
         }
     }
 
