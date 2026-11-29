@@ -16,7 +16,7 @@ This table tracks implemented work, current development tasks, and remaining mil
 | Resource gathering, custom items and crafting | Complete | YAML-driven definitions and timed recipes are present. |
 | Inventory-based main menu | Complete | Stats, Engrams, Crafting, and Creature Catalogue pages. |
 | Creature foundation | Implemented | Dodo, Parasaur, Raptor, Trike, and Rex use configurable vanilla entity stand-ins. |
-| Creature persistence | Implemented, needs live test | Persistent metadata is stored; chunk-unload and restart behavior still need verification. |
+| Creature persistence | Implemented, needs live test | Creature ID, level, spawn attribution, and Male/Female sex metadata are stored on the entity; chunk-unload and restart behavior still need verification. |
 | Knockout and torpor prototype | Implemented on feature branch | Torpor gain, drain, and knockout threshold are configurable. |
 | Narcotics and species food preferences | Implemented on feature branch | Custom Narcotic and Raw Meat items; per-species food IDs are configurable. |
 | Taming progress and ownership marker | Prototype | Taming progress is recorded and the tamer UUID is stored at completion. |
@@ -29,7 +29,7 @@ This table tracks implemented work, current development tasks, and remaining mil
 | Saddle equip and mount prototype | Implemented on feature branch | Owner equips the matching saddle by right-clicking the tamed creature, then empty-hand right-clicks to mount; sneak to dismount. |
 | Hide harvesting | Implemented on feature branch | Survival players receive 1–3 custom Hide when harvesting an animal; live testing pending. |
 | Rider steering and stamina | Implemented prototype on feature branch | Paper player input steers mounted creatures; movement drains survivor stamina and sprinting costs more. Exhaustion stops horizontal movement. Walk and sprint speeds are configurable per species. Live Paper and Bedrock testing pending. |\n| Mounted creature combat and abilities | Implemented prototype on feature branch | Normal swing attacks hostile mobs, animals, and wild MinecraftARK creatures in front of the mount (but not tamed ARK creatures); sneak + swing activates Parasaur scan, Raptor pounce, Trike charge, or Rex roar. Attacks and abilities consume stamina and use configurable cooldowns. Live testing pending. |\n| Mounted animal harvesting | Implemented prototype on feature branch | When the owner kills an animal while riding their own saddled creature, the existing Hide drop is supplemented with 1–3 custom Raw Meat. Live testing pending. |
-| Eggs, incubation, breeding, imprinting and mutations | Not started | Future milestone. |
+| Breeding metadata foundation | Implemented on feature branch | Creatures receive persistent Male/Female sex metadata, shown in Nearby Taming and creature detail. Mating, cooldowns, fertilized eggs, incubation, imprinting, and mutations are not implemented yet. |
 | ARK-verified engrams, recipes and progression | Not started | Requires careful source verification before implementation. |
 | Crafting stations, tribes, supply drops, caves, artifacts and bosses | Not started | Later gameplay milestones. |
 | Geyser / Floodgate compatibility | Not tested | Requires testing with the target server and Bedrock versions. |
@@ -41,7 +41,7 @@ This table tracks implemented work, current development tasks, and remaining mil
 - Build #40 passed for the initial configurable taming and food-preference code.
 - Build #47 passed after adding the Nearby Taming inventory page. Build #46 failed during the first UI iteration because of an invalid material constant and was corrected in Build #47.
 - Earlier failed runs (#3, #4, #9–#11, #14–#21) belong to earlier development commits and were superseded by later successful builds. The only recent failure, Build #46, was fixed by Build #47.
-- Builds #49 and #50 passed for owner protection and progress documentation. Builds #51–#53 passed for Follow / Stay code and scheduler changes; Build #54 passed for the progress-table update. Build #55 passed for the command reference update. Builds #56–#65 passed for taming effectiveness, interactive taming actions, creature detail UI, and documentation. Builds #66–#82 passed for Java 25 compilation, artifact packaging, taming range validation, saddles, hide harvesting, mounted input steering, stamina drain, and configuration. Builds #83–#88 passed for documentation and per-species speed settings. The first mounted ability implementation is now on the feature branch; its CI result is pending.
+- Builds #49 and #50 passed for owner protection and progress documentation. Builds #51–#53 passed for Follow / Stay code and scheduler changes; Build #54 passed for the progress-table update. Build #55 passed for the command reference update. Builds #56–#65 passed for taming effectiveness, interactive taming actions, creature detail UI, and documentation. Builds #66–#82 passed for Java 25 compilation, artifact packaging, taming range validation, saddles, hide harvesting, mounted input steering, stamina drain, and configuration. Builds #83–#88 passed for documentation and per-species speed settings. Builds #104–#106 passed for mounted combat targeting and documentation. Creature sex metadata and its UI display are the next breeding-foundation slice; CI is pending.
 - Live Paper testing remains outstanding.
 
 ## Current implementation
@@ -70,7 +70,7 @@ The menu uses standard Paper inventory UI. It is an ARK-inspired navigation inte
 - Admin command: `/mark spawn <creature> [level]`.
 - Spawned creatures use configurable vanilla Minecraft entity stand-ins, with a custom name, level, health scaling, and persistent entity metadata.
 - Spawned creatures are marked persistent and configured not to despawn from distance where the entity type supports that behavior.
-- Metadata records the creature ID, level, and player who created the spawn. This is spawn attribution, not taming or ownership.
+- Metadata records the creature ID, level, sex, and player who created the spawn. Sex is assigned once and stored persistently; this is spawn attribution, not taming or ownership.
 - World-save and restart persistence still require live Paper verification.
 - These are not custom dinosaur models or full ARK creature AI.
 
