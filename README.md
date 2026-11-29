@@ -185,3 +185,8 @@ The plugin uses server-side Paper mechanics and does not require a client-side J
 - Rock Drake has a species saddle, a forward glide/dash-style launch, and a short camouflage effect. Wall and ceiling climbing are not implemented yet.
 - Managarmr is registered as a knockout-tameable creature with a configured raw-meat food preference. It has a species saddle, a forward ice attack that damages and heavily slows wild targets, and a movement burst.
 - These are gameplay prototypes using a PHANTOM stand-in for Rock Drake and a POLAR_BEAR stand-in for Managarmr. They do not yet have ARK models, textures, sounds, or animations. All balance values are MinecraftARK defaults, not official ARK values.
+
+### Expanded dinosaur roster
+
+- Added Spinosaurus, Stegosaurus, Ankylosaurus, and Doedicurus with configurable creature definitions, knockout taming food preferences, species saddles, Engrams, and crafting recipes.
+- Mounted special attacks: Spinosaurus forward surge, Stegosaurus tail sweep, Ankylosaurus ground slam, and Doedicurus rolling bash. These are MinecraftARK approximations using vanilla entity stand-ins, not exact ARK animations or balance.
