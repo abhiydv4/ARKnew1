@@ -100,3 +100,8 @@ breeding:
   mutation-chance-percent: 2.5
   # Maximum combined mutation count inherited from both parent lines.
   max-lineage-mutations: 20
+ 
+# Player-placed Wyvern Nests produce one random egg after a cooldown.
+wyvern-nest:
+  cooldown-seconds: 3600
+  egg-types: [fire_wyvern_egg, lightning_wyvern_egg, poison_wyvern_egg, ice_wyvern_egg]
