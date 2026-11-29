@@ -35,11 +35,6 @@ riding:
     lightning_wyvern: {walk: 0.44, sprint: 0.66}
     poison_wyvern: {walk: 0.40, sprint: 0.60}
     ice_wyvern: {walk: 0.38, sprint: 0.56}
-    tropical_crystal_wyvern: {walk: 0.46, sprint: 0.68}
-    blood_crystal_wyvern: {walk: 0.44, sprint: 0.66}
-    ember_crystal_wyvern: {walk: 0.42, sprint: 0.64}
-    voidwyrm: {walk: 0.48, sprint: 0.70}
-    water_wyvern: {walk: 0.42, sprint: 0.62}
 
 
 # Mounted creature abilities. Trigger by swinging the main hand while riding
@@ -88,11 +83,6 @@ breeding:
     lightning_wyvern: 1800.0
     poison_wyvern: 1800.0
     ice_wyvern: 1800.0
-    tropical_crystal_wyvern: 2400.0
-    blood_crystal_wyvern: 2400.0
-    ember_crystal_wyvern: 2400.0
-    voidwyrm: 2700.0
-    water_wyvern: 1800.0
   # First-pass thermal gate: a configurable ambient thermal index derived from combined light, weather, and time at the owner's position.
   # Eggs pause when either value falls outside these ranges.
   temperature-min: 0.25
