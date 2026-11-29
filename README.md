@@ -20,7 +20,7 @@ This table tracks implemented work, current development tasks, and remaining mil
 | Knockout and torpor prototype | Implemented on feature branch | Torpor gain, drain, and knockout threshold are configurable. |
 | Narcotics and species food preferences | Implemented on feature branch | Custom Narcotic and Raw Meat items; per-species food IDs are configurable. |
 | Taming progress and ownership marker | Prototype | Taming progress is recorded and the tamer UUID is stored at completion. |
-| Tamed creature player protection | Implemented on feature branch | Other players cannot directly damage or interact with another player's tamed creature; owner-only follow/stay controls are still pending. |
+| Tamed creature player protection | Implemented on feature branch | Other players cannot directly damage or interact with another player's tamed creature. |
 | Nearby Taming inventory page | Implemented on feature branch | `/mark menu` now shows nearby creature level, state, torpor, taming progress, and health. Read-only status view for now. |
 | Taming effectiveness and dedicated taming UI | Not started | Planned next improvements. |
 | Creature Follow / Stay behavior | Implemented on feature branch, needs live test | `/mark follow` and `/mark stay` control the nearest owned creature within 16 blocks. Follow movement runs every five ticks; Stay disables mob AI. |
@@ -37,7 +37,7 @@ This table tracks implemented work, current development tasks, and remaining mil
 - Build #40 passed for the initial configurable taming and food-preference code.
 - Build #47 passed after adding the Nearby Taming inventory page. Build #46 failed during the first UI iteration because of an invalid material constant and was corrected in Build #47.
 - Earlier failed runs (#3, #4, #9–#11, #14–#21) belong to earlier development commits and were superseded by later successful builds. The only recent failure, Build #46, was fixed by Build #47.
-- Builds #49 and #50 passed for owner protection and progress documentation. The new Follow / Stay commits are awaiting CI confirmation.
+- Builds #49 and #50 passed for owner protection and progress documentation. Builds #51–#53 passed for Follow / Stay code and scheduler changes; Build #54 passed for the progress-table update. A JAR artifact was produced by Build #53.
 - Live Paper testing remains outstanding.
 
 ## Current implementation
@@ -78,13 +78,13 @@ The `feature/ark-taming-foundation` branch adds an initial knockout/taming slice
 - At 100%, the tamer UUID is stored on the creature as a prototype ownership marker.
 - If torpor drains below the threshold before taming completes, the creature wakes up.
 
-These are temporary MinecraftARK prototype rules, not official ARK balance. Sweet berries remain a fallback only when no species food preference is configured. Narcotics and configurable species-specific food preferences are now present on the feature branch. Taming effectiveness, a dedicated taming UI, follow/command behavior, and live Paper testing remain outstanding. The current branch has passed CI, but must still be tested on a disposable Paper server before production use.
+These are temporary MinecraftARK prototype rules, not official ARK balance. Sweet berries remain a fallback only when no species food preference is configured. Narcotics and configurable species-specific food preferences are now present on the feature branch. Taming effectiveness, interactive taming controls, full ownership permissions, and live Paper testing remain outstanding. Owner-controlled Follow / Stay commands are implemented on this branch. The current branch has passed CI, but must still be tested on a disposable Paper server before production use.
 
 ## Commands
 
 | Command | Access |
 |---|---|
-| `/mark help`, `version`, `menu`, `stats`, `hud` | Everyone |
+| `/mark help`, `version`, `menu`, `stats`, `hud`, `follow`, `stay` | Everyone |
 | `/mark upgrade <stat>`, `engrams`, `learn <id>`, `recipes`, `craft <id>` | Everyone |
 | `/mark spawn <creature> [level]` | `minecraftark.spawn` (operator by default) |
 | `/mark stats <player>` | `minecraftark.admin` |
@@ -137,7 +137,7 @@ The plugin uses server-side Paper mechanics and does not require a client-side J
 
 - [ ] Live-server test of the menu, commands, recipes, and creature spawning
 - [ ] Verify creature persistence across chunk unload and restart
-- [ ] Knockout and passive taming, torpor, narcotics, and food preferences
+- [ ] Live test knockout/taming, torpor, narcotics, food preferences, and Follow / Stay behavior
 - [ ] Saddles and riding
 - [ ] Eggs, incubation, breeding, imprinting, and mutations
 - [ ] ARK-accurate engram progression and verified recipe data
