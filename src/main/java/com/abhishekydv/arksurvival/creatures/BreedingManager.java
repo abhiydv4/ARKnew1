@@ -152,8 +152,25 @@ public final class BreedingManager implements Listener {
                 catch (IllegalArgumentException ignored) { continue; }
                 if (!eggOwner.equals(player.getUniqueId())) continue;
 
-                double progress = data.getOrDefault(eggProgressKey, PersistentDataType.DOUBLE, 0.0) + 1.0;
+                // Biome temperature and local light are a first-pass thermal model.
+                // Eggs pause outside the configured environment instead of progressing everywhere.
+                double biomeTemperature = player.getWorld().getBiome(player.getLocation()).getTemperature();
+                int lightLevel = player.getLocation().getBlock().getLightLevel();
+                double minTemperature = plugin.getConfig().getDouble("breeding.temperature-min", 0.25);
+                double maxTemperature = plugin.getConfig().getDouble("breeding.temperature-max", 1.25);
+                int minLight = plugin.getConfig().getInt("breeding.light-min", 8);
+                int maxLight = plugin.getConfig().getInt("breeding.light-max", 15);
+                boolean temperatureSuitable = biomeTemperature >= minTemperature && biomeTemperature <= maxTemperature
+                        && lightLevel >= minLight && lightLevel <= maxLight;
+                double progress = data.getOrDefault(eggProgressKey, PersistentDataType.DOUBLE, 0.0);
                 double required = incubationSeconds();
+                if (!temperatureSuitable) {
+                    meta.lore(eggThermalLore(meta, biomeTemperature, lightLevel, false));
+                    stack.setItemMeta(meta);
+                    player.getInventory().setItem(slot, stack);
+                    continue;
+                }
+                progress += 1.0;
                 if (progress < required) {
                     data.set(eggProgressKey, PersistentDataType.DOUBLE, progress);
                     meta.lore(eggLore(meta, species, progress, required));
@@ -285,6 +302,18 @@ public final class BreedingManager implements Listener {
         }
     }
 
+    private List<Component> eggThermalLore(ItemMeta meta, double temperature, int light, boolean suitable) {
+        List<Component> lore = meta.lore() == null ? new ArrayList<>() : new ArrayList<>(meta.lore());
+        lore.removeIf(line -> {
+            String plain = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(line);
+            return plain.startsWith("Environment:");
+        });
+        lore.add(Component.text("Environment: " + (suitable ? "Suitable" : "Unsuitable")
+                + " | biome temp " + String.format(java.util.Locale.ROOT, "%.2f", temperature)
+                + " | light " + light));
+        return lore;
+    }
+
     private List<Component> eggLore(ItemMeta meta, String species, double progress, double required) {
         List<Component> lore = meta.lore() == null ? new ArrayList<>() : new ArrayList<>(meta.lore());
         lore.removeIf(line -> {
@@ -306,6 +335,7 @@ public final class BreedingManager implements Listener {
         lore.add(Component.text("Owner: " + player.getName()));
         lore.add(Component.text("Incubation: 0%"));
         lore.add(Component.text("Keep in your inventory while online."));
+        lore.add(Component.text("Incubation requires suitable biome temperature and light."));
         meta.lore(lore);
         var data = meta.getPersistentDataContainer();
         data.set(eggSpeciesKey, PersistentDataType.STRING, species);
