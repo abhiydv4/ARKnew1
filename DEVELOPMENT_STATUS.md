@@ -77,3 +77,7 @@ All current balance values are MinecraftARK prototype values unless explicitly v
 ## Flyer prototype
 - Added Pteranodon and Argentavis definitions, saddles, Engrams, recipes, and raw-meat taming preferences.
 - Mounted flight controls use rider look direction to climb/dive, forward/back movement, jump lift, and stamina drain. Added Pteranodon barrel-roll dash and Argentavis dive attack prototypes. Both use PHANTOM stand-ins; live Paper and Geyser/Floodgate testing remains outstanding.
+
+## Species-specific egg incubation
+- Added per-species incubation environment overrides. Classic Fire, Lightning, and Poison Wyvern eggs use warmer/brighter ranges; Ice Wyvern has a separate range; Rock Drake eggs require a cold/dark ambient proxy.
+- The environment remains a configurable light/weather/time index, not ARK's actual thermal simulation. Live incubation testing is required.
