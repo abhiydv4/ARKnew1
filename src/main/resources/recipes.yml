@@ -4,7 +4,7 @@ recipes:
   cementing_paste:
     engram: mortar_and_pestle
     output: cementing_paste
-    ingredients: {stone: 8, flint: 2}
+    ingredients: {chitin: 8, stone: 8}
     station: CAULDRON
     seconds: 5
   metal_ingot:
