@@ -33,13 +33,13 @@ public final class GatherListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void place(BlockPlaceEvent e) {
-        if (plugin.settings().drops().containsKey(e.getBlock().getType())) mark(e.getBlock());
+        if (plugin.settings().drops().containsKey(e.getBlock().getType()) || isMountHarvestable(e.getBlock().getType())) mark(e.getBlock());
     }
 
     // Pistons would move a block away from its mark, so they may not move gatherable blocks.
     @EventHandler(ignoreCancelled = true)
     public void extend(BlockPistonExtendEvent e) {
-        if (e.getBlocks().stream().anyMatch(b -> plugin.settings().drops().containsKey(b.getType()))) e.setCancelled(true);
+        if (e.getBlocks().stream().anyMatch(b -> plugin.settings().drops().containsKey(b.getType()) || isMountHarvestable(b.getType()))) e.setCancelled(true);
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -84,6 +84,13 @@ public final class GatherListener implements Listener {
         for (Settings.Drop d : drops)
             if (ThreadLocalRandom.current().nextDouble() < d.chance()) plugin.items().give(player, d.item(), d.amount());
         plugin.addXp(player, plugin.settings().gatherXp());
+    }
+
+    private boolean isMountHarvestable(org.bukkit.Material material) {
+        String type = material.name();
+        return type.contains("ORE") || type.contains("DEEPSLATE") || type.equals("STONE")
+                || type.equals("COBBLESTONE") || type.contains("LEAVES") || type.contains("GRASS")
+                || type.contains("FLOWER") || type.endsWith("_LOG") || type.endsWith("_WOOD");
     }
 
     /** Species-specific resource bonuses while the owner harvests natural blocks from a saddle mount. */
