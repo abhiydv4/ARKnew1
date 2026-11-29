@@ -3,6 +3,8 @@ package com.abhishekydv.arksurvival.creatures;
 import com.abhishekydv.arksurvival.core.MinecraftARK;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
+import org.bukkit.block.Barrel;
+import org.bukkit.block.Block;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -43,6 +45,7 @@ public final class BreedingManager implements Listener {
     private final NamespacedKey mutationTraitKey;
     private final NamespacedKey eggMutationTraitKey;
     private final NamespacedKey eggMutationCountKey;
+    private final NamespacedKey incubatorKey;
 
     public BreedingManager(MinecraftARK plugin) {
         this.plugin = plugin;
@@ -62,6 +65,7 @@ public final class BreedingManager implements Listener {
         mutationTraitKey = new NamespacedKey(plugin, "creature_mutation_trait");
         eggMutationTraitKey = new NamespacedKey(plugin, "egg_mutation_trait");
         eggMutationCountKey = new NamespacedKey(plugin, "egg_mutation_count");
+        incubatorKey = new NamespacedKey(plugin, "egg_incubator");
     }
 
     /** Sneak + right-click one owned creature to pair it with a nearby compatible creature. */
@@ -166,6 +170,7 @@ public final class BreedingManager implements Listener {
                 int maxLight = plugin.getConfig().getInt("breeding.light-max", 15);
                 boolean temperatureSuitable = environmentTemperature >= minTemperature && environmentTemperature <= maxTemperature
                         && lightLevel >= minLight && lightLevel <= maxLight;
+                boolean nearIncubator = hasNearbyIncubator(player);
                 double progress = data.getOrDefault(eggProgressKey, PersistentDataType.DOUBLE, 0.0);
                 double required = incubationSeconds();
                 if (!temperatureSuitable) {
@@ -304,6 +309,25 @@ public final class BreedingManager implements Listener {
                 }
             }
         }
+    }
+
+    /** Finds a plugin-tagged barrel incubator near the owner; ordinary barrels do not qualify. */
+    private boolean hasNearbyIncubator(Player player) {
+        int radius = Math.max(1, plugin.getConfig().getInt("breeding.incubator-radius", 8));
+        Block center = player.getLocation().getBlock();
+        for (int x = -radius; x <= radius; x++) {
+            for (int y = -4; y <= 4; y++) {
+                for (int z = -radius; z <= radius; z++) {
+                    if (x * x + z * z > radius * radius) continue;
+                    Block block = center.getRelative(x, y, z);
+                    if (block.getType() != Material.BARREL) continue;
+                    if (!(block.getState() instanceof Barrel barrel)) continue;
+                    Byte tagged = barrel.getPersistentDataContainer().get(incubatorKey, PersistentDataType.BYTE);
+                    if (tagged != null && tagged == (byte) 1) return true;
+                }
+            }
+        }
+        return false;
     }
 
     private List<Component> eggThermalLore(ItemMeta meta, double temperature, int light, boolean suitable) {
