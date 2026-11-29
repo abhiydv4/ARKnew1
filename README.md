@@ -108,3 +108,10 @@ The plugin uses server-side Paper mechanics and does not require a client-side J
 - [ ] ARK-accurate engram progression and verified recipe data
 - [ ] Crafting stations, tribes, supply drops, caves, artifacts, and bosses
 - [ ] Java/Bedrock compatibility testing
+
+
+### Taming prototype additions
+- A custom Narcotic item can be crafted at a Cauldron after unlocking the Narcotics engram (prototype recipe: five Narcoberries and one Spoiled Meat).
+- Right-click a wild configured creature with Narcotic to add torpor; the prototype currently adds 20 torpor per item.
+- Sweet Berries remain the temporary taming food and add 10% progress per item after knockout.
+- These values and recipes are temporary MinecraftARK balance, not official ARK values. Species-specific food preferences, configurable torpor curves, taming effectiveness, narcotic duration/drain management, and dedicated UI remain future work.
