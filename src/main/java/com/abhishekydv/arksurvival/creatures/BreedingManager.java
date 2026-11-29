@@ -13,6 +13,7 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -139,6 +140,23 @@ public final class BreedingManager implements Listener {
         player.sendMessage(Component.text("Breeding successful! A fertilized " + species + " egg was added to your inventory."));
         player.sendMessage(Component.text("Keep the egg in your inventory near a placed Egg Incubator and suitable light/weather conditions. Incubation requires "
                 + formatRemaining((long) (incubationSeconds(species) * 1000L)) + " of suitable online time."));
+    }
+
+    /** Alpha Wyvern and Nameless kills provide the species-specific juvenile care items. */
+    @EventHandler(ignoreCancelled = true)
+    public void onCreatureCareDrop(EntityDeathEvent event) {
+        if (!plugin.creatures().isArkCreature(event.getEntity())) return;
+        String species = plugin.creatures().creatureId(event.getEntity());
+        int amount = 0;
+        String item = null;
+        if (species.equals("alpha_fire_wyvern") || species.equals("alpha_blood_crystal_wyvern")) {
+            item = "wyvern_milk";
+            amount = 5 + java.util.concurrent.ThreadLocalRandom.current().nextInt(6);
+        } else if (species.equals("nameless")) {
+            item = "nameless_venom";
+            amount = 1 + java.util.concurrent.ThreadLocalRandom.current().nextInt(3);
+        }
+        if (item != null) event.getDrops().addAll(plugin.items().stacks(item, amount));
     }
 
     /** Advances carried eggs once per second. Progress is saved in item metadata and pauses offline. */
