@@ -19,6 +19,8 @@ items:
   narcotic: {name: "Narcotic", material: GUNPOWDER, weight: 0.1, stack-size: 99, rarity: uncommon, category: taming, description: "Prototype torpor-raising taming aid"}
   rockarrot: {name: "Rockarrot", material: CARROT, weight: 0.1, stack-size: 99, rarity: uncommon, category: taming, description: "Preferred passive taming food for Equus"}
   deathworm_horn: {name: "Deathworm Horn", material: BONE, weight: 1.0, stack-size: 20, rarity: rare, category: taming, description: "Preferred passive taming food for Mantis"}
+  wyvern_milk: {name: "Wyvern Milk", material: MILK_BUCKET, weight: 1.0, stack-size: 1, rarity: epic, category: creature-care, description: "Special food required to raise Wyvern juveniles"}
+  nameless_venom: {name: "Nameless Venom", material: SLIME_BALL, weight: 0.2, stack-size: 20, rarity: rare, category: creature-care, description: "Special food required to raise Rock Drake juveniles"}
 
   parasaur_saddle: {name: "Parasaur Saddle", material: SADDLE, weight: 8.0, stack-size: 1, rarity: uncommon, category: saddle, description: "A saddle for a tamed Parasaur"}
   raptor_saddle: {name: "Raptor Saddle", material: SADDLE, weight: 8.0, stack-size: 1, rarity: uncommon, category: saddle, description: "A saddle for a tamed Raptor"}
