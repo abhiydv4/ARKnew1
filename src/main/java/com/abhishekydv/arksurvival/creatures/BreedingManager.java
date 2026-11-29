@@ -196,7 +196,7 @@ public final class BreedingManager implements Listener {
                 double progress = data.getOrDefault(eggProgressKey, PersistentDataType.DOUBLE, 0.0);
                 double required = incubationSeconds();
                 if (!temperatureSuitable || !nearIncubator) {
-                    meta.lore(eggThermalLore(meta, environmentTemperature, lightLevel, temperatureSuitable && nearIncubator));
+                    meta.lore(eggThermalLore(meta, environmentTemperature, lightLevel, temperatureSuitable, nearIncubator));
                     stack.setItemMeta(meta);
                     player.getInventory().setItem(slot, stack);
                     continue;
@@ -352,7 +352,7 @@ public final class BreedingManager implements Listener {
         return false;
     }
 
-    private List<Component> eggThermalLore(ItemMeta meta, double temperature, int light, boolean suitable) {
+    private List<Component> eggThermalLore(ItemMeta meta, double temperature, int light, boolean suitable, boolean nearIncubator) {
         List<Component> lore = meta.lore() == null ? new ArrayList<>() : new ArrayList<>(meta.lore());
         lore.removeIf(line -> {
             String plain = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(line);
@@ -361,6 +361,7 @@ public final class BreedingManager implements Listener {
         lore.add(Component.text("Environment: " + (suitable ? "Suitable" : "Unsuitable")
                 + " | thermal index " + String.format(java.util.Locale.ROOT, "%.2f", temperature)
                 + " | light " + light));
+        lore.add(Component.text("Incubator: " + (nearIncubator ? "Nearby" : "Not nearby")));
         return lore;
     }
 
