@@ -257,6 +257,7 @@ public final class TamingManager implements Listener {
     public String feedPreferred(Player player, Entity entity) {
         if (!canUseTamingAction(player, entity)) return "You must be alive and within 16 blocks of the creature.";
         if (!plugin.creatures().isArkCreature(entity) || !(entity instanceof LivingEntity living)) return "That is not a MinecraftARK creature.";
+        if (!isTameable(entity)) return "This species does not use knockout taming.";
         if (owner(entity) != null) return "This creature is already tamed.";
         if (!isKnockedOut(entity)) return "The creature must be unconscious before feeding.";
         java.util.List<String> preferred = plugin.getConfig().getStringList(
