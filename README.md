@@ -28,7 +28,7 @@ This table tracks implemented work, current development tasks, and remaining mil
 | Species saddle items, Engrams and recipes | Implemented on feature branch | Parasaur, Raptor, Trike and Rex saddle definitions are configurable; live testing pending. |
 | Saddle equip and mount prototype | Implemented on feature branch | Owner equips the matching saddle by right-clicking the tamed creature, then empty-hand right-clicks to mount; sneak to dismount. |
 | Hide harvesting | Implemented on feature branch | Survival players receive 1–3 custom Hide when harvesting an animal; live testing pending. |
-| Rider steering and stamina | Implemented prototype on feature branch | Paper player input steers mounted creatures; movement drains survivor stamina and sprinting costs more. Exhaustion stops horizontal movement. Walk and sprint speeds are configurable per species. Live Paper and Bedrock testing pending. |
+| Rider steering and stamina | Implemented prototype on feature branch | Paper player input steers mounted creatures; movement drains survivor stamina and sprinting costs more. Exhaustion stops horizontal movement. Walk and sprint speeds are configurable per species. Live Paper and Bedrock testing pending. |\n| Mounted creature abilities | Implemented prototype on feature branch | Main-hand swing activates Parasaur scan, Raptor pounce, Trike charge, or Rex roar. Abilities require the owner's saddled mount, consume stamina, and use configurable cooldowns. Live testing pending. |
 | Eggs, incubation, breeding, imprinting and mutations | Not started | Future milestone. |
 | ARK-verified engrams, recipes and progression | Not started | Requires careful source verification before implementation. |
 | Crafting stations, tribes, supply drops, caves, artifacts and bosses | Not started | Later gameplay milestones. |
@@ -41,7 +41,7 @@ This table tracks implemented work, current development tasks, and remaining mil
 - Build #40 passed for the initial configurable taming and food-preference code.
 - Build #47 passed after adding the Nearby Taming inventory page. Build #46 failed during the first UI iteration because of an invalid material constant and was corrected in Build #47.
 - Earlier failed runs (#3, #4, #9–#11, #14–#21) belong to earlier development commits and were superseded by later successful builds. The only recent failure, Build #46, was fixed by Build #47.
-- Builds #49 and #50 passed for owner protection and progress documentation. Builds #51–#53 passed for Follow / Stay code and scheduler changes; Build #54 passed for the progress-table update. Build #55 passed for the command reference update. Builds #56–#65 passed for taming effectiveness, interactive taming actions, creature detail UI, and documentation. Builds #66–#82 passed for Java 25 compilation, artifact packaging, taming range validation, saddles, hide harvesting, mounted input steering, stamina drain, and configuration. Builds #83–#86 are checking documentation and per-species speed settings.
+- Builds #49 and #50 passed for owner protection and progress documentation. Builds #51–#53 passed for Follow / Stay code and scheduler changes; Build #54 passed for the progress-table update. Build #55 passed for the command reference update. Builds #56–#65 passed for taming effectiveness, interactive taming actions, creature detail UI, and documentation. Builds #66–#82 passed for Java 25 compilation, artifact packaging, taming range validation, saddles, hide harvesting, mounted input steering, stamina drain, and configuration. Builds #83–#88 passed for documentation and per-species speed settings. The first mounted ability implementation is now on the feature branch; its CI result is pending.
 - Live Paper testing remains outstanding.
 
 ## Current implementation
@@ -81,7 +81,7 @@ The menu uses standard Paper inventory UI. It is an ARK-inspired navigation inte
 - The creature owner equips the matching saddle by right-clicking the tamed creature while holding that saddle. Empty-hand right-click mounts the creature; sneaking dismounts. Other players cannot mount another player's creature.
 - Mounting supports basic directional input steering using Paper's player input API. Forward/back/strafe, sprint speed, and jump are applied to the vanilla entity stand-in.
 - Mounted movement drains the survivor's Stamina stat every second while moving; sprinting uses a configurable multiplier. At zero stamina, horizontal movement and jumping stop. Normal survivor stamina regeneration is paused while mounted, then resumes after dismount. Walk and sprint speeds are configurable per species.
-- This remains a prototype. Creature-specific speed, attack controls, harvesting, special abilities, and a full mount animation/model are not implemented. Live Paper and Geyser/Floodgate tests are required.
+- Main-hand swing activates the mounted species ability: Parasaur scans nearby hostile mobs, Raptor performs a forward pounce, Trike damages hostile mobs in a forward charge area, and Rex roars to apply Slowness and Weakness. Abilities consume survivor Stamina and have per-species configurable cooldowns and parameters.\n- This remains a prototype using vanilla entity stand-ins. Live Paper testing is required; Bedrock input behavior also needs Geyser/Floodgate verification.
 
 ### Experimental taming prototype (feature branch)
 The `feature/ark-taming-foundation` branch adds an initial knockout/taming slice for configured creature stand-ins:
@@ -153,7 +153,7 @@ The plugin uses server-side Paper mechanics and does not require a client-side J
 - [ ] Live test knockout/taming, torpor, narcotics, food preferences, and Follow / Stay behavior
 - [ ] Live-test saddle crafting, equip, owner checks, mount and dismount
 - [ ] Live-test mounted steering, stamina drain, exhaustion and regeneration after dismount
-- [ ] Add mounted attacks, harvesting and species abilities
+- [ ] Live-test Parasaur scan, Raptor pounce, Trike charge, and Rex roar\n- [ ] Add mounted harvesting and expanded creature-specific attacks
 - [ ] Eggs, incubation, breeding, imprinting, and mutations
 - [ ] ARK-accurate engram progression and verified recipe data
 - [ ] Crafting stations, tribes, supply drops, caves, artifacts, and bosses
