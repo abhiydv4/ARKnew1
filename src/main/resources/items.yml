@@ -29,6 +29,8 @@ items:
   bronto_saddle: {name: "Bronto Saddle", material: SADDLE, weight: 18.0, stack-size: 1, rarity: epic, category: saddle, description: "A saddle for a Brontosaurus"}
   giga_saddle: {name: "Giga Saddle", material: SADDLE, weight: 16.0, stack-size: 1, rarity: epic, category: saddle, description: "A saddle for a Giganotosaurus"}
   therizino_saddle: {name: "Therizino Saddle", material: SADDLE, weight: 14.0, stack-size: 1, rarity: rare, category: saddle, description: "A saddle for a Therizinosaurus"}
+  pteranodon_saddle: {name: "Pteranodon Saddle", material: SADDLE, weight: 8.0, stack-size: 1, rarity: uncommon, category: saddle, description: "A saddle for a tamed Pteranodon"}
+  argentavis_saddle: {name: "Argentavis Saddle", material: SADDLE, weight: 12.0, stack-size: 1, rarity: rare, category: saddle, description: "A saddle for a tamed Argentavis"}
   rock_drake_saddle: {name: "Rock Drake Saddle", material: SADDLE, weight: 12.0, stack-size: 1, rarity: epic, category: saddle, description: "A saddle for a tamed Rock Drake"}
   managarmr_saddle: {name: "Managarmr Saddle", material: SADDLE, weight: 12.0, stack-size: 1, rarity: epic, category: saddle, description: "A saddle for a tamed Managarmr"}
   rock_drake_nest: {name: "Rock Drake Nest", material: BARREL, weight: 16.0, stack-size: 1, rarity: epic, category: structure, description: "A nest structure that produces a Rock Drake egg over time"}
