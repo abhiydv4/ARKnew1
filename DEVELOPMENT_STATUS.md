@@ -43,7 +43,7 @@
 4. Live-test saddle crafting, owner-only equip, mounting, and dismounting on Paper 26.2 / Java 25.
 5. Live-test mounted steering, stamina drain, exhaustion, and post-dismount regeneration on Paper 26.2 / Java 25.
 6. Live-test mounted basic attacks, animal Hide/Raw Meat drops, and the Parasaur, Raptor, Trike, and Rex abilities; then expand resource harvesting and attack mechanics.
-7. Live-test breeding eligibility, cooldown persistence, and fertilized egg metadata. Live-test inventory incubation, hatching, ownership, and juvenile growth. Then implement temperature-based incubation, incubation structures, ARK-style baby care, and deeper multi-stat genetic inheritance.
+7. Live-test breeding eligibility, cooldown persistence, and fertilized egg metadata. Live-test inventory incubation, hatching, ownership, and juvenile growth. Then implement full ARK-style thermal simulation, natural nest ecology, baby care, and deeper multi-stat genetic inheritance.
 8. Verify ARK-specific recipes, engram costs, progression, and creature data against reliable references before calling them ARK-accurate.
 
 ## Saddle and riding prototype
