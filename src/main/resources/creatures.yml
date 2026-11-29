@@ -47,6 +47,21 @@ creatures:
     entity-type: RAVAGER
     base-health: 430
     max-level: 150
+  brontosaurus:
+    name: Brontosaurus
+    entity-type: IRON_GOLEM
+    base-health: 1200
+    max-level: 150
+  giganotosaurus:
+    name: Giganotosaurus
+    entity-type: RAVAGER
+    base-health: 1400
+    max-level: 150
+  therizinosaurus:
+    name: Therizinosaurus
+    entity-type: HOGLIN
+    base-health: 800
+    max-level: 150
   rock_drake:
     name: Rock Drake
     entity-type: PHANTOM
