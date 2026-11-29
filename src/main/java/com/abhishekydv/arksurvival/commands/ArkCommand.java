@@ -122,7 +122,7 @@ public final class ArkCommand implements TabExecutor {
 
     private void tribe(Player player, String[] args) {
         if (args.length < 2) {
-            say(player, "Usage: /mark tribe create <name> | invite <player> | accept | leave | info | kick <player> | transfer <player> | disband");
+            say(player, "Usage: /mark tribe create <name> | invite <player> | accept | leave | info | kick <player> | transfer <player> | disband | chat <message>");
             return;
         }
         String action = args[1].toLowerCase(Locale.ROOT);
@@ -150,6 +150,10 @@ public final class ArkCommand implements TabExecutor {
                 result = plugin.tribes().transferLeadership(player, args[2]);
             }
             case "disband" -> result = plugin.tribes().disband(player);
+            case "chat" -> {
+                if (args.length < 3) { say(player, "Usage: /mark tribe chat <message>"); return; }
+                result = plugin.tribes().chat(player, String.join(" ", Arrays.copyOfRange(args, 2, args.length)));
+            }
             default -> { say(player, "Unknown tribe action. Use /mark tribe for help."); return; }
         }
         say(player, result);
@@ -226,7 +230,7 @@ public final class ArkCommand implements TabExecutor {
                 case "give", "level", "xp", "setstat" ->
                         plugin.getServer().getOnlinePlayers().stream().map(Player::getName).toList();
                 case "spawn" -> plugin.settings().creatures().keySet();
-                case "tribe" -> List.of("create", "invite", "accept", "leave", "info", "kick", "transfer", "disband");
+                case "tribe" -> List.of("create", "invite", "accept", "leave", "info", "kick", "transfer", "disband", "chat");
                 default -> List.<String>of();
             };
             else if (a.length == 3 && sub.equals("give")) options = plugin.settings().items().keySet();
