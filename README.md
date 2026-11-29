@@ -195,3 +195,8 @@ The plugin uses server-side Paper mechanics and does not require a client-side J
 
 - Added Brontosaurus, Giganotosaurus, and Therizinosaurus with configurable taming preferences, saddles, Engrams, and recipes.
 - Mounted special attacks use prototype approximations: Brontosaurus tail stomp, Giganotosaurus rage bite, and Therizinosaurus claw swipe. Creature models and animations remain part of the planned resource pack.
+
+### Mounted resource harvesting
+
+- Mounted owners receive additional species-specific resources when breaking natural blocks: Ankylosaurus specializes in metal-bearing and stone blocks, Doedicurus in stone, Stegosaurus in plant fiber, Therizinosaurus in wood and fiber, and Brontosaurus in thatch.
+- Player-placed gatherable blocks do not receive these bonuses. The bonus system supplements normal MinecraftARK resource drops and is an initial ARK-inspired harvesting pass.
