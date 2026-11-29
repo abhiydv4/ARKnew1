@@ -6,6 +6,7 @@ import com.abhishekydv.arksurvival.creatures.CreatureAbilityManager;
 import com.abhishekydv.arksurvival.creatures.TamingManager;
 import com.abhishekydv.arksurvival.creatures.BreedingManager;
 import com.abhishekydv.arksurvival.creatures.WyvernNestManager;
+import com.abhishekydv.arksurvival.creatures.CreatureInventoryManager;
 import com.abhishekydv.arksurvival.crafting.CraftingManager;
 import com.abhishekydv.arksurvival.database.ProfileStore;
 import com.abhishekydv.arksurvival.hud.HudTask;
@@ -31,6 +32,7 @@ public final class MinecraftARK extends JavaPlugin {
     private CraftingManager crafting;
     private CreatureManager creatures;
     private TamingManager taming;
+    private CreatureInventoryManager creatureInventories;
     private BukkitTask hudTask;
 
     @Override
@@ -47,8 +49,9 @@ public final class MinecraftARK extends JavaPlugin {
         CreatureAbilityManager abilities = new CreatureAbilityManager(this);
         BreedingManager breeding = new BreedingManager(this);
         WyvernNestManager wyvernNests = new WyvernNestManager(this);
+        creatureInventories = new CreatureInventoryManager(this);
         SurvivalTask survival = new SurvivalTask(this);
-        for (Listener l : List.of(items, players, crafting, survival, breeding, wyvernNests, taming, abilities, new GatherListener(this)))
+        for (Listener l : List.of(items, players, crafting, survival, breeding, wyvernNests, taming, abilities, creatureInventories, new GatherListener(this)))
             getServer().getPluginManager().registerEvents(l, this);
         ArkMenu menu = new ArkMenu(this);
         getServer().getPluginManager().registerEvents(menu, this);
@@ -114,4 +117,5 @@ public final class MinecraftARK extends JavaPlugin {
     public CraftingManager crafting() { return crafting; }
     public CreatureManager creatures() { return creatures; }
     public TamingManager taming() { return taming; }
+    public CreatureInventoryManager creatureInventories() { return creatureInventories; }
 }
