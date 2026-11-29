@@ -26,3 +26,64 @@ creatures:
     entity-type: RAVAGER
     base-health: 250
     max-level: 150
+
+  fire_wyvern:
+    name: Fire Wyvern
+    entity-type: PHANTOM
+    base-health: 900
+    max-level: 190
+    tameable: false
+  lightning_wyvern:
+    name: Lightning Wyvern
+    entity-type: PHANTOM
+    base-health: 900
+    max-level: 190
+    tameable: false
+  poison_wyvern:
+    name: Poison Wyvern
+    entity-type: PHANTOM
+    base-health: 900
+    max-level: 190
+    tameable: false
+  ice_wyvern:
+    name: Ice Wyvern
+    entity-type: PHANTOM
+    base-health: 900
+    max-level: 190
+    tameable: false
+  tropical_crystal_wyvern:
+    name: Tropical Crystal Wyvern
+    entity-type: PHANTOM
+    base-health: 1000
+    max-level: 225
+    tameable: false
+  blood_crystal_wyvern:
+    name: Blood Crystal Wyvern
+    entity-type: PHANTOM
+    base-health: 1000
+    max-level: 225
+    tameable: false
+  ember_crystal_wyvern:
+    name: Ember Crystal Wyvern
+    entity-type: PHANTOM
+    base-health: 1000
+    max-level: 225
+    tameable: false
+  voidwyrm:
+    name: Voidwyrm
+    entity-type: PHANTOM
+    base-health: 1100
+    max-level: 225
+    tameable: false
+  water_wyvern:
+    name: Water Wyvern
+    entity-type: PHANTOM
+    base-health: 950
+    max-level: 190
+    tameable: false
+  dragon_boss:
+    name: Dragon Boss
+    entity-type: ENDER_DRAGON
+    base-health: 10000
+    max-level: 1
+    tameable: false
