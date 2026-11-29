@@ -30,20 +30,25 @@ public final class CreatureManager {
     }
 
     public boolean spawn(Player creator, String id, int level) {
+        return spawnEntity(creator, id, level) != null;
+    }
+
+    /** Spawns a creature and returns its entity so systems such as breeding can assign ownership. */
+    public Entity spawnEntity(Player creator, String id, int level) {
         Settings.Creature def = plugin.settings().creatures().get(id.toLowerCase(Locale.ROOT));
-        if (def == null || level < 1 || level > def.maxLevel()) return false;
+        if (def == null || level < 1 || level > def.maxLevel()) return null;
 
         Entity entity = creator.getWorld().spawnEntity(creator.getLocation(), def.entityType());
         if (!(entity instanceof LivingEntity mob)) {
             entity.remove();
-            return false;
+            return null;
         }
 
         double health = Math.min(1024, def.baseHealth() * (1.0 + (level - 1) * 0.08));
         var attribute = mob.getAttribute(Attribute.MAX_HEALTH);
         if (attribute == null) {
             entity.remove();
-            return false;
+            return null;
         }
         attribute.setBaseValue(health);
         mob.setHealth(health);
@@ -59,7 +64,7 @@ public final class CreatureManager {
         data.set(spawnedByKey, PersistentDataType.STRING, creator.getUniqueId().toString());
         data.set(sexKey, PersistentDataType.STRING,
                 java.util.concurrent.ThreadLocalRandom.current().nextBoolean() ? "Male" : "Female");
-        return true;
+        return entity;
     }
 
     public boolean isArkCreature(Entity entity) {
