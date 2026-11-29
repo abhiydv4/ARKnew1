@@ -197,6 +197,7 @@ public final class ArkMenu implements Listener {
         inv.setItem(24, item(ownedByPlayer ? (plugin.taming().isFollowing(entity) ? Material.LEAD : Material.NAME_TAG) : Material.BARRIER,
                 "Toggle Follow / Stay", List.of(ownedByPlayer ? "Click to switch this creature's movement mode" : "Only the creature's owner can use this control")));
         inv.setItem(31, item(Material.CLOCK, "Refresh", List.of("Refresh creature status")));
+        if (ownedByPlayer) inv.setItem(26, item(Material.CHEST, "Creature Inventory", List.of("Open this creature's persistent storage", "Species carry weight limit applies")));
         inv.setItem(49, item(Material.ARROW, "Back", List.of("Return to Nearby Taming")));
         p.openInventory(inv);
     }
@@ -309,6 +310,12 @@ public final class ArkMenu implements Listener {
                         if (plugin.taming().setFollowMode(p, target, follow))
                             result = follow ? "This creature is now following you." : "This creature will stay here.";
                     } else result = "Only the owner can change this creature's movement mode.";
+                } else if (event.getSlot() == 26) {
+                    if (p.getUniqueId().equals(plugin.taming().owner(target))) {
+                        plugin.creatureInventories().open(p, target);
+                        return;
+                    }
+                    result = "Only the creature owner can open its storage.";
                 } else if (event.getSlot() == 31) {
                     openTamingDetail(p, target);
                     return;
