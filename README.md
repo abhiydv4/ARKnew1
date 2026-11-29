@@ -1,32 +1,44 @@
 # MinecraftARK 0.1.0
 
-ARK-inspired survival plugin for Paper **26.2**, targeting **Java 25**.
+ARK-inspired survival plugin for **Paper 26.2** and **Java 25**.
 Developer: Abhishekydv.
 
-> Development status: this is an early playable-foundation project, not an 80% ARK recreation yet. The current code includes player stats, leveling/XP, engram unlocks, weight rules, survival values, resource gathering, configurable items/recipes, and a HUD. Creature spawning, taming, saddles, breeding, imprinting, tribes, bosses, and ARK map progression are not implemented yet. Do not describe or use this build as a complete ARK replacement.
+> **Development status:** early playable foundation. This is not a complete ARK: Survival Evolved recreation. A successful GitHub Actions build confirms compilation and artifact packaging only; it does not replace live-server testing.
 
-## Build
+## Current implementation
 
-Requirements: JDK 25 and internet access.
+### Player survival and progression
+- Player profiles, XP, leveling, and a level cap configured by the project.
+- Nine survivor attributes: health, stamina, oxygen, food, water, weight, melee, speed, and crafting.
+- Stat point allocation and engram point tracking.
+- Engram unlock rules.
+- Weight-based movement effects.
+- Survival values and an action-bar HUD with a player toggle.
+- Resource gathering, custom items, and timed configurable recipes.
 
-```bash
-./gradlew clean build
-```
+### In-game menu
+The `/mark menu` command opens a Minecraft inventory-based menu with:
+- Survivor Stats
+- Engram Unlocks
+- Crafting
+- Creature Catalogue
 
-Output: `build/libs/MinecraftARK.jar`.
+The menu uses standard Paper inventory UI. It is an ARK-inspired navigation interface, not ARK's original 3D interface. The Creature Catalogue displays configured creature definitions; it does not mean taming, riding, or breeding is complete.
 
-GitHub Actions workflow: `.github/workflows/build.yml`. Open the repository's Actions tab and inspect the latest **MinecraftARK Build** run. Download the `MinecraftARK` artifact only after the run succeeds. A failed build uploads a `build-log` artifact.
-
-## Install and test
-
-Use a disposable test server running Paper 26.2 with Java 25. Back up the server first. Put the JAR in `plugins/`, start the server, and inspect the console for errors. This project must be tested on a real server before production use.
+### Creature foundation
+- Creature definitions are loaded from `creatures.yml`.
+- Current sample entries: Dodo, Parasaur, Raptor, Trike, and Rex.
+- Admin command: `/mark spawn <creature> [level]`.
+- Spawned creatures currently use configurable vanilla Minecraft entity stand-ins, with a custom name, level, and health scaling. They are not custom dinosaur models or full ARK creature AI.
+- Creature persistence, taming, torpor, saddles, riding, breeding, imprinting, and mutations are not implemented yet.
 
 ## Commands
 
-| Command | Permission |
+| Command | Access |
 |---|---|
-| `/mark help`, `version`, `stats`, `hud` | everyone |
-| `/mark upgrade <stat>`, `engrams`, `learn <id>`, `recipes`, `craft <id>` | everyone |
+| `/mark help`, `version`, `menu`, `stats`, `hud` | Everyone |
+| `/mark upgrade <stat>`, `engrams`, `learn <id>`, `recipes`, `craft <id>` | Everyone |
+| `/mark spawn <creature> [level]` | `minecraftark.spawn` (operator by default) |
 | `/mark stats <player>` | `minecraftark.admin` |
 | `/mark reload` | `minecraftark.reload` |
 | `/mark give <player> <item> [amount]` | `minecraftark.give` |
@@ -36,17 +48,53 @@ Use a disposable test server running Paper 26.2 with Java 25. Back up the server
 
 ## Configuration
 
-The plugin creates YAML files for stats, leveling, survival, HUD, items, resources, recipes, engrams, and messages. Recipe and balance values are currently custom MinecraftARK values, not verified official ARK: Survival Evolved values.
+The plugin ships YAML configuration files for:
+- `config.yml`
+- `stats.yml`, `leveling.yml`, `survival.yml`, `hud.yml`
+- `items.yml`, `resources.yml`, `recipes.yml`, `engrams.yml`
+- `creatures.yml`, `messages.yml`
 
-## Crossplay
+Recipe and balance values are MinecraftARK project values unless explicitly verified against ARK: Survival Evolved. Do not assume every value currently matches the original game.
 
-The plugin is designed around server-side Paper mechanics, so Bedrock users can potentially participate through Geyser and Floodgate without installing Java mods. Geyser/Floodgate compatibility with the exact Paper 26.2 server and Bedrock client versions must be checked separately. Crossplay has not yet been verified for this project.
+## Build with GitHub Actions
 
-## Roadmap still outstanding
+Requirements for a local build: JDK 25 and internet access.
 
-- Creature definitions, spawning, stats, and persistence
-- Passive and knockout taming, food preferences, torpor, and saddles
-- Eggs, incubation, breeding, imprinting, and mutations
-- ARK-accurate engram levels/points and recipe data
-- Crafting stations, tribe systems, drops, caves, artifacts, and bosses
-- Java/Bedrock gameplay and server compatibility testing
+```bash
+./gradlew clean build
+```
+
+Output: `build/libs/MinecraftARK.jar`.
+
+Workflow: `.github/workflows/build.yml`. Check the repository's Actions tab. Download the `MinecraftARK` artifact only from a successful run. Failed runs upload a `build-log` artifact when available.
+
+## Install and test
+
+1. Use a disposable test server running Paper 26.2 with Java 25.
+2. Back up the server.
+3. Put `MinecraftARK.jar` in the server's `plugins/` folder.
+4. Start the server and check the console for errors.
+5. In game, test `/mark menu`, navigate each menu page, and test the available commands.
+6. As an operator, test `/mark spawn dodo 1` and the other configured creature IDs.
+7. Report console errors and unexpected behavior before using this on a production server.
+
+A CI build does not prove that every feature works on a live server. Live Paper testing is still required.
+
+## Geyser and Floodgate
+
+The plugin uses server-side Paper mechanics and does not require a client-side Java mod. Bedrock participation through Geyser/Floodgate is intended, but compatibility of the exact Paper, Geyser, Floodgate, and Bedrock versions and the inventory UI must be verified on the actual server. Crossplay has not yet been confirmed for this project.
+
+## Roadmap
+
+- [ ] Live-server test of the menu, commands, recipes, and creature spawning
+- [ ] Creature persistence and improved creature behavior
+- [ ] Knockout and passive taming, torpor, narcotics, and food preferences
+- [ ] Saddles and riding
+- [ ] Eggs, incubation, breeding, imprinting, and mutations
+- [ ] ARK-accurate engram progression and verified recipe data
+- [ ] Crafting stations, tribes, supply drops, caves, artifacts, and bosses
+- [ ] Java/Bedrock compatibility testing
+
+## Current development branch
+
+The latest UI source fixes and Creature Catalogue navigation are on `feature/ark-style-ui`. Build #22 completed successfully on that branch. Merge the latest branch changes into `main` only after reviewing the pull request and testing the artifact on a disposable Paper server.
