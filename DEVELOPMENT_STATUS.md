@@ -18,7 +18,7 @@
 ## Creature limitations
 - Dodo, Parasaur, Raptor, Trike, and Rex are currently vanilla Minecraft entity stand-ins.
 - There are no custom dinosaur models or ARK-specific creature AI yet.
-- Taming, torpor, narcotics, food preferences, saddles, riding, breeding, eggs, imprinting, and mutations are not implemented.
+- Experimental knockout/taming foundation exists on `feature/ark-taming-foundation`: damage builds torpor, torpor drains, knockout immobilizes the creature, sweet berries add taming progress, and the tamer UUID is stored at 100%.\n- The taming prototype uses temporary project balance and sweet berries as a placeholder. Narcotics, species food preferences, taming effectiveness, dedicated taming UI, follow/command behavior, saddles, riding, breeding, eggs, imprinting, and mutations remain unimplemented.
 - Persistence metadata is written to the entity. World-save/restart behavior still needs live Paper testing.
 
 ## Other known partial systems
