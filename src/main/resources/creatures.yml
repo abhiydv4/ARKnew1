@@ -166,3 +166,46 @@ creatures:
     base-health: 1024
     max-level: 150
     tameable: false
+
+  skeletal_fire_wyvern:
+    name: Skeletal Fire Wyvern
+    entity-type: PHANTOM
+    base-health: 950
+    max-level: 150
+    tameable: false
+  dragon_boss_gamma:
+    name: Dragon Boss Gamma
+    entity-type: ENDER_DRAGON
+    base-health: 1024
+    max-level: 1
+    tameable: false
+  dragon_boss_beta:
+    name: Dragon Boss Beta
+    entity-type: ENDER_DRAGON
+    base-health: 1024
+    max-level: 1
+    tameable: false
+  dragon_boss_alpha:
+    name: Dragon Boss Alpha
+    entity-type: ENDER_DRAGON
+    base-health: 1024
+    max-level: 1
+    tameable: false
+  crystal_wyvern_queen_gamma:
+    name: Crystal Wyvern Queen Gamma
+    entity-type: ENDER_DRAGON
+    base-health: 1024
+    max-level: 1
+    tameable: false
+  crystal_wyvern_queen_beta:
+    name: Crystal Wyvern Queen Beta
+    entity-type: ENDER_DRAGON
+    base-health: 1024
+    max-level: 1
+    tameable: false
+  crystal_wyvern_queen_alpha:
+    name: Crystal Wyvern Queen Alpha
+    entity-type: ENDER_DRAGON
+    base-health: 1024
+    max-level: 1
+    tameable: false
