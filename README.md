@@ -5,6 +5,43 @@ Developer: Abhishekydv.
 
 > **Development status:** early playable foundation. This is not a complete ARK: Survival Evolved recreation. A successful GitHub Actions build confirms compilation and artifact packaging only; it does not replace live-server testing.
 
+## विकास प्रगति (हिंदी)
+
+यह सेक्शन MinecraftARK में अब तक पूरे हुए काम और बाकी काम की स्थिति दिखाता है। चेकलिस्ट केवल repository में मौजूद code और GitHub Actions की स्थिति पर आधारित है। लाइव सर्वर पर जाँचे बिना किसी feature को gameplay-tested नहीं माना जाएगा।
+
+### अब तक पूरा हुआ
+
+- [x] Paper 26.2 और Java 25 के लिए Gradle plugin project और GitHub Actions build pipeline
+- [x] Player stats, XP/level progression, engrams और weight foundation
+- [x] Resource gathering, custom items और configurable crafting recipes
+- [x] Inventory आधारित मुख्य menu: Stats, Engrams, Crafting और Creature Catalogue
+- [x] Dodo, Parasaur, Raptor, Trike और Rex के configurable creature stand-ins और metadata
+- [x] Knockout/torpor और taming progress का शुरुआती prototype
+- [x] Narcoberry, Spoiled Meat, Narcotic और Raw Meat के custom items; Narcotics engram/recipe
+- [x] Torpor threshold, torpor gain/drain और taming progress की configuration
+- [x] Species-wise food preferences की शुरुआती configuration
+- [x] Feature branch का GitHub Actions Build #40 सफल
+
+### अभी चल रहा काम
+
+- [ ] Taming food acceptance और item consumption का code review तथा edge-case checks
+- [ ] Taming effectiveness और narcotic/torpor timing को बेहतर बनाना
+- [ ] ARK-style taming progress inventory UI
+- [ ] Creature Follow और Stay commands
+- [ ] Tamed creature ownership और owner-only interaction rules
+- [ ] Dedicated Paper test server पर knockout, feeding, wake-up और restart tests
+
+### अभी बाकी बड़े milestones
+
+- [ ] Saddles और creature riding
+- [ ] Eggs, incubation, breeding, imprinting और mutations
+- [ ] ARK के verified engram levels, point costs और crafting recipes
+- [ ] Crafting stations, tribes, supply drops, caves, artifacts और bosses
+- [ ] Geyser/Floodgate के साथ Java और Bedrock compatibility tests
+
+**वर्तमान स्थिति:** Pull Request #5 merge हो चुका है। उसके बाद के taming/Narcotics/configuration बदलाव अभी `feature/ark-taming-foundation` branch पर हैं। Build #40 compile और package सफल होने की पुष्टि करता है, लेकिन ऊपर दिए live-server tests अभी बाकी हैं।
+
+
 ## Current implementation
 
 ### Player survival and progression
@@ -43,7 +80,7 @@ The `feature/ark-taming-foundation` branch adds an initial knockout/taming slice
 - At 100%, the tamer UUID is stored on the creature.
 - If torpor drains below the threshold before taming completes, the creature wakes up.
 
-These are temporary MinecraftARK prototype rules, not official ARK balance. Sweet berries are a temporary food stand-in. Narcotics, species-specific food preferences, taming effectiveness, a taming UI, and follow/command behavior are not included yet. This feature branch must pass CI and live Paper testing before merge or server use.
+These are temporary MinecraftARK prototype rules, not official ARK balance. Sweet berries remain a fallback only when no species food preference is configured. Narcotics and configurable species-specific food preferences are now present on the feature branch. Taming effectiveness, a dedicated taming UI, follow/command behavior, and live Paper testing remain outstanding. The current branch has passed CI, but must still be tested on a disposable Paper server before production use.
 
 ## Commands
 
