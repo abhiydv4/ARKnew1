@@ -11,7 +11,7 @@ import java.util.stream.Stream;
 
 public final class ArkCommand implements TabExecutor {
     private static final List<String> OPEN = List.of("help", "version", "menu", "stats", "upgrade", "engrams",
-            "learn", "recipes", "craft", "hud", "follow", "stay");
+            "learn", "recipes", "craft", "hud", "follow", "stay", "inventory");
     private static final Map<String, String> ADMIN = Map.of("reload", "reload", "give", "give",
             "level", "level", "xp", "level", "setstat", "admin", "debug", "debug", "spawn", "spawn");
 
@@ -84,6 +84,7 @@ public final class ArkCommand implements TabExecutor {
         PlayerProfile d = plugin.players().get(p);
         switch (sub) {
             case "hud" -> { d.hud = !d.hud; plugin.tell(p, d.hud ? "hud-on" : "hud-off"); }
+            case "inventory" -> plugin.creatureInventories().openNearest(p);
             case "follow", "stay" -> {
                 boolean follow = sub.equals("follow");
                 if (plugin.taming().setFollowMode(p, follow))
