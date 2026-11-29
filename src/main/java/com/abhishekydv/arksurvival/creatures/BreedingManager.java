@@ -13,6 +13,7 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -46,6 +47,8 @@ public final class BreedingManager implements Listener {
     private final NamespacedKey eggMutationTraitKey;
     private final NamespacedKey eggMutationCountKey;
     private final NamespacedKey incubatorKey;
+    private final NamespacedKey offspringGrowthProgressKey;
+    private final NamespacedKey offspringFoodUntilKey;
 
     public BreedingManager(MinecraftARK plugin) {
         this.plugin = plugin;
@@ -66,6 +69,8 @@ public final class BreedingManager implements Listener {
         eggMutationTraitKey = new NamespacedKey(plugin, "egg_mutation_trait");
         eggMutationCountKey = new NamespacedKey(plugin, "egg_mutation_count");
         incubatorKey = new NamespacedKey(plugin, "egg_incubator");
+        offspringGrowthProgressKey = new NamespacedKey(plugin, "offspring_growth_progress");
+        offspringFoodUntilKey = new NamespacedKey(plugin, "offspring_food_until");
     }
 
     /** Sneak + right-click one owned creature to pair it with a nearby compatible creature. */
@@ -137,11 +142,36 @@ public final class BreedingManager implements Listener {
                 + formatRemaining((long) (incubationSeconds(species) * 1000L)) + " of suitable online time."));
     }
 
+    /** Alpha Wyvern and Nameless kills provide the species-specific juvenile care items. */
+    @EventHandler(ignoreCancelled = true)
+    public void onCreatureCareDrop(EntityDeathEvent event) {
+        if (!plugin.creatures().isArkCreature(event.getEntity())) return;
+        String species = plugin.creatures().creatureId(event.getEntity());
+        int amount = 0;
+        String item = null;
+        if (species.equals("alpha_fire_wyvern") || species.equals("alpha_blood_crystal_wyvern")) {
+            item = "wyvern_milk";
+            amount = 5 + java.util.concurrent.ThreadLocalRandom.current().nextInt(6);
+        } else if (species.equals("nameless")) {
+            item = "nameless_venom";
+            amount = 1 + java.util.concurrent.ThreadLocalRandom.current().nextInt(3);
+        }
+        if (item != null) event.getDrops().addAll(plugin.items().stacks(item, amount));
+    }
+
     /** Advances carried eggs once per second. Progress is saved in item metadata and pauses offline. */
     public void tickIncubation() {
         if (!plugin.getConfig().getBoolean("breeding.enabled", true)) return;
         for (Player player : plugin.getServer().getOnlinePlayers()) {
             ItemStack[] contents = player.getInventory().getStorageContents();
+            // Scan the nearby incubator area once per player, not once per egg.
+            boolean nearIncubator = hasNearbyIncubator(player);
+            int lightLevel = player.getLocation().getBlock().getLightLevel();
+            double environmentTemperature = lightLevel / 15.0;
+            if (player.getWorld().hasStorm()) environmentTemperature -= 0.15;
+            long worldTime = player.getWorld().getTime();
+            if (worldTime >= 12500L && worldTime <= 23500L) environmentTemperature -= 0.10;
+            environmentTemperature = Math.max(0.0, Math.min(1.0, environmentTemperature));
             for (int slot = 0; slot < contents.length; slot++) {
                 ItemStack stack = contents[slot];
                 if (stack == null || stack.getType() != Material.TURTLE_EGG || !stack.hasItemMeta()) continue;
@@ -181,14 +211,7 @@ public final class BreedingManager implements Listener {
                 catch (IllegalArgumentException ignored) { continue; }
                 if (!eggOwner.equals(player.getUniqueId())) continue;
 
-                // Biome temperature and local light are a first-pass thermal model.
-                // Eggs pause outside the configured environment instead of progressing everywhere.
-                int lightLevel = player.getLocation().getBlock().getLightLevel();
-                double environmentTemperature = lightLevel / 15.0;
-                if (player.getWorld().hasStorm()) environmentTemperature -= 0.15;
-                long worldTime = player.getWorld().getTime();
-                if (worldTime >= 12500L && worldTime <= 23500L) environmentTemperature -= 0.10;
-                environmentTemperature = Math.max(0.0, Math.min(1.0, environmentTemperature));
+                // Thermal conditions are calculated once per player inventory tick.
                 String conditionPath = "breeding.species-conditions." + species.toLowerCase(java.util.Locale.ROOT) + ".";
                 double minTemperature = plugin.getConfig().getDouble(conditionPath + "temperature-min",
                         plugin.getConfig().getDouble("breeding.temperature-min", 0.25));
@@ -200,7 +223,6 @@ public final class BreedingManager implements Listener {
                         plugin.getConfig().getInt("breeding.light-max", 15));
                 boolean temperatureSuitable = environmentTemperature >= minTemperature && environmentTemperature <= maxTemperature
                         && lightLevel >= minLight && lightLevel <= maxLight;
-                boolean nearIncubator = hasNearbyIncubator(player);
                 double progress = data.getOrDefault(eggProgressKey, PersistentDataType.DOUBLE, 0.0);
                 double required = incubationSeconds(species);
                 if (!temperatureSuitable || !nearIncubator) {
@@ -236,6 +258,9 @@ public final class BreedingManager implements Listener {
                 plugin.taming().setOwner(baby, player.getUniqueId());
                 var babyData = baby.getPersistentDataContainer();
                 babyData.set(offspringBornAtKey, PersistentDataType.LONG, System.currentTimeMillis());
+                babyData.set(offspringGrowthProgressKey, PersistentDataType.DOUBLE, 0.0);
+                babyData.set(offspringFoodUntilKey, PersistentDataType.LONG, System.currentTimeMillis()
+                        + (long) (Math.max(0.0, plugin.getConfig().getDouble("breeding.juvenile-initial-food-seconds", 300.0)) * 1000.0));
                 Integer inheritedMutations = data.get(eggMutationCountKey, PersistentDataType.INTEGER);
                 String mutationTrait = data.get(eggMutationTraitKey, PersistentDataType.STRING);
                 babyData.set(mutationCountKey, PersistentDataType.INTEGER, inheritedMutations == null ? 0 : inheritedMutations);
@@ -266,6 +291,42 @@ public final class BreedingManager implements Listener {
                         + " offspring has joined your tamed creatures."));
             }
         }
+    }
+
+    /** Owners feed juveniles with configured food; growth pauses when their food timer expires. */
+    @EventHandler(ignoreCancelled = true)
+    public void tryFeedJuvenile(PlayerInteractEntityEvent event) {
+        if (!plugin.getConfig().getBoolean("breeding.enabled", true)
+                || event.getHand() != EquipmentSlot.HAND || event.getPlayer().isSneaking()) return;
+        Player player = event.getPlayer();
+        Entity entity = event.getRightClicked();
+        if (!plugin.creatures().isArkCreature(entity)
+                || !player.getUniqueId().equals(plugin.taming().owner(entity))
+                || !entity.getPersistentDataContainer().has(offspringBornAtKey, PersistentDataType.LONG)) return;
+        String foodId = plugin.items().id(player.getInventory().getItemInMainHand());
+        if (foodId == null) return;
+        String species = plugin.creatures().creatureId(entity);
+        List<String> foods = plugin.getConfig().getStringList("breeding.juvenile-foods." + species);
+        if (foods.isEmpty()) foods = plugin.getConfig().getStringList("breeding.juvenile-foods.default");
+        if (!foods.contains(foodId)) {
+            player.sendMessage(Component.text("This juvenile needs: " + String.join(", ", foods) + "."));
+            return;
+        }
+        event.setCancelled(true);
+        if (plugin.items().count(player, foodId) < 1) {
+            player.sendMessage(Component.text("You need one " + foodId + "."));
+            return;
+        }
+        plugin.items().take(player, foodId, 1);
+        long extension = (long) (Math.max(1.0,
+                plugin.getConfig().getDouble("breeding.juvenile-food-seconds-per-feed", 300.0)) * 1000.0);
+        long current = entity.getPersistentDataContainer().getOrDefault(
+                offspringFoodUntilKey, PersistentDataType.LONG, System.currentTimeMillis());
+        long now = System.currentTimeMillis();
+        entity.getPersistentDataContainer().set(offspringFoodUntilKey, PersistentDataType.LONG,
+                Math.max(now, current) + extension);
+        player.sendMessage(Component.text("You fed your " + species + ". Juvenile growth can continue for "
+                + Math.round(extension / 1000.0) + " more seconds."));
     }
 
     /** Owner right-clicks a juvenile with an empty hand to complete one imprint interaction. */
@@ -313,7 +374,7 @@ public final class BreedingManager implements Listener {
         }
     }
 
-    /** Grows hatched creatures from a smaller scale to adult size; birth timestamps survive restarts. */
+    /** Grows juveniles only while their food timer is active; progress persists across restarts. */
     public void tickGrowth() {
         long now = System.currentTimeMillis();
         double durationMillis = Math.max(1.0,
@@ -321,20 +382,27 @@ public final class BreedingManager implements Listener {
         for (var world : plugin.getServer().getWorlds()) {
             for (Entity entity : world.getEntities()) {
                 if (!plugin.creatures().isArkCreature(entity) || !(entity instanceof LivingEntity living)) continue;
-                Long bornAt = entity.getPersistentDataContainer().get(offspringBornAtKey, PersistentDataType.LONG);
-                if (bornAt == null) continue;
-                double progress = Math.max(0.0, Math.min(1.0, (now - bornAt) / durationMillis));
+                if (!entity.getPersistentDataContainer().has(offspringBornAtKey, PersistentDataType.LONG)) continue;
+                double progress = entity.getPersistentDataContainer().getOrDefault(
+                        offspringGrowthProgressKey, PersistentDataType.DOUBLE, 0.0);
+                long foodUntil = entity.getPersistentDataContainer().getOrDefault(
+                        offspringFoodUntilKey, PersistentDataType.LONG, 0L);
+                if (foodUntil > now) progress = Math.min(durationMillis, progress + 1000.0);
+                entity.getPersistentDataContainer().set(offspringGrowthProgressKey, PersistentDataType.DOUBLE, progress);
+                double ratio = Math.max(0.0, Math.min(1.0, progress / durationMillis));
                 var scale = living.getAttribute(Attribute.SCALE);
-                if (scale != null) scale.setBaseValue(0.60 + 0.40 * progress);
+                if (scale != null) scale.setBaseValue(0.60 + 0.40 * ratio);
                 String species = plugin.creatures().creatureId(entity);
                 int level = plugin.creatures().level(entity);
                 var definition = plugin.settings().creatures().get(species.toLowerCase(java.util.Locale.ROOT));
                 String displayName = definition == null ? species : definition.name();
-                living.customName(Component.text((progress >= 1.0 ? displayName : "Juvenile " + displayName)
-                        + " Lv. " + level));
+                living.customName(Component.text((ratio >= 1.0 ? displayName : "Juvenile " + displayName)
+                        + " Lv. " + level + (ratio < 1.0 && foodUntil <= now ? " (needs food)" : "")));
                 living.setCustomNameVisible(true);
-                if (progress >= 1.0) {
+                if (ratio >= 1.0) {
                     entity.getPersistentDataContainer().remove(offspringBornAtKey);
+                    entity.getPersistentDataContainer().remove(offspringGrowthProgressKey);
+                    entity.getPersistentDataContainer().remove(offspringFoodUntilKey);
                     if (scale != null) scale.setBaseValue(1.0);
                 }
             }
@@ -364,7 +432,7 @@ public final class BreedingManager implements Listener {
         List<Component> lore = meta.lore() == null ? new ArrayList<>() : new ArrayList<>(meta.lore());
         lore.removeIf(line -> {
             String plain = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(line);
-            return plain.startsWith("Environment:");
+            return plain.startsWith("Environment:") || plain.startsWith("Incubator:");
         });
         lore.add(Component.text("Environment: " + (suitable ? "Suitable" : "Unsuitable")
                 + " | thermal index " + String.format(java.util.Locale.ROOT, "%.2f", temperature)
@@ -406,7 +474,8 @@ public final class BreedingManager implements Listener {
         data.set(eggProgressKey, PersistentDataType.DOUBLE, 0.0);
         int mutationsA = a.getPersistentDataContainer().getOrDefault(mutationCountKey, PersistentDataType.INTEGER, 0);
         int mutationsB = b.getPersistentDataContainer().getOrDefault(mutationCountKey, PersistentDataType.INTEGER, 0);
-        int inheritedMutations = mutationsA + mutationsB;
+        int mutationCap = Math.max(0, plugin.getConfig().getInt("breeding.max-lineage-mutations", 20));
+        int inheritedMutations = Math.min(mutationCap, Math.max(0, mutationsA) + Math.max(0, mutationsB));
         String traitA = a.getPersistentDataContainer().getOrDefault(mutationTraitKey, PersistentDataType.STRING, "NONE");
         String traitB = b.getPersistentDataContainer().getOrDefault(mutationTraitKey, PersistentDataType.STRING, "NONE");
         List<String> inheritedTraits = new ArrayList<>();
@@ -416,7 +485,7 @@ public final class BreedingManager implements Listener {
                 : inheritedTraits.get(java.util.concurrent.ThreadLocalRandom.current().nextInt(inheritedTraits.size()));
         double mutationChance = Math.max(0.0, Math.min(100.0,
                 plugin.getConfig().getDouble("breeding.mutation-chance-percent", 2.5)));
-        if (inheritedMutations < Math.max(0, plugin.getConfig().getInt("breeding.max-lineage-mutations", 20))
+        if (inheritedMutations < mutationCap
                 && java.util.concurrent.ThreadLocalRandom.current().nextDouble(100.0) < mutationChance) {
             inheritedMutations++;
             mutationTrait = java.util.concurrent.ThreadLocalRandom.current().nextBoolean() ? "HEALTH" : "DAMAGE";

@@ -25,3 +25,21 @@ engrams:
 
   artifact_cache: {level: 25, cost: 18, requires: [mortar_and_pestle]}
   boss_altar: {level: 70, cost: 45, requires: [polymer, rex_saddle]}
+  campfire: {level: 2, cost: 3}
+  cooking_pot: {level: 8, cost: 9, requires: [campfire]}
+  preserving_bin: {level: 18, cost: 9, requires: [cooking_pot]}
+  refining_forge: {level: 20, cost: 21, requires: [campfire]}
+  smithy: {level: 20, cost: 18, requires: [refining_forge]}
+  fabricator: {level: 48, cost: 24, requires: [smithy]}
+  industrial_forge: {level: 80, cost: 90, requires: [fabricator]}
+  chemistry_bench: {level: 82, cost: 65, requires: [fabricator]}
+  industrial_grill: {level: 50, cost: 40, requires: [fabricator]}
+  industrial_cooker: {level: 89, cost: 60, requires: [fabricator]}
+  industrial_grinder: {level: 64, cost: 45, requires: [fabricator]}
+  tek_replicator: {level: 105, cost: 0, requires: [industrial_forge, chemistry_bench]}
+  tranq_arrow: {level: 21, cost: 8, requires: [narcotics]}
+  stone_arrow: {level: 10, cost: 2}
+  bola: {level: 9, cost: 8}
+  sparkpowder: {level: 6, cost: 3, requires: [mortar_and_pestle]}
+  gasoline: {level: 30, cost: 12, requires: [refining_forge]}
+  electronics: {level: 48, cost: 18, requires: [fabricator]}

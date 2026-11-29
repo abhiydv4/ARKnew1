@@ -19,6 +19,11 @@ blocks:
     - {item: fiber, amount: 2, chance: 0.8}
   TALL_GRASS:
     - {item: fiber, amount: 3, chance: 0.8}
+  # Coal ore is the Minecraft-world stand-in for ARK oil rocks until dedicated oil nodes are generated.
+  COAL_ORE:
+    - {item: oil, amount: 1, chance: 0.35}
+  DEEPSLATE_COAL_ORE:
+    - {item: oil, amount: 1, chance: 0.35}
   IRON_ORE:
     - {item: metal, amount: 2, chance: 1}
   DEEPSLATE_IRON_ORE:

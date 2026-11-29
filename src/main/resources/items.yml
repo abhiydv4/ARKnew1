@@ -10,13 +10,22 @@ items:
   metal_ingot: {name: "Metal Ingot", material: IRON_INGOT, weight: 0.8, stack-size: 64, rarity: uncommon, category: resource, description: "Refined metal"}
   crystal: {name: "Crystal", material: QUARTZ, weight: 0.5, stack-size: 64, rarity: uncommon, category: resource, description: "Clear crystal"}
   obsidian: {name: "ARK Obsidian", material: OBSIDIAN, weight: 1.0, stack-size: 64, rarity: rare, category: resource, description: "Volcanic glass"}
+  chitin: {name: "Chitin", material: PRISMARINE_SHARD, weight: 0.1, stack-size: 99, rarity: common, category: resource, description: "Hard shell material harvested from arthropods"}
+  keratin: {name: "Keratin", material: BONE, weight: 0.1, stack-size: 99, rarity: common, category: resource, description: "Hard structural material harvested from horns and shells"}
   cementing_paste: {name: "Cementing Paste", material: SLIME_BALL, weight: 0.1, stack-size: 99, rarity: uncommon, category: component, description: "Binding paste"}
   polymer: {name: "Polymer", material: PAPER, weight: 0.1, stack-size: 99, rarity: rare, category: component, description: "Synthetic material"}
 
-  raw_meat: {name: "Raw Meat", material: RAW_BEEF, weight: 0.1, stack-size: 99, rarity: common, category: taming, description: "Raw meat for carnivore taming"}
+  raw_meat: {name: "Raw Meat", material: BEEF, weight: 0.1, stack-size: 99, rarity: common, category: taming, description: "Raw meat for carnivore taming"}
+  cooked_meat: {name: "Cooked Meat", material: COOKED_BEEF, weight: 0.1, stack-size: 99, rarity: common, category: food, description: "Cooked meat that restores hunger"}
+  prime_meat: {name: "Raw Prime Meat", material: PORKCHOP, weight: 0.2, stack-size: 20, rarity: rare, category: taming, description: "Premium raw meat from large creatures"}
+  cooked_prime_meat: {name: "Cooked Prime Meat", material: COOKED_PORKCHOP, weight: 0.2, stack-size: 20, rarity: rare, category: food, description: "Cooked premium meat"}
   narcoberry: {name: "Narcoberry", material: SWEET_BERRIES, weight: 0.05, stack-size: 99, rarity: common, category: taming, description: "A bitter berry used in taming supplies"}
   spoiled_meat: {name: "Spoiled Meat", material: ROTTEN_FLESH, weight: 0.1, stack-size: 99, rarity: common, category: taming, description: "Spoiled organic material"}
   narcotic: {name: "Narcotic", material: GUNPOWDER, weight: 0.1, stack-size: 99, rarity: uncommon, category: taming, description: "Prototype torpor-raising taming aid"}
+  rockarrot: {name: "Rockarrot", material: CARROT, weight: 0.1, stack-size: 99, rarity: uncommon, category: taming, description: "Preferred passive taming food for Equus"}
+  deathworm_horn: {name: "Deathworm Horn", material: BONE, weight: 1.0, stack-size: 20, rarity: rare, category: taming, description: "Preferred passive taming food for Mantis"}
+  wyvern_milk: {name: "Wyvern Milk", material: MILK_BUCKET, weight: 1.0, stack-size: 1, rarity: epic, category: creature-care, description: "Special food required to raise Wyvern juveniles"}
+  nameless_venom: {name: "Nameless Venom", material: SLIME_BALL, weight: 0.2, stack-size: 20, rarity: rare, category: creature-care, description: "Special food required to raise Rock Drake juveniles"}
 
   parasaur_saddle: {name: "Parasaur Saddle", material: SADDLE, weight: 8.0, stack-size: 1, rarity: uncommon, category: saddle, description: "A saddle for a tamed Parasaur"}
   raptor_saddle: {name: "Raptor Saddle", material: SADDLE, weight: 8.0, stack-size: 1, rarity: uncommon, category: saddle, description: "A saddle for a tamed Raptor"}
@@ -56,3 +65,25 @@ items:
   artifact_cache: {name: "Cave Artifact Cache", material: BARREL, weight: 20.0, stack-size: 1, rarity: rare, category: structure, description: "A placeable cache that periodically yields a random cave artifact"}
   boss_altar: {name: "Boss Summoning Altar", material: BARREL, weight: 30.0, stack-size: 1, rarity: epic, category: structure, description: "A placeable altar that consumes artifact sets to summon a boss"}
   dragon_trophy: {name: "Dragon Trophy", material: NETHER_STAR, weight: 5.0, stack-size: 1, rarity: legendary, category: trophy, description: "Proof that a powerful boss was defeated"}
+# Core ASE crafting stations. Physical blocks are vanilla stand-ins until custom models are installed.
+  mortar_and_pestle: {name: "Mortar and Pestle", material: STONECUTTER, weight: 8.0, stack-size: 1, rarity: common, category: station, description: "Grind narcotics, sparkpowder and cementing paste"}
+  campfire: {name: "ARK Campfire", material: CAMPFIRE, weight: 4.0, stack-size: 1, rarity: common, category: station, description: "Cooking and basic fuel station"}
+  cooking_pot: {name: "Cooking Pot", material: CAULDRON, weight: 12.0, stack-size: 1, rarity: uncommon, category: station, description: "Cook recipes, kibble and brews"}
+  preserving_bin: {name: "Preserving Bin", material: BARREL, weight: 10.0, stack-size: 1, rarity: uncommon, category: station, description: "Preserve food and ingredients"}
+  refining_forge: {name: "Refining Forge", material: BLAST_FURNACE, weight: 20.0, stack-size: 1, rarity: uncommon, category: station, description: "Smelt raw metal into ingots"}
+  smithy: {name: "Smithy", material: ANVIL, weight: 18.0, stack-size: 1, rarity: uncommon, category: station, description: "Craft saddles, tools and weapons"}
+  fabricator: {name: "Fabricator", material: SMITHING_TABLE, weight: 24.0, stack-size: 1, rarity: rare, category: station, description: "Advanced industrial crafting station"}
+  industrial_forge: {name: "Industrial Forge", material: FURNACE, weight: 40.0, stack-size: 1, rarity: epic, category: station, description: "High throughput metal refining"}
+  chemistry_bench: {name: "Chemistry Bench", material: BREWING_STAND, weight: 18.0, stack-size: 1, rarity: epic, category: station, description: "Advanced chemical processing"}
+  industrial_grill: {name: "Industrial Grill", material: SMOKER, weight: 22.0, stack-size: 1, rarity: rare, category: station, description: "Cook large quantities of meat"}
+  industrial_cooker: {name: "Industrial Cooker", material: LOOM, weight: 28.0, stack-size: 1, rarity: epic, category: station, description: "Large scale cooking station"}
+  industrial_grinder: {name: "Industrial Grinder", material: GRINDSTONE, weight: 26.0, stack-size: 1, rarity: epic, category: station, description: "Process selected crafted materials"}
+  tek_replicator: {name: "Tek Replicator", material: ENDER_CHEST, weight: 50.0, stack-size: 1, rarity: legendary, category: station, description: "Endgame Tek crafting station"}
+  tranq_arrow: {name: "Tranquilizer Arrow", material: TIPPED_ARROW, weight: 0.1, stack-size: 50, rarity: uncommon, category: ammunition, description: "A prototype torpor arrow"}
+  stone_arrow: {name: "Stone Arrow", material: ARROW, weight: 0.05, stack-size: 50, rarity: common, category: ammunition, description: "Basic projectile ammunition"}
+  bola: {name: "Bola", material: LEAD, weight: 0.5, stack-size: 20, rarity: common, category: tool, description: "Restraint tool prototype"}
+  sparkpowder: {name: "Sparkpowder", material: GUNPOWDER, weight: 0.05, stack-size: 99, rarity: common, category: resource, description: "Processed flint and stone powder"}
+  gasoline: {name: "Gasoline", material: BLAZE_POWDER, weight: 0.2, stack-size: 50, rarity: uncommon, category: fuel, description: "Fuel for advanced machinery"}
+  electronics: {name: "Electronics", material: REDSTONE, weight: 0.1, stack-size: 99, rarity: rare, category: component, description: "Advanced electrical component"}
+  oil: {name: "Oil", material: INK_SAC, weight: 0.1, stack-size: 99, rarity: uncommon, category: resource, description: "Crude oil used to produce gasoline"}
+  cementing_paste_pack: {name: "Cementing Paste Bundle", material: SLIME_BALL, weight: 1.0, stack-size: 20, rarity: uncommon, category: component, description: "A compact bundle of binding paste"}

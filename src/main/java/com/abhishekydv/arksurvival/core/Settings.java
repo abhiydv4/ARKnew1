@@ -10,6 +10,9 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.*;
 
 public record Settings(Map<Stat, StatRule> stats, LevelCurve curve, Survival survival,
@@ -36,6 +39,8 @@ public record Settings(Map<Stat, StatRule> stats, LevelCurve curve, Survival sur
         for (String f : FILES) {
             File file = new File(plugin.getDataFolder(), f);
             if (!file.exists()) plugin.saveResource(f, false);
+            if (f.equals("config.yml")) migrateLegacyConfig(file);
+            if (f.equals("items.yml")) migrateLegacyItemMaterials(file);
             YamlConfiguration c = new YamlConfiguration();
             c.load(file);
             y.put(f, c);
@@ -109,7 +114,9 @@ public record Settings(Map<Stat, StatRule> stats, LevelCurve curve, Survival sur
         for (String id : rs.getKeys(false)) {
             ConfigurationSection c = section(rs, id);
             String engram = c.getString("engram"), output = c.getString("output");
-            require(engrams.containsKey(engram), "recipe " + id + ": unknown engram");
+            require(engram == null || engram.isBlank() || engram.equalsIgnoreCase("none") || engrams.containsKey(engram),
+                    "recipe " + id + ": unknown engram");
+            if (engram != null && engram.equalsIgnoreCase("none")) engram = null;
             require(items.containsKey(output), "recipe " + id + ": unknown output");
             Map<String, Integer> in = new LinkedHashMap<>();
             ConfigurationSection ing = section(c, "ingredients");
@@ -171,7 +178,30 @@ public record Settings(Map<Stat, StatRule> stats, LevelCurve curve, Survival sur
         if (s == null) throw bad("missing section " + path);
         return s;
     }
+    private static void migrateLegacyConfig(File file) throws IOException {
+        String yaml = Files.readString(file.toPath(), StandardCharsets.UTF_8);
+        // Older builds shipped the Rock Drake juvenile food twice. Keep the correct
+        // Nameless Venom entry and remove the obsolete raw-meat duplicate.
+        String migrated = yaml.replaceAll("(?m)^    rock_drake: \\[raw_meat\\]\\R", "");
+        if (!migrated.equals(yaml)) Files.writeString(file.toPath(), migrated, StandardCharsets.UTF_8);
+    }
+
+    private static void migrateLegacyItemMaterials(File file) throws IOException {
+        String yaml = Files.readString(file.toPath(), StandardCharsets.UTF_8);
+        String migrated = yaml.replace("material: RAW_BEEF", "material: BEEF")
+                .replace("material: RAW_PORKCHOP", "material: PORKCHOP");
+        if (!migrated.equals(yaml)) Files.writeString(file.toPath(), migrated, StandardCharsets.UTF_8);
+    }
+
     private static Material material(String name) {
+        // Accept legacy names from already-installed server configuration files.
+        if (name != null) {
+            name = switch (name.toUpperCase(Locale.ROOT)) {
+                case "RAW_BEEF" -> "BEEF";
+                case "RAW_PORKCHOP" -> "PORKCHOP";
+                default -> name;
+            };
+        }
         Material m = name == null ? null : Material.matchMaterial(name);
         if (m == null) throw bad("unknown material " + name);
         return m;

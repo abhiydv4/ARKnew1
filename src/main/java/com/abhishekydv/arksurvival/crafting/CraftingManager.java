@@ -26,7 +26,7 @@ public final class CraftingManager implements Listener {
         if (r == null) { plugin.tell(p, "unknown-recipe"); return; }
         if (p.isDead()) return;
         if (jobs.containsKey(p.getUniqueId())) { plugin.tell(p, "craft-busy"); return; }
-        if (!plugin.players().get(p).engrams.contains(r.engram())) { plugin.tell(p, "engram-locked"); return; }
+        if (r.engram() != null && !plugin.players().get(p).engrams.contains(r.engram())) { plugin.tell(p, "engram-locked"); return; }
         if (r.station() != null && !near(p, r)) { plugin.tell(p, "need-station", r.station().name()); return; }
         for (var in : r.ingredients().entrySet())
             if (plugin.items().count(p, in.getKey()) < in.getValue()) {

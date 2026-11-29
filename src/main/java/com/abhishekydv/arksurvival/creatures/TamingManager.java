@@ -36,6 +36,7 @@ public final class TamingManager implements Listener {
     private final NamespacedKey followKey;
     private final NamespacedKey followTargetKey;
     private final NamespacedKey saddleKey;
+    private final NamespacedKey passiveFeedReadyKey;
 
     public TamingManager(MinecraftARK plugin) {
         this.plugin = plugin;
@@ -46,6 +47,7 @@ public final class TamingManager implements Listener {
         this.followKey = new NamespacedKey(plugin, "follow_owner");
         this.followTargetKey = new NamespacedKey(plugin, "follow_target");
         this.saddleKey = new NamespacedKey(plugin, "saddle_equipped");
+        this.passiveFeedReadyKey = new NamespacedKey(plugin, "passive_feed_ready_at");
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -238,6 +240,67 @@ public final class TamingManager implements Listener {
         }
     }
 
+    /** Passive feeding for species whose ARK taming method does not use torpor. */
+    @EventHandler(ignoreCancelled = true)
+    public void onPassiveFeed(PlayerInteractEntityEvent event) {
+        if (event.getHand() != EquipmentSlot.HAND) return;
+        Entity entity = event.getRightClicked();
+        if (!plugin.creatures().isArkCreature(entity) || !isPassiveTameable(entity)) return;
+        event.setCancelled(true);
+        Player player = event.getPlayer();
+        if (owner(entity) != null) {
+            if (!canControl(player, entity)) player.sendMessage(net.kyori.adventure.text.Component.text("This creature belongs to another player."));
+            return;
+        }
+        if (!(entity instanceof LivingEntity living) || entity.isDead()) return;
+        if (isKnockedOut(entity)) {
+            player.sendMessage(net.kyori.adventure.text.Component.text("This species must be conscious for passive taming."));
+            return;
+        }
+        String species = plugin.creatures().creatureId(entity);
+        java.util.List<String> preferred = plugin.getConfig().getStringList("taming.food-preferences." + species);
+        String selected = plugin.items().id(player.getInventory().getItemInMainHand());
+        if (selected == null || !preferred.contains(selected)) {
+            player.sendMessage(net.kyori.adventure.text.Component.text("Preferred food: " + String.join(", ", preferred)));
+            return;
+        }
+        long readyAt = entity.getPersistentDataContainer().getOrDefault(passiveFeedReadyKey, PersistentDataType.LONG, 0L);
+        long now = System.currentTimeMillis();
+        if (readyAt > now) {
+            player.sendMessage(net.kyori.adventure.text.Component.text("Wait " + ((readyAt - now + 999) / 1000) + "s before feeding this creature again."));
+            return;
+        }
+        plugin.items().take(player, selected, 1);
+        double progress = Math.min(100.0, get(entity, tameProgressKey)
+                + plugin.getConfig().getDouble("taming.food-progress", 10.0));
+        set(entity, tameProgressKey, progress);
+        set(entity, tameEffectivenessKey, Math.max(0.0, effectiveness(entity)
+                - plugin.getConfig().getDouble("taming.effectiveness-loss-per-feed", 0.5)));
+        double cooldown = Math.max(0.0, plugin.getConfig().getDouble("taming.passive-feed-cooldown-seconds", 10.0));
+        entity.getPersistentDataContainer().set(passiveFeedReadyKey, PersistentDataType.LONG,
+                now + (long) (cooldown * 1000.0));
+        player.sendMessage(net.kyori.adventure.text.Component.text("Passive taming " + species + ": "
+                + String.format(java.util.Locale.ROOT, "%.1f", progress) + "%"));
+        if (progress >= 100.0) {
+            entity.getPersistentDataContainer().set(ownerKey, PersistentDataType.STRING, player.getUniqueId().toString());
+            living.customName(net.kyori.adventure.text.Component.text(species + " - " + player.getName()));
+            living.setCustomNameVisible(true);
+            player.sendMessage(net.kyori.adventure.text.Component.text("Creature tamed! Owner: " + player.getName()));
+        }
+    }
+
+    private String creatureTamingMethod(Entity entity) {
+        String id = plugin.creatures().creatureId(entity);
+        var definition = id == null ? null : plugin.settings().creatures().get(id);
+        return definition == null ? "BOSS" : definition.tamingMethod();
+    }
+
+    private boolean isPassiveTameable(Entity entity) {
+        String id = plugin.creatures().creatureId(entity);
+        var definition = id == null ? null : plugin.settings().creatures().get(id);
+        return definition != null && "PASSIVE".equals(definition.tamingMethod());
+    }
+
     /** Applies one configured Narcotic from the player's inventory to a nearby wild creature. */
     public String applyNarcotic(Player player, Entity entity) {
         if (!canUseTamingAction(player, entity)) return "You must be alive and within 16 blocks of the creature.";
@@ -257,9 +320,15 @@ public final class TamingManager implements Listener {
     public String feedPreferred(Player player, Entity entity) {
         if (!canUseTamingAction(player, entity)) return "You must be alive and within 16 blocks of the creature.";
         if (!plugin.creatures().isArkCreature(entity) || !(entity instanceof LivingEntity living)) return "That is not a MinecraftARK creature.";
-        if (!isTameable(entity)) return "This species does not use knockout taming.";
+        String method = creatureTamingMethod(entity);
+        boolean passive = "PASSIVE".equals(method);
+        if (!passive && !"KNOCKOUT".equals(method)) return "This species does not use food-based taming.";
         if (owner(entity) != null) return "This creature is already tamed.";
-        if (!isKnockedOut(entity)) return "The creature must be unconscious before feeding.";
+        if (passive && isKnockedOut(entity)) return "This species must be conscious for passive taming.";
+        if (!passive && !isKnockedOut(entity)) return "The creature must be unconscious before feeding.";
+        long readyAt = entity.getPersistentDataContainer().getOrDefault(passiveFeedReadyKey, PersistentDataType.LONG, 0L);
+        if (passive && readyAt > System.currentTimeMillis()) return "Wait "
+                + ((readyAt - System.currentTimeMillis() + 999) / 1000) + "s before feeding again.";
         java.util.List<String> preferred = plugin.getConfig().getStringList(
                 "taming.food-preferences." + plugin.creatures().creatureId(entity));
         String selected = null;
@@ -276,6 +345,11 @@ public final class TamingManager implements Listener {
 
         double progress = Math.min(100.0, get(entity, tameProgressKey)
                 + plugin.getConfig().getDouble("taming.food-progress", 10.0));
+        if (passive) {
+            double cooldown = Math.max(0.0, plugin.getConfig().getDouble("taming.passive-feed-cooldown-seconds", 10.0));
+            entity.getPersistentDataContainer().set(passiveFeedReadyKey, PersistentDataType.LONG,
+                    System.currentTimeMillis() + (long) (cooldown * 1000.0));
+        }
         set(entity, tameProgressKey, progress);
         double effectiveness = effectiveness(entity);
         effectiveness = Math.max(0.0, effectiveness

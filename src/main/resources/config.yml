@@ -12,6 +12,7 @@ taming:
   narcotic-torpor: 20.0
   food-progress: 10.0
   effectiveness-loss-per-feed: 0.5
+  passive-feed-cooldown-seconds: 10.0
   # Empty/missing list falls back to vanilla sweet berries.
   # Values are custom item IDs from items.yml.
   food-preferences:
@@ -30,6 +31,8 @@ taming:
     therizinosaurus: [raw_meat]
     pteranodon: [raw_meat]
     argentavis: [raw_meat]
+    equus: [rockarrot]
+    mantis: [deathworm_horn]
 
 # Prototype rider stamina balance. Values are MinecraftARK defaults, not official ARK values.
 riding:
@@ -146,6 +149,50 @@ breeding:
   incubator-radius: 8
   # Time for a hatched creature to grow from juvenile scale to adult scale.
   growth-seconds: 1800.0
+  # Juveniles only grow while this food timer is active. Owners right-click babies while holding a configured food item.
+  juvenile-initial-food-seconds: 300.0
+  juvenile-food-seconds-per-feed: 300.0
+  juvenile-foods:
+    default: [raw_meat, narcoberry]
+    dodo: [narcoberry]
+    parasaur: [narcoberry]
+    trike: [narcoberry]
+    stegosaurus: [narcoberry]
+    ankylosaurus: [narcoberry]
+    brontosaurus: [narcoberry]
+    equus: [narcoberry]
+    ovis: [narcoberry]
+    mammoth: [narcoberry]
+    direbear: [raw_meat]
+    raptor: [raw_meat]
+    rex: [raw_meat]
+    spino: [raw_meat]
+    giganotosaurus: [raw_meat]
+    therizinosaurus: [raw_meat]
+    pteranodon: [raw_meat]
+    argentavis: [raw_meat]
+    fire_wyvern: [raw_meat]
+    lightning_wyvern: [raw_meat]
+    poison_wyvern: [raw_meat]
+    ice_wyvern: [raw_meat]
+    tropical_crystal_wyvern: [wyvern_milk]
+    blood_crystal_wyvern: [wyvern_milk]
+    ember_crystal_wyvern: [wyvern_milk]
+    voidwyrm: [wyvern_milk]
+    wyvern: [wyvern_milk]
+    forest_wyvern: [wyvern_milk]
+    corrupted_wyvern: [wyvern_milk]
+    brute_fire_wyvern: [wyvern_milk]
+    alpha_fire_wyvern: [wyvern_milk]
+    alpha_blood_crystal_wyvern: [wyvern_milk]
+    lightning_fire_wyvern: [wyvern_milk]
+    bone_fire_wyvern: [wyvern_milk]
+    zombie_fire_wyvern: [wyvern_milk]
+    zombie_lightning_wyvern: [wyvern_milk]
+    zombie_poison_wyvern: [wyvern_milk]
+    skeletal_fire_wyvern: [wyvern_milk]
+    dodo_wyvern: [wyvern_milk]
+    rock_drake: [nameless_venom]
   # Owner interaction increases imprint by this amount, subject to a per-creature cooldown.
   imprint-increase: 20.0
   imprint-cooldown-seconds: 300.0

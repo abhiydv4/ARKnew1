@@ -26,6 +26,10 @@ public final class ItemService implements Listener {
     private final NamespacedKey rockDrakeNestKey;
     private final NamespacedKey artifactCacheKey;
     private final NamespacedKey bossAltarKey;
+    private static final Set<String> STATION_ITEMS = Set.of(
+            "mortar_and_pestle", "campfire", "cooking_pot", "preserving_bin", "refining_forge", "smithy",
+            "fabricator", "industrial_forge", "chemistry_bench", "industrial_grill",
+            "industrial_cooker", "industrial_grinder", "tek_replicator");
 
     public ItemService(MinecraftARK plugin) {
         this.plugin = plugin;
@@ -47,6 +51,8 @@ public final class ItemService implements Listener {
         ItemMeta m = s.getItemMeta();
         m.getPersistentDataContainer().set(key, PersistentDataType.STRING, def.id());
         m.displayName(Component.text(def.name(), NamedTextColor.GOLD));
+        // The resource pack maps this stable item model key to the item's ARK-inspired icon.
+        m.setItemModel(new NamespacedKey("minecraftark", def.id()));
         m.lore(List.of(Component.text(def.description(), NamedTextColor.GRAY),
                 Component.text(def.rarity() + " " + def.category() + " | weight " + def.weight(), NamedTextColor.DARK_GRAY)));
         m.setMaxStackSize(def.stackSize());
@@ -105,6 +111,9 @@ public final class ItemService implements Listener {
     public void place(BlockPlaceEvent e) {
         String itemId = id(e.getItemInHand());
         if (itemId == null) return;
+        // Crafting stations place as their configured vanilla block stand-ins.
+        // CraftingManager recognizes these block types as station requirements.
+        if (STATION_ITEMS.contains(itemId)) return;
         if (!itemId.equals("egg_incubator") && !itemId.equals("wyvern_nest") && !itemId.equals("rock_drake_nest") && !itemId.equals("artifact_cache") && !itemId.equals("boss_altar")) {
             e.setCancelled(true);
             return;
@@ -126,7 +135,22 @@ public final class ItemService implements Listener {
     }
 
     @EventHandler(ignoreCancelled = true)
-    public void eat(PlayerItemConsumeEvent e) { if (id(e.getItem()) != null) e.setCancelled(true); }
+    public void eat(PlayerItemConsumeEvent e) {
+        String itemId = id(e.getItem());
+        if (itemId == null) return;
+        // Custom cooked meats use ARK-style food values rather than their vanilla material behavior.
+        int food = switch (itemId) {
+            case "cooked_meat" -> 4;
+            case "cooked_prime_meat" -> 8;
+            default -> 0;
+        };
+        e.setCancelled(true);
+        if (food <= 0) return;
+        Player player = e.getPlayer();
+        take(player, itemId, 1);
+        player.setFoodLevel(Math.min(20, player.getFoodLevel() + food));
+        player.setSaturation(Math.min(20.0f, player.getSaturation() + food * 0.6f));
+    }
 
     @EventHandler
     public void craft(PrepareItemCraftEvent e) {

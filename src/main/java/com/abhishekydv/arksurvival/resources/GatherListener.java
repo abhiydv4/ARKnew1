@@ -8,6 +8,7 @@ import org.bukkit.block.Block;
 import org.bukkit.event.*;
 import org.bukkit.event.block.*;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.entity.Player;
 import org.bukkit.entity.Animals;
 import org.bukkit.persistence.PersistentDataType;
 import java.util.List;
@@ -50,12 +51,31 @@ public final class GatherListener implements Listener {
     /** Hide is a required saddle ingredient and is awarded for harvesting animal drops. */
     @EventHandler(priority = EventPriority.MONITOR)
     public void harvestHide(EntityDeathEvent event) {
-        if (!(event.getEntity() instanceof Animals)) return;
+        // ARK creature harvest materials: chitin from arthropods, keratin from shells/horns.
+    if (plugin.creatures().isArkCreature(event.getEntity()) && event.getEntity().getKiller() != null) {
+        String species = plugin.creatures().creatureId(event.getEntity());
+        Player hunter = event.getEntity().getKiller();
+        if (hunter.getGameMode() == GameMode.SURVIVAL && plugin.players().get(hunter) != null) {
+            if (species != null && java.util.Set.of("arthropleura", "scorpion", "spider", "trilobite", "meganeura").contains(species))
+                plugin.items().give(hunter, "chitin", 2 + ThreadLocalRandom.current().nextInt(4));
+            if (species != null && java.util.Set.of("carbonemys", "triceratops", "trike", "ankylosaurus", "stegosaurus", "kentro").contains(species))
+                plugin.items().give(hunter, "keratin", 2 + ThreadLocalRandom.current().nextInt(4));
+        }
+    }
+    if (!(event.getEntity() instanceof Animals) && !plugin.creatures().isArkCreature(event.getEntity())) return;
         var killer = event.getEntity().getKiller();
         if (killer == null || killer.getGameMode() != GameMode.SURVIVAL
                 || plugin.players().get(killer) == null) return;
         int amount = 1 + ThreadLocalRandom.current().nextInt(3);
         plugin.items().give(killer, "hide", amount);
+        plugin.items().give(killer, "raw_meat", 2 + ThreadLocalRandom.current().nextInt(3));
+        String huntedSpecies = plugin.creatures().isArkCreature(event.getEntity())
+                ? plugin.creatures().creatureId(event.getEntity()) : "";
+        if (java.util.Set.of("rex", "spino", "brontosaurus", "giganotosaurus", "therizinosaurus",
+                "mammoth", "megalosaurus", "wyvern", "fire_wyvern", "lightning_wyvern",
+                "poison_wyvern", "ice_wyvern").contains(huntedSpecies)) {
+            plugin.items().give(killer, "prime_meat", 1 + ThreadLocalRandom.current().nextInt(3));
+        }
 
         // A mounted owner harvests additional meat from an animal kill.
         var mount = killer.getVehicle();
