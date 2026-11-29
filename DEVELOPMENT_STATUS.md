@@ -3,7 +3,7 @@
 ## Verified branch and CI state
 - Active development branch: `feature/ark-taming-foundation`.
 - Pull Request #5 was merged into `main`; subsequent taming and creature-control work remains on this feature branch.
-- Builds #56–#67 completed successfully. Java 25 setup, Gradle build, and MinecraftARK JAR artifact upload passed in each run.
+- Builds #56–#71 completed successfully. Java 25 setup, Gradle build, and MinecraftARK JAR artifact upload passed in each run. Saddle/mount code build #71 passed.
 - Build #46 failed because the first Nearby Taming page used an invalid material constant. Build #47 corrected it and passed. Build #57 also passed after the effectiveness indicator was added.
 - Interactive taming detail UI and inventory actions are committed. Edge-case hardening in Builds #66 and #67 passed CI. Build #68 checks the true 16-block Nearby Taming radius; Build #69 checks this status-document update.
 - CI success verifies compilation and artifact packaging only. No live Paper server test has yet been confirmed.
@@ -29,14 +29,24 @@
 - Follow movement, menu actions, food consumption, and taming completion have not been verified on a live Paper server.
 - Entity persistence across chunk unload, restart, and plugin reload needs live testing.
 - Geyser/Floodgate compatibility has not been confirmed on the target crossplay server.
-- Saddles, riding, eggs, incubation, breeding, imprinting, mutations, tribes, supply drops, caves, artifacts, and bosses remain future work.
+- Species saddle item definitions, saddle Engrams and recipes, Hide harvesting, saddle equip, and basic passenger mounting are now implemented on the feature branch. Builds #72–#75 are checking integration; final outcomes must be confirmed.
+- Mount steering, riding stamina, mounted attacks/harvesting, and species-specific mount abilities remain future work.
+- Eggs, incubation, breeding, imprinting, mutations, tribes, supply drops, caves, artifacts, and bosses remain future work.
 
 ## Next milestones
 1. Finish CI verification for the 16-block list filter and updated documentation.
 2. Live-test knockout, torpor, Narcotics, preferred food, taming completion, owner controls, and Follow / Stay on a disposable Paper 26.2 server with Java 25.
-3. Implement saddles and riding after the taming loop is stable.
-4. Continue breeding, eggs, incubation, imprinting, and mutations.
-5. Verify ARK-specific recipes, engram costs, progression, and creature data against reliable references before calling them ARK-accurate.
+3. Verify saddle item/Engram/recipe loading and animal Hide harvesting in CI.
+4. Live-test saddle crafting, owner-only equip, mounting, and dismounting on Paper 26.2 / Java 25.
+5. Implement steering and riding-specific creature controls after the basic mount loop is stable.
+6. Continue breeding, eggs, incubation, imprinting, and mutations.
+7. Verify ARK-specific recipes, engram costs, progression, and creature data against reliable references before calling them ARK-accurate.
+
+## Saddle and riding prototype
+- Custom saddles exist for Parasaur, Raptor, Trike, and Rex; Dodo is intentionally not saddled in this milestone.
+- The matching saddle must be in the owner's hand to equip it on their tamed creature. Empty-hand right-click mounts; sneak dismounts.
+- Hide is awarded in small amounts when a player harvests an animal in Survival mode, making the current saddle recipes craftable through normal play.
+- This is a basic passenger mount only. Steering, stamina, attacks, harvesting, and special abilities are not implemented. Bedrock inventory/interact behavior still needs Geyser/Floodgate testing.
 
 ## Accuracy note
 All current balance values are MinecraftARK prototype values unless explicitly verified against ARK: Survival Evolved.
