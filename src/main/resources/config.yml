@@ -20,6 +20,7 @@ taming:
     raptor: [raw_meat]
     trike: [narcoberry]
     rex: [raw_meat]
+    managarmr: [raw_meat]
 
 # Prototype rider stamina balance. Values are MinecraftARK defaults, not official ARK values.
 riding:
@@ -104,6 +105,11 @@ breeding:
   # Maximum combined mutation count inherited from both parent lines.
   max-lineage-mutations: 20
  
+# Player-placed Rock Drake Nests produce a Rock Drake egg after a cooldown.
+rock-drake-nest:
+  cooldown-seconds: 5400
+  egg-types: [rock_drake_egg]
+
 # Player-placed Wyvern Nests produce one random egg after a cooldown.
 wyvern-nest:
   cooldown-seconds: 3600
