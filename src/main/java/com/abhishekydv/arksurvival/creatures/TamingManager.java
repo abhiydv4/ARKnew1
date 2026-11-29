@@ -341,6 +341,37 @@ public final class TamingManager implements Listener {
         return nearest != null && setFollowMode(player, nearest, follow);
     }
 
+    /**
+     * Applies the rider's current Paper input to their mounted ARK creature.
+     * Called every server tick; input is read from the player, not guessed from chat or key events.
+     */
+    public void tickRiding() {
+        for (Player player : plugin.getServer().getOnlinePlayers()) {
+            Entity mount = player.getVehicle();
+            if (mount == null || !plugin.creatures().isArkCreature(mount)
+                    || !player.getUniqueId().equals(owner(mount)) || !isSaddled(mount)) continue;
+            if (!(mount instanceof Mob mob)) continue;
+
+            mob.setAI(false);
+            org.bukkit.Input input = player.getCurrentInput();
+            double forward = (input.isForward() ? 1.0 : 0.0) - (input.isBackward() ? 1.0 : 0.0);
+            double sideways = (input.isRight() ? 1.0 : 0.0) - (input.isLeft() ? 1.0 : 0.0);
+            double yaw = Math.toRadians(player.getLocation().getYaw());
+            double x = (-Math.sin(yaw) * forward) + (Math.cos(yaw) * sideways);
+            double z = (Math.cos(yaw) * forward) + (Math.sin(yaw) * sideways);
+            double length = Math.sqrt(x * x + z * z);
+            double speed = input.isSprint() ? 0.42 : 0.30;
+            if (length > 1.0) {
+                x /= length;
+                z /= length;
+            }
+            org.bukkit.util.Vector current = mount.getVelocity();
+            double vertical = current.getY();
+            if (input.isJump() && mount.isOnGround()) vertical = 0.48;
+            mount.setVelocity(new org.bukkit.util.Vector(x * speed, vertical, z * speed));
+        }
+    }
+
     /** Called every five ticks to keep owned followers near their online owner. */
     public void tickFollow() {
         for (var world : plugin.getServer().getWorlds()) {
