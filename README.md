@@ -88,7 +88,7 @@ The menu uses standard Paper inventory UI. It is an ARK-inspired navigation inte
 - The fertilized egg stores species, parent UUIDs, parent levels, and owner. Both parents receive a persistent cooldown.
 - Keep the egg in its owner's inventory while online. Default incubation is five minutes; progress persists in egg metadata. On completion, an owned offspring spawns near the owner at the rounded average parent level, capped by the species maximum.
 - Offspring use a configurable juvenile-to-adult scale/name progression (default 30 minutes). The scale effect depends on the stand-in entity supporting the Paper `SCALE` attribute.
-- The owner can right-click a juvenile with an empty hand to gain imprint progress (default 20% every five minutes). Full imprint applies a 10% max-health and attack-damage bonus where those attributes are supported.
+- The owner can right-click a juvenile without sneaking and with an empty hand to gain imprint progress (default 20% every five minutes). Full imprint applies a 10% max-health and attack-damage bonus where those attributes are supported.
 - These are MinecraftARK prototypes. Temperature-based incubation, incubation structures, ARK-style baby care, mutations, and live-server verification remain outstanding.
 
 ### Experimental taming prototype (feature branch)
