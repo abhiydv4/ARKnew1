@@ -81,3 +81,7 @@ All current balance values are MinecraftARK prototype values unless explicitly v
 ## Species-specific egg incubation
 - Added per-species incubation environment overrides. Classic Fire, Lightning, and Poison Wyvern eggs use warmer/brighter ranges; Ice Wyvern has a separate range; Rock Drake eggs require a cold/dark ambient proxy.
 - The environment remains a configurable light/weather/time index, not ARK's actual thermal simulation. Live incubation testing is required.
+
+## Final visual-pack architecture notes
+- Plan separate Java Edition and Bedrock Edition resource packs. Geyser does not convert Java packs to Bedrock packs, so Bedrock assets and mappings must be produced separately.
+- Java custom creature geometry needs a model-rendering plugin/API or a display-entity composition; a resource pack by itself does not add arbitrary new Java entity types. Geyser's custom entity API can support Bedrock custom entities but is experimental in the 26.2 generation. Validate the final model pipeline before starting the resource-pack milestone.
